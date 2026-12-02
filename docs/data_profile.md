@@ -41,8 +41,22 @@ that free-throw rows carry.
 | Points from events = final score | 1,319 / 1,319 games |
 | Five starters per team-game | 2,638 / 2,638 |
 | Lineup ids complete, nobody on both teams | 0 missing, 0 conflicts |
-| Possessions per team-game (formula, raw profile) | 101.5 (range 98.6–105.0) |
-| Team DRtg ranking (formula, raw profile) | Best MIN 106.6, ORL, BOS, NYK, OKC, MIA; worst CHA 117.4, WAS, UTA, ATL, DET, TOR: plausible |
+
+### Validation (Phase 2)
+| Check | Result |
+|---|---|
+| Possessions per team-game (event count) | 98.7 on average; team averages 95.0–102.2 |
+| Event count vs CLAUDE.md formula (FGA + 0.44·FTA − player OREB + TOV) | r = 0.938; formula 2.5% higher |
+| Event count vs formula also subtracting live **team** offensive rebounds (3.4 per team-game) | r = 0.972; every team-season within 1.3% |
+| Possession points = final score | 2,638 / 2,638 team-games |
+| Same team on offense twice in a row | 0.15% of possessions |
+| Stints cover game time, points, possessions | exact in all 1,319 games |
+| Team DRtg (event method) | Best MIN 109.5, ORL 111.8, BOS 112.0, OKC 112.1, MIA 112.7; worst UTA 120.6, WAS 120.5, CHA 120.5, ATL 119.6, TOR 119.2. Rank corr with formula method 0.984 |
+| Opposing starters faced | bench 2.32 vs starters 3.72 on average; 21% vs 62% of possessions against 4+ starters |
+
+**Why the CLAUDE.md formula runs high:** it subtracts only player-credited offensive rebounds. A live-ball *team*
+offensive rebound (a miss knocked out of bounds by the defense) also keeps the possession alive. Subtracting those
+closes the gap to ~1%; the rest is end-of-period possessions, which the formula doesn't count.
 
 ### Player identity
 572 players (573 raw names; one alias). No same-name collisions (no name on two teams on one date). 78 players changed

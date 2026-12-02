@@ -106,3 +106,101 @@ def print_checks(season: str, phase: str, checks: list[Check]) -> bool:
     ok = all(c.passed for c in checks)
     print(f"--> {'ALL PASSED' if ok else 'FAILURES'}")
     return ok
+
+
+# ----------------------------------------------------------------------------------------------- Phase 2
+def load_phase2(season: str) -> dict[str, pd.DataFrame]:
+    """Read the Phase 2 outputs for one season."""
+    d = config.season_dir(season)
+    names = ["possessions", "stints", "team_games", "team_ratings", "opponent_tiers", "formula_possessions"]
+    return {n: pd.read_parquet(d / f"{n}.parquet") for n in names}
+
+
+def phase2_checks(season: str) -> list[Check]:
+    """Phase 2 checks: possession counts, formula agreement, points conservation, alternation, stints, DRtg ranking."""
+    t, p1 = load_phase2(season), load_phase1(season)
+    poss, stints, tg, tr = t["possessions"], t["stints"], t["team_games"], t["team_ratings"]
+    ev, pg = p1["events"], p1["player_games"]
+    out: list[Check] = []
+    rs = tg[tg["phase"] == "regular"]
+
+    # 1. Possessions per team-game.
+    per_team = rs.groupby("team")["poss_off"].mean()
+    out.append(Check("possessions per team-game in 95-110",
+                     95 <= rs["poss_off"].mean() <= 110 and per_team.between(95, 110).all(),
+                     f"mean {rs['poss_off'].mean():.1f}; team averages {per_team.min():.1f}-{per_team.max():.1f}"))
+
+    # 2. Event-counted vs formula possessions.
+    f = t["formula_possessions"].merge(tg[["game_id", "team", "phase", "poss_off"]], on=["game_id", "team"])
+    f = f[f["phase"] == "regular"]
+    # CLAUDE.md formula (player OREB only): correlation check, as documented (r ~ 0.93 in 2025-26).
+    r = np.corrcoef(f["poss_formula"], f["poss_off"])[0, 1]
+    out.append(Check("event count vs CLAUDE.md formula: team-game r >= 0.9", r >= 0.9,
+                     f"r = {r:.3f}; mean events {f['poss_off'].mean():.1f} vs formula {f['poss_formula'].mean():.1f} "
+                     f"(formula ignores live team offensive rebounds, {f['team_oreb'].mean():.1f} per team-game)"))
+    # Same formula also subtracting live team offensive rebounds: levels must agree within 2% for every team-season.
+    r2 = np.corrcoef(f["poss_formula_all_oreb"], f["poss_off"])[0, 1]
+    gap = (f.groupby("team")["poss_off"].sum() / f.groupby("team")["poss_formula_all_oreb"].sum() - 1).abs()
+    out.append(Check("event count vs formula incl. team OREB: every team-season within 2%", gap.max() <= 0.02,
+                     f"r = {r2:.3f}; mean {f['poss_formula_all_oreb'].mean():.1f}; largest team-season gap {100 * gap.max():.2f}%"))
+
+    # 3. Points conserved: possession points = final score.
+    last = ev.groupby("game_id").tail(1)
+    final = pd.concat([
+        last[["game_id", "away_team", "away_score"]].set_axis(["game_id", "team", "final"], axis=1),
+        last[["game_id", "home_team", "home_score"]].set_axis(["game_id", "team", "final"], axis=1)])
+    m = tg.merge(final, on=["game_id", "team"])
+    n_bad = int((m["pts"] != m["final"]).sum())
+    out.append(Check("possession points = final score", n_bad == 0 and len(m) == len(final),
+                     f"{len(m) - n_bad}/{len(final)} team-games match"))
+
+    # 4. Possessions alternate between teams.
+    same = poss["offense"].eq(poss.groupby(["game_id", "period"])["offense"].shift())
+    out.append(Check("possessions alternate (same team twice in a row <= 3%)", same.mean() <= 0.03,
+                     f"{100 * same.mean():.2f}% of possessions follow one by the same team"))
+
+    # 5. Stints cover the game and conserve points and possessions.
+    length = ev.groupby("game_id")["period"].max().pipe(game_length_seconds)
+    st_sec = stints.groupby("game_id")["seconds"].sum()
+    st_pts = stints["away_pts"].sum() + stints["home_pts"].sum()
+    st_poss = stints["away_poss"].sum() + stints["home_poss"].sum()
+    ok = (st_sec == length.reindex(st_sec.index)).all() and st_pts == m["final"].sum() and st_poss == len(poss)
+    out.append(Check("stints cover all game time, points and possessions", bool(ok),
+                     f"{len(stints):,} stints; time exact in {(st_sec == length.reindex(st_sec.index)).sum()}/{len(length)} games; "
+                     f"points {st_pts} vs {m['final'].sum()}; possessions {st_poss} vs {len(poss)}"))
+
+    # 6. Every possession has 10 players and valid starter counts.
+    ids = [f"off_{i}" for i in range(1, 6)] + [f"def_{i}" for i in range(1, 6)]
+    full = poss[ids].notna().all(axis=1).all()
+    rng = poss["off_starters"].between(0, 5).all() and poss["def_starters"].between(0, 5).all()
+    out.append(Check("possession lineups complete; starters on floor 0-5", bool(full and rng),
+                     f"opposing starters faced, by possession: mean {poss['def_starters'].mean():.2f}"))
+
+    # 7. DRtg ranking: event method agrees with the formula method; top/bottom listed for the plausibility check.
+    fr = f.groupby("team").agg(poss=("poss_formula", "sum"))
+    opp = tg[tg["phase"] == "regular"].groupby("team")["opp_pts"].sum()
+    drtg_formula = 100 * opp / fr["poss"]
+    rs_tr = tr.set_index("team")
+    rho = rs_tr["DRtg"].rank().corr(drtg_formula.rank())
+    top = ", ".join(f"{k} {v:.1f}" for k, v in rs_tr["DRtg"].nsmallest(5).items())
+    bot = ", ".join(f"{k} {v:.1f}" for k, v in rs_tr["DRtg"].nlargest(5).items())
+    out.append(Check("DRtg ranking: event vs formula rank corr >= 0.95", rho >= 0.95,
+                     f"rank corr {rho:.3f}. Best: {top}. Worst: {bot}"))
+
+    # 8. Opponent tiers: each team sees 10 / 10 / 9 opponents.
+    tiers = t["opponent_tiers"].groupby("team")["opp_def_tier"].value_counts().unstack()
+    out.append(Check("opponent defense tiers are 10/10/9 per team",
+                     bool((tiers["top10"] == 10).all() and (tiers["mid10"] == 10).all() and (tiers["bottom"] == 9).all()),
+                     f"{len(tiers)} teams"))
+
+    # Context (CLAUDE.md core definitions): bench players face fewer opposing starters.
+    oc = []
+    for side, team_col, st_col in [("off", "offense", "def_starters"), ("def", "defense", "off_starters")]:
+        for i in range(1, 6):
+            oc.append(poss[["game_id", team_col, f"{side}_{i}", st_col]].set_axis(["game_id", "team", "player_id", "opp_st"], axis=1))
+    oc = pd.concat(oc).merge(pg[["game_id", "team", "player_id", "started"]], on=["game_id", "team", "player_id"])
+    by_role = oc.groupby("started")["opp_st"].agg(["mean", lambda s: (s >= 4).mean()])
+    out.append(Check("context: opposing starters faced (bench vs starters)", True,
+                     f"bench {by_role.loc[False, 'mean']:.2f} vs starters {by_role.loc[True, 'mean']:.2f} on average; "
+                     f"share of possessions vs 4+ starters: bench {100 * by_role.iloc[0, 1]:.0f}% vs starters {100 * by_role.iloc[1, 1]:.0f}%"))
+    return out

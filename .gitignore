@@ -14,3 +14,4 @@ __pycache__/
 
 # Per-machine pipeline state
 data/processed/*/_manifest.json
+data/processed/*/events_tagged.parquet
