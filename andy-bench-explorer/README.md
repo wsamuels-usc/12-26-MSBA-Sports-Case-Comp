@@ -2,7 +2,7 @@
 
 A live dashboard that helps coaches, GMs and analytics executives judge **bench players**: who actually helps his team, whether the coach trusts him late in close games, and how he plays. Built on NBA play-by-play for the 2014-15 to 2025-26 regular seasons (plus playoffs for the playoff-minutes check).
 
-- **Dashboard:** `dashboard/index.html` — three views: **Players** (impact vs. coach trust, player career), **Teams** (is the gap the starters or the bench?), **Compare** (every bench player in a sortable table; pick up to 3 to compare side by side).
+- **Dashboard:** `dashboard/index.html` — three views: **Players** (impact vs. coach trust, player career), **Teams** (is the gap the starters or the bench?), **Compare** (every bench player in a sortable table, filterable by role tag; pick up to 3 to compare side by side). Each player season also gets **role tags**: what he brings and what to watch out for. **Coach** (pick a game moment — 24 presets from early foul trouble to crunch time, blowouts and overtime, or set quarter/time/score — and get ranked bench swaps with the change in win chance).
 - **Chart lab:** `lab/index.html` — 38 chart ideas tested overnight (14 hold up, 16 descriptive, 8 rejected), each with a one-sentence takeaway and evidence.
 - **Pipeline:** `pipeline/` — every step from raw CSVs to the dashboard files.
 
@@ -28,7 +28,12 @@ cd dashboard && python3 -m http.server 8000   # then open http://localhost:8000
 | **Coach trust** | His share of his team's 4th-quarter/OT minutes with the score within 10, in games he came off the bench. | From game-state segments; needs ≥30 team crunch-time minutes. |
 | **Points added per game** | Impact turned into points per game at his actual bench minutes. | impact × bench possessions per bench game ÷ 100. |
 | **How he plays** (per 36 bench minutes) | Scoring, true shooting, shot diet, self-created makes, assists, turnovers, fouls drawn. Describes *how* he plays, not *whether he helps*. | From the event table, bench games only. |
+| **Helps in X of 20** | The 20 dots on a profile: 20 equally likely values of his impact, filled = helps. | Quantiles of Normal(impact, sd). |
+| **Wins vs. replacement** | What his bench minutes were worth in wins over a freely available player. | (impact − (−2)) × bench possessions ÷ 100 ÷ 82 × 2.4 wins per point per game. −2 per 100 is the usual replacement convention; our own 11th–15th men rate near −0.3 because the ridge model pulls low-minute players toward average. |
+| **Garbage time toggle** | Recompute impact without blowout minutes. | Cleaning the Glass rule: 4th quarter, lead ≥25 (12:00–9:01 left), ≥20 (9:00–6:01), ≥10 (≤6:00), and ≤2 starters on the floor; same model refit (`pipeline/gt/`). |
 | **Playoff minutes** | Regular-season → playoff minutes per game; "out" = under 5 a game (benched or injured — the data can't tell). | Playoff segments, same pipeline. |
+| **Role tags** | What he brings (e.g. Instant offense, Spot-up shooter, Rim protector, 3-and-D, Glue guy) and what to watch out for (Turnover-prone, Foul-prone, Doesn't space the floor…). Several per player, each with its evidence. | Rule-based percentiles among the same season's bench players with 500+ bench minutes, bench games only. Year-to-year persistence per tag in `results/tag_persistence.csv`; tags kept by <45% of players next season are starred. No matchup data, so defensive tags rest on steals, blocks and lineup-adjusted defense, not on who he guarded. |
+| **Coach mode** | For a chosen moment: who to bring in, for whom, and the change in win chance. Starts from the five that team actually had on the floor most often at that moment and score. | Swap value = (in − out) offense/defense impact × possessions in the next 6 min ÷ 100, fed through the season's win-probability model (margin, time left, home edge). "Sure" = Φ(Δ / √(sd_in² + sd_out²)). Fouls, fatigue, positions and matchups are not modeled. |
 | **Teams view** | Points per game a team's starters and bench add vs. an average unit. 1 point/game ≈ 2.4 wins. | Minutes × player ratings known before the season. |
 
 ## Key findings (details in `METHODS.md` and `results/`)
@@ -38,18 +43,24 @@ cd dashboard && python3 -m http.server 8000   # then open http://localhost:8000
 3. **Trust predicts playoff roles.** 56% of low-trust bench players drop out of the playoff rotation vs. 14% of high-trust ones.
 4. **Bench quality is worth as much per point as starter quality**, and better benches win more than their starters alone predict.
 5. **Not real skills (tested, don't repeat):** "comeback specialist", foul-trouble readiness, holding up vs. starters or with more minutes, playoff risers, bench–starter chemistry, game-to-game consistency.
-6. **League trend:** coaches have pulled benches out of close 4th quarters (bench share 43.8% → 36.8%, 2014-15 → 2025-26) while the bench's share of all minutes stayed ~38%.
+6. **Roles are stickier than results.** Style tags repeat next season far above chance (Rebounder 82%, Rim finisher 83%, Doesn't space the floor 83%, Spot-up shooter 67%, Instant offense 65%), while combination and accuracy tags vary more (3-and-D 20%, Glue guy 35%).
+7. **Garbage time is a bench problem, but it doesn't drive our ratings.** Bench players play 91% of garbage-time minutes (7.4% of all bench minutes vs. 0.4% for starters), yet removing it leaves impact almost unchanged (r = 0.98; 2% of bench players move more than 1 point per 100; no one flips between likely helps and likely hurts), because the model already adjusts for the opposing (also bench-heavy) lineups.
+8. **Three-point % is mostly noise for bench players.** Next-season correlation is about 0.2; our data puts the point where 3P% is half skill at about 790 attempts, in line with published research. Shrinking toward average before tagging cuts next-season prediction error by ~20%.
+9. **League trend:** coaches have pulled benches out of close 4th quarters (bench share 43.8% → 36.8%, 2014-15 → 2025-26) while the bench's share of all minutes stayed ~38%.
 
 ## Repository layout
 
 ```
 andy-bench-explorer/
-├── dashboard/   index.html + data.json, playoffs.json, teams.json, compare.json
+├── dashboard/   index.html + data.json, playoffs.json, teams.json, compare.json, tags.json, coach.json
 ├── lab/         index.html + ideas_index.json + ideas/*.json (38 ideas)
 ├── pipeline/
 │   ├── core/       clean_csv, build_combined, season_pipeline, rapm_multi, metric_lab, confidence, build_explorer_data
 │   ├── analyst/    playoffs, team bench, portability and rejected-idea tests (+ proposals)
 │   ├── lab/        Chart-lab idea builders
+│   ├── build_coach.py  rosters, ratings and usual fives by moment → dashboard/coach.json
+│   ├── gt/         gt_ratings.py (impact without garbage time) + add_gt.py (adds it to data.json)
+│   ├── tags/       extract_def.py (steals/blocks/rebounds/fouls in bench games) + build_tags.py (role tags → dashboard/tags.json)
 │   └── build_dashboard_data.py   rebuilds playoffs.json, teams.json, compare.json
 ├── results/     small result tables (history-window test, stability, confidence, bench metrics by season, analyst results)
 ├── METHODS.md
@@ -87,6 +98,12 @@ for s in rs_build po_build player_seasons idea_playoffs idea_playoffs_boot idea_
 for s in seg_extract role_extract ideas_coach ideas_extra ideas_exec ideas_gm ideas_game ideas_role make_index; do python3 $CODE/lab/$s.py; done
 # 10. Dashboard extras
 python3 $CODE/build_dashboard_data.py <dashboard folder>
+# 11. Role tags (needs step 2's database and step 9's role_extract cache; writes staging/tags.json)
+python3 $CODE/tags/extract_def.py && python3 $CODE/tags/build_tags.py
+# 12. Coach mode data
+python3 $CODE/build_coach.py
+# 13. Garbage-time-free impact for the toggle (needs scripts/rapm_multi.py from step 4: BENCH_SCRIPTS=$CODE/core)
+BENCH_SCRIPTS=$CODE/core python3 $CODE/gt/gt_ratings.py && python3 $CODE/gt/add_gt.py
 ```
 
 Steps 1–7 were run end to end. Steps 8–10 were run in the original workspace; paths were made configurable afterwards (`BENCH_WORK`), so treat them as documented but less battle-tested.

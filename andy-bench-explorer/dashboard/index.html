@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bench explorer 2014–2026</title>
+<title>Bench Explorer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
@@ -145,20 +145,53 @@ td .na{font:500 13px Barlow,system-ui,sans-serif;color:var(--ink2)}
 .cv .pn{font-size:12px;color:var(--ink2);min-width:20px}
 .cv .sub{flex-basis:100%;font-size:12px;color:var(--ink2);margin-top:-2px}
 @media(max-width:600px){.cgrid{grid-template-columns:repeat(var(--n),minmax(0,1fr))}#cmp-table td:first-child{white-space:normal}#cmp-table td:first-child .pl{max-width:118px;line-height:1.15;font-size:14px}#cmp-table th:first-child{min-width:150px}#cmp-grp button{font-size:16px;padding:0 10px}.tray{gap:6px 8px;padding:8px 10px}.tray .lbl{flex-basis:auto}.tray .hint{font-size:13px}.tray .chipsrow{flex:1 1 100%;display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}.pchip{flex:none;font-size:13px}.cv{gap:5px}.cv .pb{width:34px}.cgrid>div{padding:8px 4px}.search{flex:1 1 100%}.search input{width:100%}.cgrid .corner{display:none}.cgrid .sl{grid-column:1/-1;border-bottom:0;padding-bottom:0;font-weight:600}.cv .pb{width:44px}.cv b{min-width:0;font-size:18px}.tray .lbl{flex-basis:100%}.cmpbtn{margin-left:0}}
+.tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tag{display:inline-flex;align-items:center;min-height:30px;padding:0 11px;border-radius:15px;font:600 14px/1 Barlow,system-ui,sans-serif;white-space:nowrap}
+.tag.sk{background:var(--soft);border:1px solid var(--court);color:var(--ink)}
+.tag.wk{border:1px dashed var(--outtxt);color:var(--outtxt);background:none}
+.tag sup{font-size:11px;margin-left:2px}
+.tagrow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:8px}
+.tagrow .tl{font:700 13px/1 var(--cond);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);min-width:74px}
+.whytags{margin-top:8px;font-size:14px}.whytags summary,.notes-card summary{cursor:pointer;min-height:32px;display:flex;align-items:center;gap:6px;color:var(--ink2);font-weight:600;list-style:none}
+.whytags summary::before,.notes-card summary::before{content:"▸";transition:transform .15s}.whytags[open] summary::before,.notes-card[open] summary::before{transform:rotate(90deg)}
+.whytags summary::-webkit-details-marker,.notes-card summary::-webkit-details-marker{display:none}
+.whytags ul{margin:4px 0 0;padding-left:18px}.whytags li{margin:2px 0}
+.notes-card summary{color:var(--ink);font:700 18px var(--cond);min-height:44px}
+#cmp-table td .tags{flex-wrap:nowrap}#cmp-table td .tag{min-height:24px;font-size:13px;padding:0 8px}
+.cgrid .tags .tag{min-height:26px;font-size:13px;white-space:normal;padding:3px 8px;line-height:1.15}
+.tagsel select{min-width:190px}
+.co-tools label select{min-width:120px}.co-scen select{min-width:260px}
+.scoreboard{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.rec-h{font:700 26px/1.15 var(--cond);letter-spacing:.01em}
+.rec-h .go{color:var(--help)}.rec-h .hold{color:var(--ink2)}
+.rec-why{margin-top:6px;font-size:15px}
+.co-table td{height:46px}.co-table td.l{white-space:nowrap}
+.co-table .delta-up{color:var(--help);font-weight:700}.co-table .delta-dn{color:var(--hurt);font-weight:700}
+.fl{display:inline-flex;align-items:center;gap:6px}
+.onbtn{min-height:36px;min-width:84px;border:1px solid var(--court);border-radius:18px;background:var(--card);color:var(--ink);font:600 14px Barlow,system-ui,sans-serif;padding:0 10px}
+.onbtn[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.outbtn{min-height:36px;border:1px dashed var(--line);border-radius:18px;background:none;color:var(--ink2);font:500 13px Barlow,system-ui,sans-serif;padding:0 10px}
+.outbtn[aria-pressed=true]{border-color:var(--outtxt);color:var(--outtxt)}
+tr.out-row td{opacity:.5}
+@media(max-width:600px){#view button{min-width:0;padding:0 10px;font-size:16px}.co-scen{flex:1 1 100%}.co-scen select{min-width:0;width:100%}.rec-h{font-size:22px}}
+.d20{display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin-top:8px}
+.d20 i{width:11px;height:11px;border-radius:50%;flex:none}.d20 i.up{background:var(--help)}.d20 i.dn{border:2px solid var(--hurt);box-sizing:border-box}
+.d20 span{margin-left:8px;font-size:14px}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
 <h1><svg class="ball" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="var(--ball)"/><g fill="none" stroke="#3a1e08" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><path d="M2 20h36M20 2v36M7.5 7.5c6 5 6 20 0 25M32.5 7.5c-6 5-6 20 0 25"/></g></svg>Bench explorer</h1>
-<p class="muted">Which bench players actually help their team, and does the coach trust them late in close games? NBA regular seasons 2014-15 to 2025-26.</p>
+<p class="muted">Which bench players help, and does the coach trust them late? NBA 2014-15 to 2025-26.</p>
 </header>
 
 <div class="bar" role="group" aria-label="View and filters">
-<div class="ctl">View<div class="seg" role="group" aria-label="View" id="view"><button type="button" data-v="players" aria-pressed="true">Players</button><button type="button" data-v="teams" aria-pressed="false">Teams</button><button type="button" data-v="compare" aria-pressed="false">Compare</button></div></div>
+<div class="ctl">View<div class="seg" role="group" aria-label="View" id="view"><button type="button" data-v="players" aria-pressed="true">Players</button><button type="button" data-v="teams" aria-pressed="false">Teams</button><button type="button" data-v="compare" aria-pressed="false">Compare</button><button type="button" data-v="coach" aria-pressed="false">Coach</button></div></div>
 <label>Season<select id="f-season"></select></label>
-<label>Team<select id="f-team"></select></label>
+<label id="l-team">Team<select id="f-team"></select></label>
 <label id="l-min">Min. bench minutes<select id="f-min"><option value="300">300+</option><option value="500" selected>500+</option><option value="1000">1,000+</option></select></label>
+<label id="l-gt">Garbage time<select id="f-gt"><option value="0" selected>Included</option><option value="1">Removed</option></select></label>
 </div>
 
 <div class="halfcourt" aria-hidden="true"><span></span></div>
@@ -168,7 +201,7 @@ td .na{font:500 13px Barlow,system-ui,sans-serif;color:var(--ink2)}
 <section class="card chartcard" style="flex:999 1 560px">
 <h2>Impact vs. coach trust</h2>
 <p class="muted" id="sc-sub" style="margin-top:2px"></p>
-<p class="howto"><b>How to read:</b> each dot is a bench player. Higher = his team does better with him on. Further right = more minutes in close 4th quarters.</p>
+<p class="howto">Each dot is a bench player. <b>Higher</b> = team better with him. <b>Right</b> = more close-game 4th-quarter minutes.</p>
 <div class="legend" aria-label="Dot colors"><span><i class="dotkey help"></i>Helps</span><span><i class="dotkey hurt"></i>Hurts</span><span><i class="dotkey unsure"></i>Not sure yet</span></div>
 <div class="fig" id="scatter"><svg role="img" aria-label="Bench players: impact versus share of crunch-time minutes"></svg></div>
 <p class="why" id="why"></p>
@@ -187,7 +220,7 @@ td .na{font:500 13px Barlow,system-ui,sans-serif;color:var(--ink2)}
 <section class="card chartcard" style="flex:999 1 560px">
 <h2>Where is the gap: starters or bench?</h2>
 <p class="muted" id="tm-sub" style="margin-top:2px"></p>
-<p class="howto"><b>How to read:</b> each dot is a team. Right = its starters add more points than average. Higher = its bench adds more than average.</p>
+<p class="howto">Each dot is a team. <b>Right</b> = better starters. <b>Higher</b> = better bench.</p>
 <div class="fig" id="tscatter"><svg role="img" aria-label="Teams: starters' points per game versus bench points per game, compared with average"></svg></div>
 </section>
 <section class="card" style="flex:1 1 400px">
@@ -203,10 +236,12 @@ td .na{font:500 13px Barlow,system-ui,sans-serif;color:var(--ink2)}
 <section class="card" aria-labelledby="cmp-h">
 <h2 id="cmp-h">All bench players</h2>
 <p class="muted" id="cmp-sub" style="margin-top:2px"></p>
-<p class="howto"><b>How to use:</b> sort any column, tick up to 3 players, then press Compare. Click a name to open his profile.</p>
+<p class="howto">Sort, filter by role, tick up to 3 players, press Compare.</p>
 <div class="cmp-tools">
 <label class="search">Find a player<input type="search" id="cmp-q" placeholder="Type a name" autocomplete="off" spellcheck="false"></label>
-<div class="ctl">Columns<div class="seg" role="group" aria-label="Column group" id="cmp-grp"><button type="button" data-g="value" aria-pressed="true">Value</button><button type="button" data-g="how" aria-pressed="false">How he plays</button></div></div>
+<div class="ctl">Columns<div class="seg" role="group" aria-label="Column group" id="cmp-grp"><button type="button" data-g="value" aria-pressed="true">Value</button><button type="button" data-g="how" aria-pressed="false">How he plays</button><button type="button" data-g="role" aria-pressed="false">Role</button></div></div>
+<label class="tagsel">Brings<select id="cmp-has"><option value="">Any role</option></select></label>
+<label class="tagsel">Without<select id="cmp-not"><option value="">No filter</option></select></label>
 </div>
 <p class="muted" id="cmp-count" aria-live="polite" style="margin:8px 0 4px"></p>
 <div class="tscroll" id="cmp-wrap"><table id="cmp-table"></table></div>
@@ -216,19 +251,43 @@ td .na{font:500 13px Barlow,system-ui,sans-serif;color:var(--ink2)}
 <section class="card" id="cmp-panel" aria-labelledby="cmpp-h" hidden></section>
 </div>
 
-<section class="card" aria-labelledby="notes-h">
-<h2 id="notes-h" style="font-size:18px;margin-bottom:8px">What the numbers mean</h2>
-<dl class="notes">
+<div id="v-coach" hidden>
+<section class="card" aria-labelledby="co-h">
+<h2 id="co-h">Coach mode</h2>
+<p class="howto">Pick a game moment. See who to bring in, for whom, and what it does to your win chance.</p>
+<div class="cmp-tools co-tools">
+<label>Your team<select id="co-team"></select></label>
+<label class="co-scen">Moment<select id="co-scen"></select></label>
+<div class="ctl">Court<div class="seg" role="group" aria-label="Home or away" id="co-ha"><button type="button" data-h="1" aria-pressed="true">Home</button><button type="button" data-h="0" aria-pressed="false">Away</button></div></div>
+</div>
+<div class="cmp-tools co-tools" style="margin-top:10px">
+<label>Quarter<select id="co-q"><option value="1">1st</option><option value="2">2nd</option><option value="3">3rd</option><option value="4">4th</option><option value="5">OT</option></select></label>
+<label>Time left<select id="co-t"></select></label>
+<label>Score (you − them)<select id="co-m"></select></label>
+<div class="ctl">Bring in<div class="seg" role="group" aria-label="Who can come in" id="co-pool"><button type="button" data-o="bench" aria-pressed="true">Bench</button><button type="button" data-o="all" aria-pressed="false">Anyone</button></div></div>
+<div class="ctl">Need<div class="seg" role="group" aria-label="What you need most" id="co-need"><button type="button" data-n="auto" aria-pressed="true">Auto</button><button type="button" data-n="bal" aria-pressed="false">Both</button><button type="button" data-n="off" aria-pressed="false">Scores</button><button type="button" data-n="def" aria-pressed="false">Stops</button></div></div>
+</div>
+</section>
+<section class="card" id="co-rec" aria-live="polite"></section>
+<section class="card" id="co-roster"></section>
+</div>
+<details class="card notes-card">
+<summary id="notes-h">What the numbers mean</summary>
+<dl class="notes" style="margin-top:8px">
 <div><dt>Impact</dt><dd>Points per 100 possessions his team gains with him on the floor vs. an average player, adjusted for teammates and opponents. Uses this season plus the 5 before it (recent seasons count more).</dd></div>
-<div><dt>Chance he helps</dt><dd>How sure we are his impact is above average. Blue and red dots are at least 75% sure one way; hollow rings are not sure yet.</dd></div>
+<div><dt>Chance he helps</dt><dd>The 20 dots on a profile are 20 equally likely values of his impact: filled = helps, ring = hurts. How sure we are his impact is above average. Blue and red dots are at least 75% sure one way; hollow rings are not sure yet.</dd></div>
 <div><dt>Coach trust (crunch-time share)</dt><dd>His share of his team's 4th-quarter and overtime minutes with the score within 10, in games he came off the bench. A bench player is anyone not in the first five that game.</dd></div>
 <div><dt>Playoff minutes</dt><dd id="n-po">Minutes per game in the regular season, then in the playoffs. Under 5 a game in the playoffs = out of the rotation.</dd></div>
 <div><dt>Promoted or traded</dt><dd>Promoted to starter on his own team, a bench player's impact usually holds. After a move to a new team, expect about 0.8 points per 100 less than his impact in his first season there (likely range 0.4 to 1.1), partly because teams let go of players they expect to decline.</dd></div>
 <div><dt>How he plays (Compare view)</dt><dd>Points, true shooting, shot mix, self-created makes, assists, turnovers and fouls drawn, per 36 bench minutes (500+ bench minutes only). They describe how he plays, not whether he helps.</dd></div>
 <div><dt>Points added per game</dt><dd>His impact times his bench possessions per game, divided by 100: what his impact is worth per game at the minutes he actually plays.</dd></div>
 <div><dt>Team view: points vs. average</dt><dd>Points per game a team's starters, and its bench, add compared with an average unit. 1 point per game is worth about 2.4 wins a season, and a bench point counts about as much as a starter point.</dd></div>
+<div><dt>Coach mode</dt><dd>A swap changes expected points by (incoming player's impact − outgoing player's) × possessions in the next 6 minutes ÷ 100. That shift goes through the season's win-chance model (score and time left, home edge). "Sure" = chance the swap really is an upgrade, from both players' uncertainty. Fouls, fatigue and matchups aren't modeled; tested matchup effects added nothing out of sample.</dd></div>
+<div><dt>Wins vs. replacement</dt><dd>What his bench minutes were worth in wins compared with a freely available replacement player (the usual −2 points per 100 convention; 1 point per game ≈ 2.4 wins). Average bench players come out positive, which matches how GMs think about filling a roster spot.</dd></div>
+<div><dt>Garbage time</dt><dd>Removed = 4th-quarter minutes with a lead of 25+ (12:00–9:00 left), 20+ (9:00–6:00) or 10+ (last 6:00) and at most 2 starters on the floor (the Cleaning the Glass rule). It is about 3% of all minutes; ratings barely move (r = 0.98) and no player flips from "likely helps" to "likely hurts".</dd></div>
+<div><dt>Role tags</dt><dd>What he brings and what to watch out for, vs. that season's bench players with 500+ bench minutes (e.g. top 20% in steals per 36 = Disruptor). Three-point % and turnover rate are adjusted for sample size first (pulled toward average by about 790 attempts and 110 plays — the same scale research finds for when 3P% becomes half skill); this cuts next-season prediction error by about 20%. Open "Why these tags" for the numbers. * = fewer than 45% of players keep that tag the next season.</dd></div>
 </dl>
-</section>
+</details>
 </div>
 <script>
 {
@@ -242,9 +301,12 @@ const probe = document.createElement('i'); probe.hidden = true; document.body.ap
 const css = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; }; // resolves light-dark() to a plain rgb() for SVG attributes
 const rm = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 let D, ROWS = [], SEAS = [], BY = {}, PO = {}, POTEAMS = {}, POEV = null, TEAMS = [];
-const S = { view: 'players', si: 0, team: 'ALL', min: 500, list: 'close', tlist: 'weak', player: null };
+const S = { gt: 0, view: 'players', si: 0, team: 'ALL', min: 500, list: 'close', tlist: 'weak', player: null };
 const sure = r => r.ch >= 75 || r.ch <= 25;
 const kind = r => !sure(r) ? 'unsure' : r.net >= 0 ? 'help' : 'hurt';
+const Z20 = [-1.96, -1.44, -1.15, -0.935, -0.755, -0.598, -0.454, -0.319, -0.189, -0.063, 0.063, 0.189, 0.319, 0.454, 0.598, 0.755, 0.935, 1.15, 1.44, 1.96];
+const n20 = r => Z20.filter(z => r.net + z * r.sd > 0).length; // of 20 equally likely outcomes, how many have him helping
+const dots20 = r => { const n = n20(r); return `<div class="d20" role="img" aria-label="Helps in ${n} of 20 likely outcomes">${Z20.map(z => `<i class="${r.net + z * r.sd > 0 ? 'up' : 'dn'}"></i>`).join('')}<span>Helps in <b>${n}</b> of 20 likely outcomes</span></div>`; };
 const VERDICT = { help: 'Likely helps', hurt: 'Likely hurts', unsure: 'Not sure yet' };
 const dotKey = r => `<i class="dotkey ${kind(r)}" aria-hidden="true"></i>`;
 // fill + stroke for an SVG dot: helps/hurts are solid; not sure is a hollow ring
@@ -372,13 +434,14 @@ function drawPlayer() {
   const cur = rs.find(r => r.si === S.si) || rs[rs.length - 1], pl = poSentence(cur);
   box.innerHTML = `<div class="player-head"><div><h2 style="font-size:28px">${esc(p)}</h2>
   <p class="verdict" style="margin-top:4px">${dotKey(cur)}${VERDICT[kind(cur)]} <span class="muted">· ${SEAS[cur.si]}, ${esc(cur.t)}</span></p>
-  ${pl ? `<p class="po-line">${pl}</p>` : ''}</div>
+  ${dots20(cur)}${pl ? `<p class="po-line">${pl}</p>` : ''}<div id="ptags">${tagBlock(cur)}</div></div>
   <div class="board" aria-label="${SEAS[cur.si]} numbers"><div><b>${f1(cur.net)}</b><span>Impact</span></div><div><b>${chs(cur.ch)}</b><span>Sure helps</span></div><div><b>${pct(cur.ks)}</b><span>Crunch share</span></div><div><b>${cur.m.toLocaleString()}</b><span>Bench min</span></div></div></div>
-  <p class="muted" style="margin-bottom:6px">Season by season: <b style="color:var(--ink)">line</b> = impact (shaded = likely range), <b style="color:var(--ink)">tan bars</b> = crunch-time share (right axis).</p>
+  <p class="muted" style="margin-bottom:6px"><b style="color:var(--ink)">Line</b> = impact (shaded = likely range) · <b style="color:var(--ink)">bars</b> = crunch-time share</p>
   <div class="fig" id="career" style="min-height:250px"><svg role="img" aria-label="Impact and crunch-time share by season for ${esc(p)}"></svg></div>
   <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Season</th><th>Team</th><th class="r sm-hide">Games</th><th class="r sm-hide">Bench min</th><th class="r">Impact</th><th class="r xs-hide">Sure helps</th><th class="r">Crunch share</th><th class="r">Playoff min/g</th></tr></thead><tbody>
   ${rs.map(r => `<tr${r.si === S.si ? ' class="on"' : ''}><td><span class="pname">${dotKey(r)}<span><span class="xs-hide">${SEAS[r.si].slice(0, 2)}</span>${SEAS[r.si].slice(2)}</span></span></td><td>${esc(r.t)}</td><td class="r sm-hide">${r.g}</td><td class="r sm-hide">${r.m.toLocaleString()}</td><td class="r">${f1(r.net)}</td><td class="r xs-hide">${chs(r.ch)}</td><td class="r">${pct(r.ks)}</td><td class="r">${poCell(playoff(r))}</td></tr>`).join('')}</tbody></table></div>
-  <p class="muted foot">Playoff min/g: minutes per game in the regular season → playoffs. <b>Out</b> = under 5 a game (benched or injured; the data can't tell which). <b>Missed</b> = team missed the playoffs. — = not tracked that year.</p>`;
+  <p class="muted foot">Playoff min/g: regular season → playoffs. <b>Out</b> = under 5 a game. <b>Missed</b> = team missed the playoffs.</p>`;
+  if (!TG.defs) loadTags().then(() => { const b = $('#ptags'); if (b && S.player === p) b.innerHTML = tagBlock(cur); }).catch(() => {});
   const c = $('#career'), svg = c.querySelector('svg'), W = c.clientWidth, Hh = c.clientHeight, m = { l: 34, r: 40, t: 10, b: 26 };
   const n = SEAS.length, X = i => m.l + (i + .5) / n * (W - m.l - m.r), bw = Math.max(8, Math.min(22, (W - m.l - m.r) / n * .5));
   const yl = Math.max(4, Math.ceil(Math.max(...rs.map(r => Math.abs(r.net) + 1.645 * r.sd)))), Y = v => m.t + (yl - v) / (2 * yl) * (Hh - m.t - m.b), YB = v => Hh - m.b - v / 100 * (Hh - m.t - m.b);
@@ -447,21 +510,46 @@ function drawTeamList() {
   rowKeys($('#tlist'), t => setTeam(t === S.team ? 'ALL' : t));
 }
 // ---------- Compare view (all bench players; loads compare.json on first open)
-const CMP = { data: null, loading: null, group: 'value', sort: { k: 'net', dir: -1 }, q: '', picks: [], open: false, pct: {} };
+const CMP = { has: '', not: '', data: null, loading: null, group: 'value', sort: { k: 'net', dir: -1 }, q: '', picks: [], open: false, pct: {} };
 const sg2 = n => n == null ? '—' : (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toFixed(2);
 const d1 = n => n == null ? '—' : (+n).toFixed(1);
 const p0 = n => n == null ? '—' : Math.round(n) + '%';
 const COLS = {
-  value: [['t', 'Team', esc, 'l'], ['m', 'Bench min', n => n.toLocaleString()], ['net', 'Impact', f1], ['ch', 'Chance he helps', chs], ['ks', 'Coach trust', p0], ['pa', 'Points added / game', sg2]],
+  value: [['t', 'Team', esc, 'l'], ['m', 'Bench min', n => n.toLocaleString()], ['net', 'Impact', f1], ['ch', 'Chance he helps', chs], ['ks', 'Coach trust', p0], ['pa', 'Points added / game', sg2], ['wor', 'Wins vs. replacement', n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toFixed(1)]],
+  role: [['t', 'Team', esc, 'l'], ['nsk', 'Brings', (v, r) => { const t = tagsOf(r); return t && t.sk.length ? `<span class="tags">${tchips(t.sk, 3)}</span>` : '—'; }, 'l'], ['nwk', 'Watch out', (v, r) => { const t = tagsOf(r); return t && t.wk.length ? `<span class="tags">${tchips(t.wk, 2)}</span>` : '—'; }, 'l']],
   how: [['t', 'Team', esc, 'l'], ['pts36', 'Points per 36', d1], ['ts', 'True shooting', n => n == null ? '—' : (+n).toFixed(1) + '%'], ['three', 'Shots from three', p0], ['rim', 'Shots at the rim', p0], ['sc', 'Self-created makes', p0], ['ast', 'Assists per 36', d1], ['tov', 'Turnovers per 36', d1], ['fd', 'Fouls drawn per 36', d1]]
 };
 const ROLEK = ['pts36', 'ts', 'three', 'rim', 'sc', 'ast', 'tov', 'fd'];
 const key = r => r.p + '|' + r.si;
+// ---------- Role tags (tags.json, loaded in the background)
+const TG = { defs: null, by: {}, loading: null };
+function loadTags() {
+  return TG.loading || (TG.loading = fetch('tags.json').then(r => { if (!r.ok) throw new Error('tags.json'); return r.json(); }).then(t => {
+    TG.defs = t.defs; t.rows.forEach(([p, si, sk, wk]) => { TG.by[p + '|' + si] = { sk, wk }; });
+  }));
+}
+const tagsOf = r => TG.by[key(r)];
+const tchip = id => { const d = TG.defs[id], sk = d[1] === 'skill'; return `<span class="tag ${sk ? 'sk' : 'wk'}"${d[2] < 45 ? ' title="Often changes year to year"' : ''}>${esc(d[0])}${d[2] < 45 ? '<sup aria-label="often changes">*</sup>' : ''}</span>`; };
+const tchips = (list, max) => (CMP.has ? [...list].sort((x, y) => (y[0] === CMP.has) - (x[0] === CMP.has)) : list).slice(0, max || 99).map(t => tchip(t[0])).join('') + (max && list.length > max ? `<span class="muted" style="font-size:12px">+${list.length - max}</span>` : '');
+function tagBlock(r) {
+  if (!TG.defs) return '';
+  const t = tagsOf(r);
+  if (!t) return `<p class="muted" style="margin-top:8px">Role tags need 500+ bench minutes in a season.</p>`;
+  const ev = t.sk.concat(t.wk);
+  return `<div class="tagrow"><span class="tl">Brings</span><span class="tags">${t.sk.length ? tchips(t.sk) : '<span class="muted">No standout skill vs. other bench players</span>'}</span></div>` +
+    (t.wk.length ? `<div class="tagrow"><span class="tl">Watch out</span><span class="tags">${tchips(t.wk)}</span></div>` : '') +
+    (ev.length ? `<details class="whytags"><summary>Why these tags</summary><ul>${ev.map(([id, e]) => `<li><b>${esc(TG.defs[id][0])}</b>: ${esc(e)}</li>`).join('')}</ul></details>` : '');
+}
 const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 function loadCompare() {
-  return CMP.loading || (CMP.loading = fetch('compare.json').then(r => { if (!r.ok) throw new Error('compare.json'); return r.json(); }).then(c => {
+  return CMP.loading || (CMP.loading = Promise.all([fetch('compare.json').then(r => { if (!r.ok) throw new Error('compare.json'); return r.json(); }), loadTags()]).then(([c]) => {
     const X = {}; c.rows.forEach(a => { X[a[0] + '|' + a[1]] = Object.fromEntries(c.cols.map((k, i) => [k, a[i]])); });
-    ROWS.forEach(r => { const x = X[key(r)] || {}; ['pa', ...ROLEK].forEach(k => r[k] = x[k] ?? null); });
+    ROWS.forEach(r => { const x = X[key(r)] || {}; ['pa', ...ROLEK].forEach(k => r[k] = x[k] ?? null); r.pa0 = r.pa; });
+    applyGT();
+    ROWS.forEach(r => { const t = tagsOf(r); r.nsk = t ? t.sk.length : null; r.nwk = t ? t.wk.length : null; });
+    const opt = kind => Object.entries(TG.defs).filter(([, d]) => d[1] === kind).sort((a, b) => a[1][0].localeCompare(b[1][0])).map(([id, d]) => `<option value="${id}">${esc(d[0])}</option>`).join('');
+    $('#cmp-has').innerHTML = '<option value="">Any role</option>' + opt('skill');
+    $('#cmp-not').innerHTML = '<option value="">No filter</option>' + opt('weak');
     CMP.data = true;
   }));
 }
@@ -474,19 +562,20 @@ function pctOf(si, k, v) {
 }
 function cmpRows() {
   const q = norm(CMP.q.trim());
-  return ROWS.filter(r => r.si === S.si && r.m >= S.min && (S.team === 'ALL' || r.t === S.team) && (!q || norm(r.p).includes(q)));
+  const has = CMP.has, not = CMP.not, tf = r => { if (!has && !not) return true; const t = tagsOf(r); if (!t) return false; return (!has || t.sk.some(x => x[0] === has)) && (!not || !t.wk.some(x => x[0] === not)); };
+  return ROWS.filter(r => r.si === S.si && r.m >= S.min && (S.team === 'ALL' || r.t === S.team) && (!q || norm(r.p).includes(q)) && tf(r));
 }
 function drawCompare() {
   if (!CMP.data) { $('#cmp-table').innerHTML = '<tbody><tr><td class="muted">Loading all players…</td></tr></tbody>'; loadCompare().then(drawCompare).catch(() => { $('#cmp-table').innerHTML = '<tbody><tr><td>Could not load the player file.</td></tr></tbody>'; }); return; }
   const cols = COLS[CMP.group], all = ROWS.filter(r => r.si === S.si && r.m >= S.min && (S.team === 'ALL' || r.t === S.team)), rows = cmpRows();
-  if (CMP.sort.k !== 'p' && !cols.some(c => c[0] === CMP.sort.k)) CMP.sort = CMP.group === 'value' ? { k: 'net', dir: -1 } : { k: 'pts36', dir: -1 };
+  if (CMP.sort.k !== 'p' && !cols.some(c => c[0] === CMP.sort.k)) CMP.sort = CMP.group === 'value' ? { k: 'net', dir: -1 } : CMP.group === 'role' ? { k: 'nsk', dir: -1 } : { k: 'pts36', dir: -1 };
   const { k, dir } = CMP.sort;
   rows.sort((a, b) => { const x = a[k], y = b[k]; if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (typeof x === 'string' ? x.localeCompare(y) : x - y) * dir; });
   const full = CMP.picks.length >= 3, picked = new Set(CMP.picks.map(key));
   const th = (c, label, l) => `<th${l ? ' class="l"' : ''}${k === c ? ` aria-sort="${dir > 0 ? 'ascending' : 'descending'}"` : ''}><button type="button" class="sortbtn" data-k="${c}">${label}<span aria-hidden="true">${k === c ? (dir > 0 ? ' ↑' : ' ↓') : ''}</span></button></th>`;
   $('#cmp-table').innerHTML = `<thead><tr>${th('p', 'Player', 1)}${cols.map(c => th(c[0], c[1], c[3])).join('')}</tr></thead><tbody>` +
     (rows.length ? rows.map(r => { const on = picked.has(key(r));
-      return `<tr${on ? ' class="picked"' : ''}><td><div class="pcellname"><label class="pick"><input type="checkbox" data-k="${esc(key(r))}"${on ? ' checked' : ''}${full && !on ? ' disabled title="Up to 3 players: remove one first"' : ''} aria-label="Compare ${esc(r.p)}"></label><button type="button" class="pl" data-p="${esc(r.p)}" data-si="${r.si}">${dotKey(r)}${esc(r.p)}</button></div></td>${cols.map(c => { const v = r[c[0]]; return `<td class="${c[3] ? '' : 'r'}${v == null ? ' na' : ''}">${v == null ? '—' : c[2](v)}</td>`; }).join('')}</tr>`; }).join('')
+      return `<tr${on ? ' class="picked"' : ''}><td><div class="pcellname"><label class="pick"><input type="checkbox" data-k="${esc(key(r))}"${on ? ' checked' : ''}${full && !on ? ' disabled title="Up to 3 players: remove one first"' : ''} aria-label="Compare ${esc(r.p)}"></label><button type="button" class="pl" data-p="${esc(r.p)}" data-si="${r.si}">${dotKey(r)}${esc(r.p)}</button></div></td>${cols.map(c => { const v = r[c[0]]; return `<td class="${c[3] ? '' : 'r'}${v == null ? ' na' : ''}">${v == null ? '—' : c[2](v, r)}</td>`; }).join('')}</tr>`; }).join('')
       : `<tr><td colspan="${cols.length + 1}" class="muted">No players match${CMP.q ? ` "${esc(CMP.q)}"` : ''} for this season and filter.</td></tr>`) + '</tbody>';
   const t = $('#cmp-table');
   t.querySelectorAll('.sortbtn').forEach(b => b.onclick = () => { const c = b.dataset.k; CMP.sort = CMP.sort.k === c ? { k: c, dir: -CMP.sort.dir } : { k: c, dir: c === 'p' || c === 't' ? 1 : -1 }; drawCompare(); t.querySelector(`.sortbtn[data-k="${c}"]`).focus(); });
@@ -494,8 +583,8 @@ function drawCompare() {
   t.querySelectorAll('.pl').forEach(b => b.onclick = () => openProfile(b.dataset.p, +b.dataset.si));
   const short = rows.filter(r => r.pts36 == null).length;
   $('#cmp-sub').textContent = `${SEAS[S.si]} · ${all.length} bench players with ${S.min.toLocaleString()}+ bench minutes${S.team !== 'ALL' ? ' · ' + S.team : ''}`;
-  $('#cmp-count').textContent = CMP.q ? `Showing ${rows.length} of ${all.length}` : '';
-  $('#cmp-foot').textContent = (CMP.group === 'how' && short ? `— = under 500 bench minutes, so no "how he plays" stats (${short} players here). ` : S.min < 500 ? '— = under 500 bench minutes: no "how he plays" stats. ' : '') + 'Points added / game = impact × his bench possessions per game ÷ 100.';
+  $('#cmp-count').textContent = CMP.q || CMP.has || CMP.not ? `Showing ${rows.length} of ${all.length}` : '';
+  $('#cmp-foot').textContent = CMP.group === 'role' ? '— = under 500 bench minutes. * = tag often changes year to year. Open a profile for the numbers behind each tag.' : (S.min < 500 ? '— = under 500 bench minutes. ' : '') + (CMP.group === 'value' ? 'Points added / game = impact × bench possessions per game ÷ 100. Wins vs. replacement = the same over his season’s bench minutes, compared with a −2 per 100 replacement player.' : '');
   drawTray(); if (CMP.open) drawPanel();
 }
 function togglePick(r, on) {
@@ -511,26 +600,149 @@ function drawTray() {
   if ($('#cmp-clear')) $('#cmp-clear').onclick = () => { CMP.picks = []; CMP.open = false; $('#cmp-panel').hidden = true; drawCompare(); $('#cmp-go').focus(); };
   $('#cmp-go').onclick = () => { CMP.open = true; drawPanel(); $('#cmp-panel').scrollIntoView({ behavior: rm(), block: 'start' }); $('#cmpp-h').focus(); };
 }
-const CSTATS = [['net', 'Impact (per 100)', f1, r => `${chs(r.ch)} sure he helps`], ['ks', 'Coach trust (crunch-time share)', p0], ['pa', 'Points added per game', sg2], ['sec', 'How he plays'],
+const CSTATS = [['net', 'Impact (per 100)', f1, r => `helps in ${n20(r)} of 20 likely outcomes`], ['ks', 'Coach trust (crunch-time share)', p0], ['pa', 'Points added per game', sg2], ['wor', 'Wins vs. replacement player', n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toFixed(1)], ['sec', 'How he plays'],
   ['pts36', 'Points per 36', d1], ['ts', 'True shooting', v => (+v).toFixed(1) + '%'], ['three', 'Shots from three', p0], ['rim', 'Shots at the rim', p0], ['sc', 'Self-created makes', p0], ['ast', 'Assists per 36', d1], ['tov', 'Turnovers per 36', d1], ['fd', 'Fouls drawn per 36', d1]];
 function drawPanel() {
   const P = CMP.picks, box = $('#cmp-panel'); box.hidden = false;
   if (P.length < 2) { box.innerHTML = `<h2 id="cmpp-h" tabindex="-1">Side by side</h2><p class="muted" style="margin-top:6px">Pick at least 2 players to compare.</p>`; return; }
   const n = P.length, seasons = new Set(P.map(r => r.si)).size;
   let g = `<div class="corner"></div>` + P.map(r => `<div class="ch"><button type="button" class="pl" data-p="${esc(r.p)}" data-si="${r.si}">${esc(r.p)}</button><span class="muted" style="font-size:13px">${SEAS[r.si]} · ${esc(r.t)} · ${r.m.toLocaleString()} bench min</span><span class="verdict" style="font-size:13px">${dotKey(r)}${VERDICT[kind(r)]}</span></div>`).join('');
+  g += `<div class="sl">Brings</div>` + P.map(r => { const t = tagsOf(r); return `<div><span class="tags">${t && t.sk.length ? tchips(t.sk, 4) : '<span class="muted">—</span>'}</span></div>`; }).join('');
+  g += `<div class="sl">Watch out</div>` + P.map(r => { const t = tagsOf(r); return `<div><span class="tags">${t && t.wk.length ? tchips(t.wk, 3) : '<span class="muted">—</span>'}</span></div>`; }).join('');
   CSTATS.forEach(([k, label, f, sub]) => {
     if (k === 'sec') { g += `<div class="sec">${label}</div>`; return; }
     g += `<div class="sl">${label}</div>` + P.map(r => { const v = r[k], p = pctOf(r.si, k, v);
       return `<div><div class="cv"><b>${v == null ? '—' : f(v)}</b>${p == null ? '' : `<span class="pb" role="img" aria-label="${p}th percentile"><i style="width:${p}%"></i></span><span class="pn">${p}</span>`}${sub ? `<span class="sub">${sub(r)}</span>` : ''}</div></div>`; }).join('');
   });
-  box.innerHTML = `<h2 id="cmpp-h" tabindex="-1">Side by side</h2><p class="muted" style="margin-top:2px">Bar and small number = percentile among ${seasons > 1 ? 'each player’s own season’s' : 'that season’s'} bench players with 500+ bench minutes (higher = more of it, which is not always better: e.g. turnovers).</p>
+  box.innerHTML = `<h2 id="cmpp-h" tabindex="-1">Side by side</h2><p class="muted" style="margin-top:2px">Bar = percentile vs. ${seasons > 1 ? 'each player’s own season’s' : 'that season’s'} bench players (higher = more of it, not always better).</p>
   <div class="cgrid" style="--n:${n}">${g}</div>
-  <p class="muted foot">How he plays describes his style, not whether he helps. — = under 500 bench minutes. Players can come from different seasons.</p>`;
+  <p class="muted foot">— = under 500 bench minutes. * = tag often changes year to year.</p>`;
   box.querySelectorAll('.pl').forEach(b => b.onclick = () => openProfile(b.dataset.p, +b.dataset.si));
 }
 function openProfile(p, si) {
   S.player = p; S.si = si; $('#f-season').value = si;
   setView('players', true); $('#player').scrollIntoView({ behavior: rm(), block: 'start' });
+}
+// ---------- Coach mode (loads coach.json on first open)
+const CO = { data: null, loading: null, team: null, home: 1, q: 4, t: 180, m: -3, need: 'auto', pool: 'bench', scen: 'crunch-down3', floor: null, out: new Set(), key: '', mkey: '', src: '' };
+const SCEN = [
+  ['First half', [['q1-foul', 'Early foul trouble: 1st qtr, 8:00, tied', 1, 480, 0], ['q2-start', 'Start of 2nd quarter, tied', 2, 720, 0], ['q2-down4', 'Starters resting: 2nd qtr, 10:00, down 4', 2, 600, -4], ['q2-down15', '2nd quarter, 6:00, down 15', 2, 360, -15], ['q2-up15', '2nd quarter, 6:00, up 15', 2, 360, 15], ['half-down6', 'End of first half: 2:00, down 6', 2, 120, -6], ['half-up6', 'End of first half: 2:00, up 6', 2, 120, 6]]],
+  ['Third quarter', [['q3-down10', 'Start of 3rd quarter, down 10', 3, 720, -10], ['q3-up10', 'Start of 3rd quarter, up 10', 3, 720, 10], ['q3-up8', 'Late 3rd: 3:00, up 8', 3, 180, 8], ['q3-down12', 'Late 3rd: 3:00, down 12', 3, 180, -12]]],
+  ['Fourth quarter', [['q4-tied', 'Start of 4th quarter, tied', 4, 720, 0], ['q4-down8', 'Start of 4th quarter, down 8', 4, 720, -8], ['q4-up12', 'Start of 4th quarter, up 12', 4, 720, 12], ['q4-down15', 'Comeback try: 8:00 left, down 15', 4, 480, -15], ['q4-down6', 'Mid 4th: 6:00, down 6', 4, 360, -6], ['q4-up6', 'Mid 4th: 6:00, up 6', 4, 360, 6], ['crunch-down3', 'Crunch time: 3:00, down 3', 4, 180, -3], ['crunch-up2', 'Crunch time: 2:00, up 2', 4, 120, 2], ['last-down4', 'Last minute: 1:00, down 4', 4, 60, -4], ['last-tied', 'Last minute: 0:45, tied', 4, 45, 0]]],
+  ['Blowouts and overtime', [['blow-up25', 'Blowout win: 8:00 left, up 25', 4, 480, 25], ['blow-down22', 'Blowout loss: 8:00 left, down 22', 4, 480, -22], ['ot-tied', 'Overtime, tied', 5, 300, 0], ['ot-down3', 'Overtime: 2:00, down 3', 5, 120, -3]]]];
+const SCMAP = Object.fromEntries(SCEN.flatMap(g => g[1].map(x => [x[0], x])));
+const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const Phi = x => { const t = 1 / (1 + .2316419 * Math.abs(x)), d = .3989423 * Math.exp(-x * x / 2), p = d * t * (.3193815 + t * (-.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return x > 0 ? 1 - p : p; };
+function loadCoach() {
+  return CO.loading || (CO.loading = Promise.all([fetch('coach.json').then(r => { if (!r.ok) throw new Error('coach.json'); return r.json(); }), loadTags()]).then(([c]) => { CO.data = c; }));
+}
+// win chance for us: season model is from the home side (intercept = home edge)
+function winChance(si, m, T) {
+  const w = CO.data.wp[si], f = (mm, TT) => { const s = Math.sqrt(TT / 60 + 1); return 1 / (1 + Math.exp(-(w[0] + w[1] * mm + w[2] * mm / s))); };
+  if (T <= 0) return m > 0 ? 1 : m < 0 ? 0 : .5;
+  return CO.home ? f(m, T) : 1 - f(-m, T);
+}
+function coachTeams() { return Object.keys(CO.data.teams[S.si]).sort(); }
+function coachRoster() {
+  const t = CO.data.teams[S.si][CO.team];
+  return t.players.map(a => ({ p: a[0], o: a[1], d: a[2], sd: a[3], mpg: a[4], gp: a[5], gs: a[6], ks: a[7], net: a[1] + a[2], si: S.si }));
+}
+function usualFive() {
+  const tm = CO.data.teams[S.si][CO.team], G = [720, 540, 360, 180, 60].filter(x => CO.q < 5 || x <= 300), b = CO.m <= -9 ? 0 : CO.m >= 9 ? 2 : 1;
+  const tg = G.slice().sort((x, y) => Math.abs(x - CO.t) - Math.abs(y - CO.t));
+  for (const t of tg) { const v = tm.at[CO.q + '|' + t]; if (!v) continue; const parts = v.split(';');
+    for (const bb of [b, 1, 0, 2]) { const x = parts[bb]; if (!x) continue; const [ids, n] = x.split('.');
+      return { five: [...ids].map(c => tm.players[parseInt(c, 36)][0]), key: CO.q + '|' + t + '|' + bb, n: +n }; } }
+  return { five: tm.five, key: 'season', n: 0 };
+}
+function coachSetup() {
+  const teams = coachTeams();
+  if (!CO.team || !teams.includes(CO.team)) CO.team = S.team !== 'ALL' && teams.includes(S.team) ? S.team : teams.includes('MIN') ? 'MIN' : teams[0];
+  $('#co-team').innerHTML = teams.map(t => `<option${t === CO.team ? ' selected' : ''}>${esc(t)}</option>`).join('');
+  const k = S.si + '|' + CO.team;
+  if (CO.key !== k) { CO.key = k; CO.out = new Set(); CO.mkey = ''; }
+  const u = usualFive();
+  if (CO.mkey !== k + '|' + u.key) { CO.mkey = k + '|' + u.key; CO.floor = new Set(u.five.filter(p => !CO.out.has(p))); CO.src = u.n ? `Usual ${CO.team} five at this moment (on the floor at this point in ${u.n} game${u.n > 1 ? 's' : ''})` : `Usual ${CO.team} starting five`; }
+  $('#co-scen').innerHTML = '<option value="custom">Custom (set below)</option>' + SCEN.map(([g, xs]) => `<optgroup label="${esc(g)}">${xs.map(x => `<option value="${x[0]}"${x[0] === CO.scen ? ' selected' : ''}>${esc(x[1])}</option>`).join('')}</optgroup>`).join('');
+  $('#co-scen').value = CO.scen;
+  $('#co-q').value = CO.q;
+  const maxT = CO.q === 5 ? 300 : 720, ts = []; for (let x = maxT; x >= 30; x -= 30) ts.push(x); if (!ts.includes(CO.t)) { ts.push(CO.t); ts.sort((a, b) => b - a); }
+  $('#co-t').innerHTML = ts.map(x => `<option value="${x}"${x === CO.t ? ' selected' : ''}>${mmss(x)}</option>`).join('');
+  const ms = []; for (let x = 30; x >= -30; x--) ms.push(x);
+  $('#co-m').innerHTML = ms.map(x => `<option value="${x}"${x === CO.m ? ' selected' : ''}>${x > 0 ? 'Up ' + x : x < 0 ? 'Down ' + -x : 'Tied'}</option>`).join('');
+  $('#co-ha').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.h === CO.home));
+  $('#co-need').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.n === CO.need));
+  $('#co-pool').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.o === CO.pool));
+}
+function drawCoach() {
+  if (!CO.data) { $('#co-rec').innerHTML = '<p class="muted">Loading teams…</p>'; loadCoach().then(drawCoach).catch(() => { $('#co-rec').innerHTML = '<p>Could not load the coach file.</p>'; }); return; }
+  coachSetup();
+  const si = S.si, R = coachRoster(), byP = Object.fromEntries(R.map(r => [r.p, r]));
+  const T = CO.q <= 4 ? (4 - CO.q) * 720 + CO.t : CO.t;            // seconds left in regulation (or in OT)
+  const win = Math.min(360, T), poss = CO.data.pace[si] / 48 * win / 60; // our possessions in the next 6 minutes (or what's left)
+  const wp0 = winChance(si, CO.m, T), wpEnd = d => winChance(si, CO.m + d, T); // a swap's expected points act like extra lead now (random-walk view)
+  const base = wp0;
+  const isBench = r => r.gs <= r.gp / 2, floor = [...CO.floor].filter(p => byP[p]), bench = R.filter(r => !CO.floor.has(r.p) && !CO.out.has(r.p) && (CO.pool === 'all' || isBench(r)));
+  const need = CO.need !== 'auto' ? CO.need : CO.q >= 3 && CO.m <= -6 && wp0 > .03 ? 'off' : CO.q >= 4 && CO.t <= 360 && CO.m >= 1 && wp0 < .97 ? 'def' : 'bal';
+  const wo = need === 'off' ? 1.5 : need === 'def' ? .5 : 1, wd = need === 'off' ? .5 : need === 'def' ? 1.5 : 1;
+  const swaps = [];
+  floor.forEach(op => { const o = byP[op]; bench.forEach(i => {
+    const dn = i.net - o.net, sd = Math.sqrt(i.sd ** 2 + o.sd ** 2), dpts = dn * poss / 100;
+    swaps.push({ i, o, dO: i.o - o.o, dD: i.d - o.d, dn, sure: Phi(dn / sd) * 100, dwp: (wpEnd(dpts) - base) * 100, score: wo * (i.o - o.o) + wd * (i.d - o.d) });
+  }); });
+  swaps.sort((a, b) => b.score - a.score || b.dwp - a.dwp);
+  const shown = swaps.filter(x => x.score > 0 && x.dn > 0).slice(0, 6);
+  const best5 = R.filter(r => !CO.out.has(r.p)).sort((a, b) => b.net - a.net).slice(0, 5), curNet = floor.reduce((s, p) => s + byP[p].net, 0), bestNet = best5.reduce((s, r) => s + r.net, 0);
+  const sc = SCMAP[CO.scen], momentTxt = `${CO.q === 5 ? 'OT' : 'Q' + CO.q} · ${mmss(CO.t)} left · ${CO.m > 0 ? 'up ' + CO.m : CO.m < 0 ? 'down ' + -CO.m : 'tied'}`;
+  const top = swaps[0], decided = wp0 > .97 || wp0 < .03, crunch = CO.q >= 4 && T <= 300 && Math.abs(CO.m) <= 6;
+  let head, why = '';
+  if (floor.length !== 5) head = `<span class="hold">Pick exactly 5 players on the floor below (now ${floor.length}).</span>`;
+  else if (decided) {
+    const rest = bench.filter(r => !(r.gs > r.gp / 2)).sort((a, b) => b.net - a.net).slice(0, 5).map(r => esc(r.p));
+    head = `<span class="hold">Game is decided: rest your starters.</span>`;
+    const mx = Math.max(0, ...swaps.map(x => Math.abs(x.dwp)));
+    why = `Win chance is ${chs(wp0 * 100)}${mx < .5 ? ', and no swap moves it by even half a point' : ''}. Good time for minutes: ${rest.join(', ') || 'your deepest bench'}.`;
+  } else if (!top || top.dn <= 0) head = `<span class="hold">Keep this five.</span>`, why = `No available ${CO.pool === 'bench' ? 'bench player' : 'player'} is rated better than the one he would replace.`;
+  else {
+    const verdict = top.dwp >= 1 && top.sure >= 75 ? 'Make the swap' : top.dwp >= .3 && top.sure >= 65 ? 'Worth a look' : 'Small edge';
+    head = `<span class="${verdict === 'Small edge' ? 'hold' : 'go'}">${verdict}:</span> ${esc(top.i.p)} in for ${esc(top.o.p)}`;
+    const part = [Math.abs(top.dO) >= .5 ? `${top.dO > 0 ? 'better' : 'worse'} offense (${f1(top.dO)})` : 'similar offense', Math.abs(top.dD) >= .5 ? `${top.dD > 0 ? 'better' : 'worse'} defense (${f1(top.dD)})` : 'similar defense'];
+    why = `${part.join(', ').replace(/^./, c => c.toUpperCase())} per 100 possessions. Win chance ${(wp0 * 100).toFixed(1)}% → ${(wp0 * 100 + top.dwp).toFixed(1)}% if he plays the next ${Math.round(win / 60) || 1} min · ${chs(top.sure)} sure it's an upgrade.`;
+    const tg = TG.defs && tagsOf({ p: top.i.p, si }); if (tg && tg.sk.length) why += ` <span class="tags" style="display:inline-flex;margin-left:4px">${tchips(tg.sk, 3)}</span>`;
+    if (crunch && top.i.ks != null) why += `<br><span class="muted">Coach trust: he plays ${Math.round(top.i.ks)}% of crunch-time minutes in his bench games.</span>`;
+  }
+  $('#co-rec').innerHTML = `<div class="scoreboard"><div><p class="muted" style="font:600 13px var(--cond);letter-spacing:.06em;text-transform:uppercase">${esc(sc ? sc[1] : 'Custom moment')} · ${esc(CO.team)} ${SEAS[si]}</p><p class="rec-h" style="margin-top:4px">${head}</p></div>
+    <div class="board" aria-label="Game state"><div><b>${CO.q === 5 ? 'OT' : 'Q' + CO.q}</b><span>Quarter</span></div><div><b>${mmss(CO.t)}</b><span>Left</span></div><div><b>${CO.m > 0 ? '+' + CO.m : CO.m < 0 ? '−' + -CO.m : '0'}</b><span>Score</span></div><div><b>${Math.round(wp0 * 100)}%</b><span>Win chance</span></div></div></div>
+    ${why ? `<p class="rec-why">${why}</p>` : ''}
+    ${floor.length === 5 && !decided && shown.length ? `<div class="scroll" style="margin-top:12px"><table class="co-table"><thead><tr><th>In</th><th>Out</th><th class="r">Offense</th><th class="r">Defense</th><th class="r">Win chance</th><th class="r xs-hide">Sure</th></tr></thead><tbody>${shown.map(x => `<tr><td class="l"><b>${esc(x.i.p)}</b></td><td class="l">${esc(x.o.p)}</td><td class="r ${x.dO >= .5 ? 'delta-up' : x.dO <= -.5 ? 'delta-dn' : ''}">${f1(x.dO)}</td><td class="r ${x.dD >= .5 ? 'delta-up' : x.dD <= -.5 ? 'delta-dn' : ''}">${f1(x.dD)}</td><td class="r">${f1(x.dwp)}</td><td class="r xs-hide">${chs(x.sure)}</td></tr>`).join('')}</tbody></table></div>
+    <p class="muted foot">Offense/defense = change per 100 possessions. Win chance = change in percentage points if the swap lasts the next ${Math.round(win / 60) || 1} min. ${need === 'bal' ? 'Ranked by total impact.' : need === 'off' ? 'Ranked with offense weighted more (you need scores).' : 'Ranked with defense weighted more (you need stops).'}${CO.need === 'auto' ? ' Need = Auto: scores when down 6+ in the second half, stops when protecting a late lead.' : ''} Best five available: ${best5.map(r => esc(r.p)).join(', ')} (${f1(bestNet - curNet)} per 100 vs. now).</p>` : ''}`;
+  $('#co-roster').innerHTML = `<h2 style="font-size:20px">${esc(CO.team)} roster</h2><p class="muted" style="margin:2px 0 8px">${esc(CO.src)}. Change who's on the floor (5) or mark players out. Impact = per 100 possessions vs. average.</p>
+    <div class="scroll"><table class="co-table"><thead><tr><th>Player</th><th>Floor</th><th class="r">Impact</th><th class="r sm-hide">Offense</th><th class="r sm-hide">Defense</th><th class="r xs-hide">Min/g</th><th class="r xs-hide">Starts</th><th>Available</th></tr></thead><tbody>
+    ${R.map(r => { const on = CO.floor.has(r.p), out = CO.out.has(r.p); return `<tr${out ? ' class="out-row"' : ''}><td class="l"><b>${esc(r.p)}</b></td><td><button type="button" class="onbtn" data-p="${esc(r.p)}" aria-pressed="${on}"${out ? ' disabled' : ''}>${on ? 'On floor' : 'Bench'}</button></td><td class="r">${f1(r.net)}</td><td class="r sm-hide">${f1(r.o)}</td><td class="r sm-hide">${f1(r.d)}</td><td class="r xs-hide">${r.mpg.toFixed(1)}</td><td class="r xs-hide">${r.gs}/${r.gp}</td><td><button type="button" class="outbtn" data-p="${esc(r.p)}" aria-pressed="${out}">${out ? 'Out' : 'Available'}</button></td></tr>`; }).join('')}</tbody></table></div>
+    <p class="muted foot">Not modeled: fouls, fatigue, positions, matchups. "Bench" = started fewer than half his games. Ratings use this season plus the 5 before it.</p>`;
+  $('#co-roster').querySelectorAll('.onbtn').forEach(b => b.onclick = () => { const p = b.dataset.p; if (CO.floor.has(p)) CO.floor.delete(p); else CO.floor.add(p); drawCoach(); $(`#co-roster .onbtn[data-p="${CSS.escape(p)}"]`)?.focus(); });
+  $('#co-roster').querySelectorAll('.outbtn').forEach(b => b.onclick = () => { const p = b.dataset.p; if (CO.out.has(p)) CO.out.delete(p); else { CO.out.add(p); CO.floor.delete(p); } drawCoach(); $(`#co-roster .outbtn[data-p="${CSS.escape(p)}"]`)?.focus(); });
+}
+function coachWire() {
+  $('#co-team').onchange = e => { CO.team = e.target.value; drawCoach(); };
+  $('#co-scen').onchange = e => { CO.scen = e.target.value; const x = SCMAP[CO.scen]; if (x) { CO.q = x[2]; CO.t = x[3]; CO.m = x[4]; } drawCoach(); };
+  const custom = () => { CO.scen = 'custom'; drawCoach(); };
+  $('#co-q').onchange = e => { CO.q = +e.target.value; if (CO.q === 5 && CO.t > 300) CO.t = 300; custom(); };
+  $('#co-t').onchange = e => { CO.t = +e.target.value; custom(); };
+  $('#co-m').onchange = e => { CO.m = +e.target.value; custom(); };
+  $('#co-ha').querySelectorAll('button').forEach(b => b.onclick = () => { CO.home = +b.dataset.h; drawCoach(); });
+  $('#co-need').querySelectorAll('button').forEach(b => b.onclick = () => { CO.need = b.dataset.n; drawCoach(); });
+  $('#co-pool').querySelectorAll('button').forEach(b => b.onclick = () => { CO.pool = b.dataset.o; drawCoach(); });
+}
+// garbage time (Cleaning the Glass rule) in or out: swaps impact, its uncertainty and chance he helps everywhere
+// wins over a replacement player (conventional replacement level: -2 per 100) at his actual bench minutes; 1 point a game ≈ 2.4 wins
+const REPL = -2, WINS_PER_PT = 2.4;
+const worOf = r => (r.net - REPL) * r.m * D.pace[r.si] / 48 / 100 / 82 * WINS_PER_PT;
+function applyGT() {
+  const g = S.gt;
+  ROWS.forEach(r => { r.net = g ? r.net_g : r.net0; r.sd = g ? r.sd_g : r.sd0; r.ch = g ? r.ch_g : r.ch0; r.wor = worOf(r);
+    if (r.pa0 !== undefined) r.pa = r.pa0 == null ? null : g && Math.abs(r.net0) > .01 ? r.pa0 / r.net0 * r.net_g : r.pa0; });
+  CMP.pct = {};
 }
 function setView(v, keep) {
   S.view = v;
@@ -539,13 +751,13 @@ function setView(v, keep) {
 }
 function render() {
   const v = S.view, pl = v === 'players';
-  $('#v-players').hidden = !pl; $('#player').hidden = !pl; $('#v-teams').hidden = v !== 'teams'; $('#v-compare').hidden = v !== 'compare'; $('#l-min').hidden = v === 'teams';
-  if (pl) { drawList(); drawScatter(); drawPlayer(); } else if (v === 'teams') { drawTeamList(); drawTeams(); } else drawCompare();
+  $('#v-players').hidden = !pl; $('#player').hidden = !pl; $('#v-teams').hidden = v !== 'teams'; $('#v-compare').hidden = v !== 'compare'; $('#v-coach').hidden = v !== 'coach'; $('#l-min').hidden = v === 'teams' || v === 'coach'; $('#l-gt').hidden = v === 'teams' || v === 'coach'; $('#l-team').hidden = v === 'coach';
+  if (pl) { drawList(); drawScatter(); drawPlayer(); } else if (v === 'teams') { drawTeamList(); drawTeams(); } else if (v === 'coach') drawCoach(); else drawCompare();
 }
 Promise.all(['data.json', 'playoffs.json', 'teams.json'].map(f => fetch(f).then(r => { if (!r.ok) throw new Error(f); return r.json(); }))).then(([d, po, tm]) => {
   D = d; SEAS = d.seasons;
   ROWS = d.rows.map(a => Object.fromEntries(d.cols.map((c, i) => [c, a[i]])));
-  ROWS.forEach(r => (BY[r.p] = BY[r.p] || []).push(r));
+  ROWS.forEach(r => { (BY[r.p] = BY[r.p] || []).push(r); r.net0 = r.net; r.sd0 = r.sd; r.ch0 = r.ch; });
   po.rows.forEach(a => { const x = Object.fromEntries(po.cols.map((c, i) => [c, a[i]])); x.out = x.po < po.ev.out_below_mpg; PO[x.p + '|' + x.si] = x; (POTEAMS[x.si] = POTEAMS[x.si] || new Set()).add(x.t); });
   POEV = po.ev;
   TEAMS = tm.rows.map(a => Object.fromEntries(tm.cols.map((c, i) => [c, a[i]])));
@@ -558,12 +770,16 @@ Promise.all(['data.json', 'playoffs.json', 'teams.json'].map(f => fetch(f).then(
   $('#f-team').innerHTML = '<option value="ALL">All teams</option>' + teams.map(t => `<option>${esc(t)}</option>`).join('');
   $('#f-season').onchange = e => { S.si = +e.target.value; render(); };
   $('#f-team').onchange = e => { S.team = e.target.value; render(); };
+  $('#f-gt').onchange = e => { S.gt = +e.target.value; applyGT(); render(); };
   $('#f-min').onchange = e => { S.min = +e.target.value; render(); };
   const vb = [...$('#view').querySelectorAll('button')];
   vb.forEach((b, i) => { b.onclick = () => setView(b.dataset.v); b.onkeydown = e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); const nb = vb[(i + d + vb.length) % vb.length]; setView(nb.dataset.v); nb.focus(); } }; });
   $('#cmp-q').oninput = e => { CMP.q = e.target.value; if (CMP.data) drawCompare(); };
+  $('#cmp-has').onchange = e => { CMP.has = e.target.value; if (CMP.data) drawCompare(); };
+  $('#cmp-not').onchange = e => { CMP.not = e.target.value; if (CMP.data) drawCompare(); };
   const gb = [...$('#cmp-grp').querySelectorAll('button')];
   gb.forEach(b => b.onclick = () => { CMP.group = b.dataset.g; gb.forEach(x => x.setAttribute('aria-pressed', x === b)); drawCompare(); });
+  coachWire();
   render();
   const redraw = () => { if (S.view === 'players') { drawScatter(); drawPlayer(); } else if (S.view === 'teams') drawTeams(); };
   let lastW = 0; const wrapEl = document.querySelector('.wrap');

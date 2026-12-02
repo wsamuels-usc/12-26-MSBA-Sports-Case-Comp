@@ -1,0 +1,21 @@
+tag,kind,players_per_season,pairs,kept_next_season,base_rate,lift
+Instant offense,skill,26.0,158,65,15,4.5
+Spot-up shooter,skill,33.1,212,69,18,3.8
+Knock-down shooter,skill,24.8,176,67,14,4.8
+Rim finisher,skill,39.0,203,83,22,3.8
+Downhill driver,skill,8.5,53,30,5,6.4
+Secondary playmaker,skill,15.8,105,46,9,5.2
+Rebounder,skill,36.6,191,82,20,4.0
+Rim protector,skill,36.6,189,72,20,3.6
+Disruptor (steals),skill,36.5,224,54,20,2.6
+Defense-first,skill,28.8,170,59,16,3.7
+3-and-D,skill,7.8,58,29,4,6.8
+Low-mistake glue guy,skill,9.9,67,36,6,6.5
+Trusted late,skill,36.3,218,56,20,2.8
+Turnover-prone,weak,36.5,187,55,20,2.7
+Inefficient volume,weak,11.8,71,31,7,4.7
+Foul-prone,weak,27.4,140,52,15,3.4
+Doesn't space the floor,weak,26.4,131,83,15,5.6
+Misses from three,weak,17.8,105,51,10,5.2
+Limited scorer,weak,35.6,180,58,20,2.9
+Defense a concern,weak,23.2,142,64,13,4.9
