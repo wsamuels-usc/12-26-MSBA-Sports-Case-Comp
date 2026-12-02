@@ -208,12 +208,17 @@ def phase2_checks(season: str) -> list[Check]:
 
 # ----------------------------------------------------------------------------------------------- filter table
 def filter_table_checks(season: str) -> list[Check]:
-    """Conservation checks for the filter table: every count must add back up to the team and league totals."""
+    """Conservation checks for the filter table: every count must add back up to the team and league totals, and the
+    overlapping slices (situations, strong/weak defenders) must nest correctly."""
+    from src.filter_table import OPP_DEF_TIERS
+
     d = config.season_dir(season)
-    ft = pd.read_parquet(d / "filter_table.parquet")
+    ft_all = pd.read_parquet(d / "filter_table.parquet")
     tg = pd.read_parquet(d / "team_games.parquet")
     pg = pd.read_parquet(d / "player_games.parquet")
     rs = tg[tg["phase"] == "regular"]
+    # Every possession exactly once: the "all, including garbage time" slice, team-defense tiers only.
+    ft = ft_all[(ft_all["situation"] == "all_garbage") & ft_all["opp_def"].isin(OPP_DEF_TIERS)]
     on, off = ft[ft["onoff"] == "on"], ft[ft["onoff"] == "off"]
     out: list[Check] = []
 
@@ -231,9 +236,23 @@ def filter_table_checks(season: str) -> list[Check]:
 
     pts_ok = int(on["pts"].sum()) == int(rs["pts"].sum())
     out.append(Check("individual points sum to league total", pts_ok, f"{int(on['pts'].sum())} vs {int(rs['pts'].sum())}"))
-    sec_ok = int(on["seconds"].sum()) == 5 * int(played.groupby(["game_id", "team"])["minutes"].sum().mul(60).round().sum() / 5)
-    out.append(Check("on-court seconds = 5 x team game time", sec_ok, f"{on['seconds'].sum() / 60:,.0f} player-minutes"))
-    out.append(Check("filter table size", len(ft) > 0, f"{len(ft):,} rows, {(d / 'filter_table.parquet').stat().st_size / 1e6:.1f} MB"))
+    exp_sec = int(round(played["minutes"].sum() * 60))
+    out.append(Check("on-court seconds = player minutes", int(on["seconds"].sum()) == exp_sec,
+                     f"{on['seconds'].sum() / 60:,.0f} vs {exp_sec / 60:,.0f} player-minutes"))
+
+    # Overlapping slices nest: all = home + away; clutch and others within all; strong/weak within the tiers.
+    tiers_only = ft_all[ft_all["opp_def"].isin(OPP_DEF_TIERS)]
+    by_sit = tiers_only[tiers_only["onoff"] == "on"].groupby("situation")[["poss_o", "seconds"]].sum()
+    nest = (by_sit.loc["home"] + by_sit.loc["away"] == by_sit.loc["all"]).all() and \
+        (by_sit.drop(["all_garbage"]) <= by_sit.loc["all_garbage"]).all().all() and \
+        (by_sit.drop(["all", "all_garbage", "home", "away"]) <= by_sit.loc["all"]).all().all()
+    a = ft_all[(ft_all["situation"] == "all") & (ft_all["onoff"] == "on")].groupby("opp_def")["poss_o"].sum()
+    dshare = (a.get("strong", 0) + a.get("weak", 0)) / a[OPP_DEF_TIERS].sum()
+    out.append(Check("situation and defender slices nest correctly", bool(nest) and 0.3 <= dshare <= 0.7,
+                     f"garbage time = {100 * (1 - by_sit.loc['all', 'poss_o'] / by_sit.loc['all_garbage', 'poss_o']):.1f}% "
+                     f"of possessions; strong+weak defenders cover {100 * dshare:.0f}% of the rest"))
+    out.append(Check("filter table size < 50 MB", (d / "filter_table.parquet").stat().st_size < 50e6,
+                     f"{len(ft_all):,} rows, {(d / 'filter_table.parquet').stat().st_size / 1e6:.1f} MB"))
     return out
 
 
@@ -301,4 +320,81 @@ def phase3_checks(season: str) -> list[Check]:
                      bool(b2b.between(8, 22).all()) and 0.5 <= runs <= 6,
                      f"back-to-back 2nd games per team {b2b.min()}-{b2b.max()} (mean {b2b.mean():.1f}); "
                      f"{runs:.1f} opponent runs of {config.RUN_POINTS}+ per game"))
+    return out
+
+
+# ----------------------------------------------------------------------------------------------- Phase 4
+def phase4_checks(season: str) -> list[Check]:
+    """Phase 4 checks: RAPM fit and sanity, agreement with team results, LBV, replacement level, splits, stability,
+    and a smell test of the top and bottom names."""
+    import json
+
+    d = config.season_dir(season)
+    est = pd.read_parquet(d / "rapm.parquet")
+    log = json.loads((d / "rapm_log.json").read_text())
+    pm = pd.read_parquet(d / "player_metrics.parquet")
+    roles = pd.read_parquet(d / "player_roles.parquet")
+    tr = pd.read_parquet(d / "team_ratings.parquet").set_index("team")
+    stab = pd.read_csv(d / "stability.csv")
+    boot = pd.read_parquet(d / "rapm_boot.parquet")
+    ov = est[est["context"] == "overall"].set_index("player_id")
+    out: list[Check] = []
+
+    # 1. Lambda chosen by cross-validation, inside the grid; every context fitted.
+    ctx_l = {k: v["lambda"] for k, v in log.items() if isinstance(v, dict) and "lambda" in v}
+    out.append(Check("RAPM lambda by cross-validation, inside the grid",
+                     not log["overall"]["at_grid_edge"] and set(est["context"]) == {"overall", "high_lev", "vs_starters", "vs_bench"},
+                     f"lambdas {ctx_l}; prior: {log['prior']}"))
+
+    # 2. Intercept and home court plausible; estimates centred on league average.
+    w = ov["poss_o"] + ov["poss_d"]
+    mo, md = np.average(ov["o"], weights=w), np.average(ov["d"], weights=w)
+    ok = 105 <= log["overall"]["intercept"] <= 125 and 0 < log["overall"]["home_per_100"] < 5 and abs(mo) < 0.5 and abs(md) < 0.5
+    out.append(Check("RAPM intercept, home court and centring plausible", ok,
+                     f"intercept {log['overall']['intercept']:.1f} pts/100; home {log['overall']['home_per_100']:+.2f}/100; "
+                     f"possession-weighted mean o {mo:+.2f}, d {md:+.2f}"))
+
+    # 3. Players' RAPM adds up to team results.
+    pm["share"] = (pm["judged_poss_o"].fillna(0) + pm["judged_poss_d"].fillna(0))
+    full = pd.read_parquet(d / "lbv_inputs.parquet").groupby(["player_id", "team"])[["poss_o", "poss_d"]].sum().sum(axis=1)
+    x = full.rename("poss").reset_index().merge(ov["net"].reset_index(), on="player_id")
+    team_sum = x.groupby("team").apply(lambda g: (g["poss"] * g["net"]).sum() / g["poss"].sum() * 5, include_groups=False)
+    r = float(team_sum.corr(tr["Net"].reindex(team_sum.index)))
+    out.append(Check("team sum of player RAPM tracks team net rating (r >= 0.8)", r >= 0.8, f"r = {r:.2f} across {len(team_sum)} teams"))
+
+    # 4. RAPM agrees in direction with raw on-court results for big-minute players.
+    big = pm[pm["on_poss"] >= 3000]
+    r2 = float(big["rapm_net"].corr(big["on_net"]))
+    out.append(Check("RAPM vs raw on-court net (3,000+ possessions) r >= 0.5", r2 >= 0.5, f"r = {r2:.2f} over {len(big)} player-teams"))
+
+    # 5. Replacement level and LBV ranges.
+    repl = log["replacement"]
+    rnet = repl["o"] + repl["d"]
+    has = pm[pm["lbv"].notna()]
+    inside = ((has["lbv"] >= has["lbv_lo"] - 1e-9) & (has["lbv"] <= has["lbv_hi"] + 1e-9)).mean()
+    out.append(Check("replacement level below average; LBV inside its range for >= 90%",
+                     -4 < rnet < 0 and inside >= 0.9 and boot["b"].nunique() == config.RAPM_BOOTSTRAP,
+                     f"replacement net {rnet:+.2f}/100 ({log['replacement_rule']}); LBV inside its "
+                     f"{config.LBV_INTERVAL[0]}-{config.LBV_INTERVAL[1]}th pct range for {100 * inside:.0f}% of player-teams"))
+
+    # 6. Metrics table complete for bench-eligible players.
+    bench = pm[pm["group"] == "bench"]
+    ok = len(pm) == len(roles) and bench[["lbv", "lbv_lo", "lbv_hi", "verdict", "rapm_net"]].notna().all().all()
+    out.append(Check("metrics table: one row per player-team; every bench player has LBV, range, verdict", bool(ok),
+                     f"{len(pm)} player-teams, {len(bench)} bench-eligible; split shrinkage k = {log['split_prior_poss']:,.0f} possessions"))
+
+    # 7. Stability report.
+    n_noisy = int(stab["noisy"].sum())
+    out.append(Check("stability check reported", len(stab) > 10,
+                     f"{stab['method'].iloc[0]}: {len(stab)} metrics, {n_noisy} flagged noisy "
+                     f"({', '.join(stab.loc[stab['noisy'], 'metric'].head(8))}{'...' if n_noisy > 8 else ''})"))
+
+    # 8. Smell test (for a human to read).
+    top = bench.nlargest(10, "lbv")
+    bot = bench.nsmallest(5, "lbv")
+    fmt = lambda df: ", ".join(f"{n} ({t}) {v:+.1f}" for n, t, v in zip(df["display_name"], df["team"], df["lbv"]))
+    best = ov.join(roles.groupby("player_id")["display_name"].first()).nlargest(8, "net")
+    out.append(Check("smell test: top and bottom names (read them)", True,
+                     f"Top bench LBV: {fmt(top)}. Bottom: {fmt(bot)}. Top overall RAPM: "
+                     + ", ".join(f"{n} {v:+.1f}" for n, v in zip(best["display_name"], best["net"]))))
     return out

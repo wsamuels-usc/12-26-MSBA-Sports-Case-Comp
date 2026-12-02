@@ -50,8 +50,11 @@ def available_seasons() -> list[str]:
 def load_season(season: str) -> dict[str, pd.DataFrame]:
     """Read the small processed tables the app needs for one season."""
     d = config.PROCESSED_DIR / season
+    ft = pd.read_parquet(d / "filter_table.parquet")
+    # Interim guard until the app reads the Phase 4 slices: one situation slice, team-defense tiers only.
+    ft = ft[(ft["situation"] == "all") & ft["opp_def"].isin(["top10", "mid10", "bottom"])]
     return {
-        "ft": pd.read_parquet(d / "filter_table.parquet"),
+        "ft": ft,
         "roles": pd.read_parquet(d / "player_roles.parquet"),
         "team_ratings": pd.read_parquet(d / "team_ratings.parquet"),
     }

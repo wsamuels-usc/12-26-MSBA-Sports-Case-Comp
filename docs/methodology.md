@@ -76,3 +76,105 @@ How much garbage time is tagged depends on the 3%/97% threshold (`GARBAGE_WP` in
 game counts as garbage time from an 18-point lead with 12:00 left, 12 points with 6:00 left, 7 points with 2:00 left
 and 5 points with 1:00 left. That covers 47% of 4th-quarter possessions, and 93% of games have some garbage time.
 These rules are looser than common published ones, so they leave out more bench minutes.
+
+## 4. Lineup-adjusted impact: RAPM (Phase 4)
+
+Code: [`src/rapm.py`](../src/rapm.py). Output: `rapm.parquet` (estimates), `rapm_boot.parquet` (bootstrap draws),
+`rapm_log.json` (every lambda tried and its cross-validated error).
+
+Raw on/off reflects who a player shares the floor with and who he faces. A reserve who mostly plays against other
+benches looks better than he is. RAPM separates each player's contribution with one regression over every
+possession of the season:
+
+- **One row per possession** (regular season, garbage time excluded). The target is 100 × points scored.
+- **Columns:** +1 for each of the 5 offensive players (their offense coefficient), +1 for each of the 5 defenders
+  (their defense coefficient), a home-court term and an intercept. Each coefficient is the change in points per 100
+  possessions when that player replaces an average player, with the other nine held fixed.
+- **Ridge penalty** λ pulls every player toward a prior so low-minute players don't get extreme values. The prior is
+  league average (0) here, and the player's previous-season estimate once that season is processed (SPEC 6.6). The
+  system is solved exactly: (X′WX + λP) b = X′W(y − X·prior). The intercept and home-court term are unpenalized.
+- **λ chosen by 5-fold cross-validation over games:** λ = 3000. The full grid and errors are in `rapm_log.json`.
+- **Offense RAPM** = his offense coefficient. **Defense RAPM** = minus his defense coefficient, so positive is good on
+  both ends. **Net** = offense + defense.
+- **Range:** the regression is refit on 100 resamples of games (bootstrap, same λ).
+
+| Check (2023-24) | Result |
+|---|---|
+| Intercept / home court | 114.3 points per 100 / +1.2 per 100 for the home offense |
+| Team sum of players' RAPM vs. team net rating | r = 0.99 (30 teams) |
+| RAPM vs. raw on-court net, 3,000+ possessions | r = 0.79 (agrees in direction, differs where context matters) |
+| Top 8 | Anunoby +5.3, Gilgeous-Alexander +4.9, George +4.9, White +4.8, Jokić +4.8, Hartenstein +4.6, Isaac +4.5, Caldwell-Pope +4.4 |
+
+**Contexts (SPEC 6.3).** RAPM is also fit for three contexts: high-leverage possessions; vs. majority-starter
+lineups (his offense on possessions where the defense had 3+ starters on, his defense where the offense did); and
+vs. all-bench lineups. Each context fit uses his overall RAPM as its prior, with its own cross-validated λ.
+**Finding:** in one season, cross-validation picks the largest λ tried (400,000) for every context except vs.-bench
+defense. In other words, the data can't separate a player's impact in a context from his overall impact; context
+numbers differ from overall by 0.1 per 100 on average. The dashboard shows them but says so. More seasons (Phase 4
+time decay) are the fix.
+
+**Season chaining (not active yet).** As SPEC asks, earlier seasons enter the fit down-weighted (0.5, 0.25), *and*
+the previous season's estimate is the prior. Using both counts last season twice. The team should decide whether to
+keep both when more seasons are loaded (`RAPM_DECAY` in `src/config.py`).
+
+## 5. Replacement level and LBV (the headline metric)
+
+Code: [`src/metrics.py`](../src/metrics.py). Output: `player_metrics.parquet`.
+
+**Replacement level** [team decision, set in `src/config.py`]: the minutes-weighted average RAPM of players outside each
+team's top 9 by minutes, the kind of player a team can find on short notice. 2023-24: offense +0.08,
+defense −0.44, **net −0.36 per 100**.
+
+**Leverage-Weighted Bench Value (LBV)**, in points over a replacement player for the season:
+
+> LBV = [ (offense RAPM − replacement offense) × L_o + (defense RAPM − replacement defense) × L_d ] / 100
+
+`L_o` and `L_d` are his offensive and defensive possessions **weighted by leverage** (average possession = 1,
+garbage time ≈ 0, a tied last minute far above 1). They count only the games he is judged on: bench games for
+bench-eligible players, all games for everyone else (so starters have a comparable baseline). The
+**range** is the 10th–90th percentile of LBV across the 100 bootstrap fits (an 80% interval). Example: Naz Reid
++66 (range +5 to +118).
+
+## 6. Situational splits and the verdict
+
+On-court net rating per 100 possessions in each split: clutch vs. not; high vs. lower leverage; score state
+(leading by 6+, within 5, trailing by 6+); opponent defense tier; opposing starters on the floor. Garbage time is
+excluded from all of them. Small samples are **shrunk toward the player's overall on-court net**:
+
+> shrunk = (n × split + k × overall) / (n + k)
+
+`n` is the split's possessions. **k = 7,200 possessions**, estimated from the data by method of moments
+(`estimate_prior_possessions`). The gap between a player's split and his overall number varies more than chance
+by about 2.8 points per 100 (τ²≈ 8). Points per possession have variance 1.42, so k = 4·10⁴ × 1.42 / τ². The real
+variation comes mostly from opponent defense tier (τ² ≈ 18); clutch and leverage splits show almost none (τ² ≈ 0 for
+players with 1,000+ possessions). So the shrinkage is heavy by design: a bench player's 100 clutch possessions say
+very little.
+
+**Verdict** (one line per player): his net RAPM over replacement, plus the split whose shrunk value is furthest
+above his overall number, if it is 1.5+ per 100 above (`VERDICT_MIN_GAP`) with 200+ possessions. Otherwise it says
+"consistent across situations" (74 of 113 bench players in 2023-24).
+
+## 7. Stability check
+
+Code: [`src/stability.py`](../src/stability.py). Output: `stability.csv`.
+
+SPEC asks for season-to-season correlations (2024-25 → 2025-26 and every consecutive pair). That code is in place
+(`season_pairs`) and runs once two consecutive seasons are processed. Until then a **split-half** stand-in is used:
+odd vs. even game numbers. Every metric is recomputed on each half, the halves are correlated across players (300+
+minutes in each half), and the Spearman-Brown formula 2r/(1+r) converts that to full-season reliability.
+Below 0.5 = **noisy**.
+
+| Metric (2023-24, 258 player-teams) | Full-season reliability |
+|---|---|
+| 3PA rate, usage, assist rate, rebound rates, points/assists per 75 | 0.97–0.99 |
+| Block rate, fouls, free-throw rate, charges | 0.89–0.94 |
+| Turnover rate, steal rate | 0.81–0.82 |
+| Team net / offense with him on | 0.78–0.79 |
+| Scoring efficiency (TS%, eFG%) | 0.67 |
+| **RAPM net** (offense 0.62, defense 0.50) | **0.65** |
+| Offense on/off | 0.54 |
+| **Net on/off** | **0.33, noisy** |
+| **Defense on/off** | **0.19, noisy** |
+
+Raw on/off, the usual "does the team win when he plays" number, is the least reliable measure we have. RAPM roughly
+doubles its reliability, which is why the headline metric is built on RAPM.

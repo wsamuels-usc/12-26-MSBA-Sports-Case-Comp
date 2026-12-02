@@ -72,3 +72,16 @@ def wp_training_excluded(season: str, date) -> bool:
     if season == "2020-21":
         return True
     return season == "2019-20" and str(date)[:7] >= "2020-07"
+
+# --------------------------------------------------------------------------- Phase 4: impact metrics (SPEC 3, 2)
+RAPM_LAMBDAS = [250, 500, 1000, 1500, 2000, 3000, 4000, 6000, 8000, 12000, 16000, 25000]  # ridge penalties tried
+RAPM_CV_FOLDS = 5          # cross-validation folds, split by game
+RAPM_DECAY = {0: 1.0, 1: 0.5, 2: 0.25}  # weight of the current season, one back, two back (when processed)
+RAPM_BOOTSTRAP = 100       # resamples of games for the uncertainty range on RAPM and LBV
+LBV_INTERVAL = (10, 90)    # percentiles shown as the LBV range (an 80% interval)
+REPLACEMENT_TOP_N = 9      # [TEAM decide] replacement level = players outside each team's top 9 by minutes
+#: Context fits (high leverage, vs. starters, vs. bench) shrink toward the player's overall RAPM, so they can need much
+#: larger penalties: a large lambda means the data can't tell the context apart from his overall number.
+RAPM_CONTEXT_LAMBDAS = RAPM_LAMBDAS + [40000, 60000, 100000, 200000, 400000]
+SPLIT_PRIOR_POSS_DEFAULT = 7000  # shrinkage constant k if the data gives no estimate (estimated per season; see metrics)
+VERDICT_MIN_GAP = 1.5      # a verdict names a situation only if its shrunk net is 1.5+ per 100 above his overall

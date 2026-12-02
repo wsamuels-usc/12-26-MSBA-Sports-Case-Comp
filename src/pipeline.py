@@ -15,6 +15,7 @@ import json
 import sys
 import time
 
+import numpy as np
 import pandas as pd
 
 from src import config, validate
@@ -28,6 +29,7 @@ from src.filter_table import build_filter_table
 from src.roles import build_player_games, build_player_roles
 from src.situations import tag_context
 from src.wp_model import WPModel, calibration_figure, fit_wp_model, training_rows
+from src import metrics, rapm, stability
 
 PIPELINE_VERSION = "phase2-v1"  # bump when a code change should force every season to rebuild
 
@@ -80,13 +82,7 @@ def run_phase2(season: str) -> bool:
     opponent_defense_tiers(tg).to_parquet(out / "opponent_tiers.parquet", index=False)
     formula_possessions(ev).to_parquet(out / "formula_possessions.parquet", index=False)
     print(f"{season}: phase 2 built in {time.time() - t0:.0f}s ({len(poss):,} possessions, {len(stints):,} stints)")
-    if not validate.print_checks(season, "Phase 2", validate.phase2_checks(season)):
-        return False
-
-    # Filter table for the app (SPEC 6.0), built from the validated Phase 2 tables.
-    tiers = pd.read_parquet(out / "opponent_tiers.parquet")
-    build_filter_table(ev, poss, stints, pg, tiers, season).to_parquet(out / "filter_table.parquet", index=False)
-    return validate.print_checks(season, "Filter table", validate.filter_table_checks(season))
+    return validate.print_checks(season, "Phase 2", validate.phase2_checks(season))
 
 
 def fit_wp(seasons: list[str]) -> WPModel:
@@ -110,6 +106,81 @@ def run_phase3(season: str, model: WPModel) -> bool:
     poss = pd.read_parquet(out / "possessions.parquet")
     tag_context(poss, model).to_parquet(out / "possession_context.parquet", index=False)
     return validate.print_checks(season, "Phase 3", validate.phase3_checks(season))
+
+
+def _previous(season: str, back: int = 1) -> str:
+    y = int(season[:4]) - back
+    return f"{y}-{str(y + 1)[-2:]}"
+
+
+def run_phase4(season: str) -> bool:
+    """Phase 4: RAPM (four contexts, bootstrap), replacement level, LBV, situational splits, the metrics table,
+    the filter table (SPEC 6.0, built last because one opponent filter uses RAPM) and the stability check."""
+    t0 = time.time()
+    out = config.season_dir(season)
+    read = lambda name, s=season: pd.read_parquet(config.season_dir(s) / f"{name}.parquet")
+    poss, ctx, pg, tiers, roles = read("possessions"), read("possession_context"), read("player_games"), \
+        read("opponent_tiers"), read("player_roles")
+
+    # ---- RAPM: this season at weight 1, earlier processed seasons down-weighted (config.RAPM_DECAY); prior = the
+    # previous season's estimate when it exists (SPEC 3 Phase 4, 6.6).
+    rows = [rapm.rapm_rows(poss, ctx)]
+    weights = [np.ones(len(rows[0]))]
+    used = {season: 1.0}
+    for back, w in config.RAPM_DECAY.items():
+        prev = _previous(season, back)
+        if back and (config.season_dir(prev) / "possession_context.parquet").exists():
+            r = rapm.rapm_rows(read("possessions", prev), read("possession_context", prev))
+            rows.append(r)
+            weights.append(np.full(len(r), w))
+            used[prev] = w
+    prior_file = config.season_dir(_previous(season)) / "rapm.parquet"
+    prior = None
+    if prior_file.exists():
+        pr = pd.read_parquet(prior_file)
+        prior = pr[pr["context"] == "overall"].set_index("player_id")[["o", "d"]]
+    all_rows = pd.concat(rows, ignore_index=True)
+    est, log, draws = rapm.fit_season(all_rows, prior, np.concatenate(weights), bootstrap=config.RAPM_BOOTSTRAP)
+    log["seasons_used"] = used
+    est["season"] = season
+    est.to_parquet(out / "rapm.parquet", index=False)
+    draws.to_parquet(out / "rapm_boot.parquet", index=False)
+    overall = est[est["context"] == "overall"]
+    print(f"{season}: RAPM fit in {time.time() - t0:.0f}s (lambda {log['overall']['lambda']}, {log['players']} players)")
+
+    # ---- situational splits, leverage-weighted possessions, shrinkage constant
+    splits, lbv_inputs = metrics.split_counts(poss, ctx, pg, tiers)
+    splits.to_parquet(out / "player_splits.parquet", index=False)
+    lbv_inputs.to_parquet(out / "lbv_inputs.parquet", index=False)
+    rs_ok = poss[poss["phase"] == "regular"].merge(ctx[["poss_id", "garbage"]], on="poss_id")
+    var_ppp = float(rs_ok.loc[~rs_ok["garbage"], "off_pts"].var())
+    k_est = metrics.estimate_prior_possessions(splits, var_ppp)
+    k = round(k_est["k"], -2) if k_est["k"] else config.SPLIT_PRIOR_POSS_DEFAULT
+    repl = metrics.replacement_level(overall[["player_id", "o", "d"]], roles)
+    repl_draws = metrics.replacement_level(draws, roles)
+    log.update({"split_prior_poss": k, "split_prior_estimate": k_est, "replacement": repl.round(3).to_dict(),
+                "replacement_rule": f"outside each team's top {config.REPLACEMENT_TOP_N} by minutes"})
+    repl_draws.to_parquet(out / "replacement_boot.parquet")
+    (out / "rapm_log.json").write_text(json.dumps(log, indent=2, default=float))
+
+    # ---- filter table (strong/weak defenders from the previous season's defense RAPM, else this season's)
+    drapm = (prior["d"] if prior is not None else overall.set_index("player_id")["d"])
+    ev = read("events_tagged")
+    ft = build_filter_table(ev, poss, pg, tiers, ctx, season, drapm)
+    ft.to_parquet(out / "filter_table.parquet", index=False)
+
+    # ---- metrics table: one row per player-team (default bench cutoff)
+    pm = metrics.player_metrics(roles, overall, splits, lbv_inputs, draws, repl, repl_draws, k,
+                                stability.player_rates(ft, roles))
+    pm.to_parquet(out / "player_metrics.parquet", index=False)
+
+    # ---- stability: split-half stand-in (one season); season-to-season runs in main() when pairs exist
+    stab = stability.split_half(ev, poss, pg, tiers, ctx, roles, rapm.rapm_rows(poss, ctx),
+                                log["overall"]["lambda"], season)
+    stab.to_csv(out / "stability.csv", index=False)
+    print(f"{season}: phase 4 built in {time.time() - t0:.0f}s")
+    ok = validate.print_checks(season, "Phase 4", validate.phase4_checks(season))
+    return validate.print_checks(season, "Filter table", validate.filter_table_checks(season)) and ok
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -138,6 +209,18 @@ def main(argv: list[str] | None = None) -> int:
     model = fit_wp(args.seasons)
     for season in args.seasons:
         all_ok &= run_phase3(season, model)
+    if not all_ok:
+        return 1
+
+    # Phase 4, oldest season first so each season can use the previous one as its RAPM prior.
+    for season in sorted(args.seasons):
+        all_ok &= run_phase4(season)
+    pairs = stability.season_pairs(sorted(args.seasons))
+    if pairs is None:
+        print("Season-to-season stability: needs two consecutive processed seasons (split-half used instead).")
+    else:
+        pairs.to_csv(config.PROCESSED_DIR / "stability_seasons.csv", index=False)
+        print(f"Season-to-season stability written ({pairs['season_to'].nunique()} pairs).")
     return 0 if all_ok else 1
 
 
