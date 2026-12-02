@@ -1,0 +1,652 @@
+season,kind,name,player_id,detail
+2023-24,alias_applied,Craig Porter,,-> Craig Porter Jr.
+2023-24,no_real_id,Aaron Gordon,N:aaron gordon,Aaron Gordon
+2023-24,no_real_id,Aaron Holiday,N:aaron holiday,Aaron Holiday
+2023-24,no_real_id,Aaron Nesmith,N:aaron nesmith,Aaron Nesmith
+2023-24,no_real_id,Aaron Wiggins,N:aaron wiggins,Aaron Wiggins
+2023-24,no_real_id,Adam Flagler,N:adam flagler,Adam Flagler
+2023-24,no_real_id,Adama Sanogo,N:adama sanogo,Adama Sanogo
+2023-24,no_real_id,Admiral Schofield,N:admiral schofield,Admiral Schofield
+2023-24,no_real_id,AJ Green,N:aj green,AJ Green
+2023-24,no_real_id,AJ Griffin,N:aj griffin,AJ Griffin
+2023-24,no_real_id,A.J. Lawson,N:aj lawson,A.J. Lawson
+2023-24,no_real_id,Al Horford,N:al horford,Al Horford
+2023-24,team_change,Alec Burks,N:alec burks,DET;NYK
+2023-24,no_real_id,Alec Burks,N:alec burks,Alec Burks
+2023-24,team_change,Aleksej Pokusevski,N:aleksej pokusevski,OKC;CHA
+2023-24,no_real_id,Aleksej Pokusevski,N:aleksej pokusevski,Aleksej Pokusevski
+2023-24,no_real_id,Alex Caruso,N:alex caruso,Alex Caruso
+2023-24,team_change,Alex Fudge,N:alex fudge,LAL;DAL
+2023-24,no_real_id,Alex Fudge,N:alex fudge,Alex Fudge
+2023-24,no_real_id,Alex Len,N:alex len,Alex Len
+2023-24,no_real_id,Alondes Williams,N:alondes williams,Alondes Williams
+2023-24,no_real_id,Alperen Sengun,N:alperen sengun,Alperen Sengun
+2023-24,no_real_id,Amari Bailey,N:amari bailey,Amari Bailey
+2023-24,no_real_id,Amen Thompson,N:amen thompson,Amen Thompson
+2023-24,no_real_id,Amir Coffey,N:amir coffey,Amir Coffey
+2023-24,no_real_id,Andre Drummond,N:andre drummond,Andre Drummond
+2023-24,no_real_id,Andre Jackson Jr.,N:andre jackson jr,Andre Jackson Jr.
+2023-24,no_real_id,Andrew Funk,N:andrew funk,Andrew Funk
+2023-24,no_real_id,Andrew Nembhard,N:andrew nembhard,Andrew Nembhard
+2023-24,no_real_id,Andrew Wiggins,N:andrew wiggins,Andrew Wiggins
+2023-24,no_real_id,Anfernee Simons,N:anfernee simons,Anfernee Simons
+2023-24,no_real_id,Anthony Black,N:anthony black,Anthony Black
+2023-24,no_real_id,Anthony Davis,N:anthony davis,Anthony Davis
+2023-24,no_real_id,Anthony Edwards,N:anthony edwards,Anthony Edwards
+2023-24,no_real_id,Anthony Gill,N:anthony gill,Anthony Gill
+2023-24,no_real_id,Armoni Brooks,N:armoni brooks,Armoni Brooks
+2023-24,no_real_id,Ashton Hagans,N:ashton hagans,Ashton Hagans
+2023-24,no_real_id,Ausar Thompson,N:ausar thompson,Ausar Thompson
+2023-24,no_real_id,Austin Reaves,N:austin reaves,Austin Reaves
+2023-24,no_real_id,Ayo Dosunmu,N:ayo dosunmu,Ayo Dosunmu
+2023-24,no_real_id,Bam Adebayo,N:bam adebayo,Bam Adebayo
+2023-24,no_real_id,Ben Sheppard,N:ben sheppard,Ben Sheppard
+2023-24,no_real_id,Ben Simmons,N:ben simmons,Ben Simmons
+2023-24,no_real_id,Bennedict Mathurin,N:bennedict mathurin,Bennedict Mathurin
+2023-24,no_real_id,Bilal Coulibaly,N:bilal coulibaly,Bilal Coulibaly
+2023-24,team_change,Bismack Biyombo,N:bismack biyombo,MEM;OKC
+2023-24,no_real_id,Bismack Biyombo,N:bismack biyombo,Bismack Biyombo
+2023-24,no_real_id,Blake Wesley,N:blake wesley,Blake Wesley
+2023-24,no_real_id,Boban Marjanovic,N:boban marjanovic,Boban Marjanovic
+2023-24,no_real_id,Bobby Portis,N:bobby portis,Bobby Portis
+2023-24,no_real_id,Bogdan Bogdanovic,N:bogdan bogdanovic,Bogdan Bogdanovic
+2023-24,team_change,Bojan Bogdanovic,N:bojan bogdanovic,DET;NYK
+2023-24,no_real_id,Bojan Bogdanovic,N:bojan bogdanovic,Bojan Bogdanovic
+2023-24,no_real_id,Bol Bol,N:bol bol,Bol Bol
+2023-24,no_real_id,Bones Hyland,N:bones hyland,Bones Hyland
+2023-24,no_real_id,Bradley Beal,N:bradley beal,Bradley Beal
+2023-24,no_real_id,Brandin Podziemski,N:brandin podziemski,Brandin Podziemski
+2023-24,no_real_id,Brandon Boston Jr.,N:brandon boston jr,Brandon Boston Jr.
+2023-24,no_real_id,Brandon Clarke,N:brandon clarke,Brandon Clarke
+2023-24,no_real_id,Brandon Ingram,N:brandon ingram,Brandon Ingram
+2023-24,no_real_id,Brandon Miller,N:brandon miller,Brandon Miller
+2023-24,no_real_id,Brandon Williams,N:brandon williams,Brandon Williams
+2023-24,no_real_id,Braxton Key,N:braxton key,Braxton Key
+2023-24,no_real_id,Brice Sensabaugh,N:brice sensabaugh,Brice Sensabaugh
+2023-24,no_real_id,Brook Lopez,N:brook lopez,Brook Lopez
+2023-24,team_change,Bruce Brown,N:bruce brown,IND;TOR
+2023-24,no_real_id,Bruce Brown,N:bruce brown,Bruce Brown
+2023-24,no_real_id,Bruno Fernando,N:bruno fernando,Bruno Fernando
+2023-24,no_real_id,Bryce McGowens,N:bryce mcgowens,Bryce McGowens
+2023-24,no_real_id,Buddy Boeheim,N:buddy boeheim,Buddy Boeheim
+2023-24,team_change,Buddy Hield,N:buddy hield,IND;PHI
+2023-24,no_real_id,Buddy Hield,N:buddy hield,Buddy Hield
+2023-24,no_real_id,Cade Cunningham,N:cade cunningham,Cade Cunningham
+2023-24,no_real_id,Caleb Houstan,N:caleb houstan,Caleb Houstan
+2023-24,no_real_id,Caleb Martin,N:caleb martin,Caleb Martin
+2023-24,no_real_id,Cam Reddish,N:cam reddish,Cam Reddish
+2023-24,no_real_id,Cam Thomas,N:cam thomas,Cam Thomas
+2023-24,no_real_id,Cam Whitmore,N:cam whitmore,Cam Whitmore
+2023-24,no_real_id,Cameron Johnson,N:cameron johnson,Cameron Johnson
+2023-24,team_change,Cameron Payne,N:cameron payne,MIL;PHI
+2023-24,no_real_id,Cameron Payne,N:cameron payne,Cameron Payne
+2023-24,no_real_id,Caris LeVert,N:caris levert,Caris LeVert
+2023-24,no_real_id,Cason Wallace,N:cason wallace,Cason Wallace
+2023-24,no_real_id,Cedi Osman,N:cedi osman,Cedi Osman
+2023-24,no_real_id,Charles Bassey,N:charles bassey,Charles Bassey
+2023-24,no_real_id,Charlie Brown Jr.,N:charlie brown jr,Charlie Brown Jr.
+2023-24,no_real_id,Chet Holmgren,N:chet holmgren,Chet Holmgren
+2023-24,team_change,Chimezie Metu,N:chimezie metu,PHX;DET
+2023-24,no_real_id,Chimezie Metu,N:chimezie metu,Chimezie Metu
+2023-24,no_real_id,Chris Boucher,N:chris boucher,Chris Boucher
+2023-24,no_real_id,Chris Duarte,N:chris duarte,Chris Duarte
+2023-24,no_real_id,Chris Livingston,N:chris livingston,Chris Livingston
+2023-24,no_real_id,Chris Paul,N:chris paul,Chris Paul
+2023-24,no_real_id,Christian Braun,N:christian braun,Christian Braun
+2023-24,no_real_id,Christian Wood,N:christian wood,Christian Wood
+2023-24,no_real_id,Chuma Okeke,N:chuma okeke,Chuma Okeke
+2023-24,no_real_id,CJ McCollum,N:cj mccollum,CJ McCollum
+2023-24,no_real_id,Clint Capela,N:clint capela,Clint Capela
+2023-24,no_real_id,Coby White,N:coby white,Coby White
+2023-24,no_real_id,Cody Martin,N:cody martin,Cody Martin
+2023-24,no_real_id,Cody Zeller,N:cody zeller,Cody Zeller
+2023-24,no_real_id,Colby Jones,N:colby jones,Colby Jones
+2023-24,no_real_id,Cole Anthony,N:cole anthony,Cole Anthony
+2023-24,no_real_id,Cole Swider,N:cole swider,Cole Swider
+2023-24,no_real_id,Colin Castleton,N:colin castleton,Colin Castleton
+2023-24,no_real_id,Collin Gillespie,N:collin gillespie,Collin Gillespie
+2023-24,no_real_id,Collin Sexton,N:collin sexton,Collin Sexton
+2023-24,no_real_id,Corey Kispert,N:corey kispert,Corey Kispert
+2023-24,no_real_id,Cory Joseph,N:cory joseph,Cory Joseph
+2023-24,no_real_id,Craig Porter Jr.,N:craig porter jr,Craig Porter; Craig Porter Jr.
+2023-24,no_real_id,Daishen Nix,N:daishen nix,Daishen Nix
+2023-24,team_change,Dalano Banton,N:dalano banton,BOS;POR
+2023-24,no_real_id,Dalano Banton,N:dalano banton,Dalano Banton
+2023-24,no_real_id,Dalen Terry,N:dalen terry,Dalen Terry
+2023-24,no_real_id,Damian Jones,N:damian jones,Damian Jones
+2023-24,no_real_id,Damian Lillard,N:damian lillard,Damian Lillard
+2023-24,no_real_id,D'Angelo Russell,N:dangelo russell,D'Angelo Russell
+2023-24,team_change,Daniel Gafford,N:daniel gafford,WAS;DAL
+2023-24,no_real_id,Daniel Gafford,N:daniel gafford,Daniel Gafford
+2023-24,team_change,Daniel Theis,N:daniel theis,IND;LAC
+2023-24,no_real_id,Daniel Theis,N:daniel theis,Daniel Theis
+2023-24,team_change,Danilo Gallinari,N:danilo gallinari,WAS;DET;MIL
+2023-24,no_real_id,Danilo Gallinari,N:danilo gallinari,Danilo Gallinari
+2023-24,no_real_id,Danny Green,N:danny green,Danny Green
+2023-24,no_real_id,Dante Exum,N:dante exum,Dante Exum
+2023-24,no_real_id,Danuel House Jr.,N:danuel house jr,Danuel House Jr.
+2023-24,no_real_id,DaQuan Jeffries,N:daquan jeffries,DaQuan Jeffries
+2023-24,no_real_id,Dario Saric,N:dario saric,Dario Saric
+2023-24,no_real_id,Dariq Whitehead,N:dariq whitehead,Dariq Whitehead
+2023-24,team_change,Darius Bazley,N:darius bazley,PHI;UTA
+2023-24,no_real_id,Darius Bazley,N:darius bazley,Darius Bazley
+2023-24,no_real_id,Darius Garland,N:darius garland,Darius Garland
+2023-24,no_real_id,David Duke Jr.,N:david duke jr,David Duke Jr.
+2023-24,team_change,David Roddy,N:david roddy,MEM;PHX
+2023-24,no_real_id,David Roddy,N:david roddy,David Roddy
+2023-24,no_real_id,Davion Mitchell,N:davion mitchell,Davion Mitchell
+2023-24,team_change,Davis Bertans,N:davis bertans,OKC;CHA
+2023-24,no_real_id,Davis Bertans,N:davis bertans,Davis Bertans
+2023-24,no_real_id,Day'Ron Sharpe,N:dayron sharpe,Day'Ron Sharpe
+2023-24,no_real_id,De'Aaron Fox,N:deaaron fox,De'Aaron Fox
+2023-24,no_real_id,Dean Wade,N:dean wade,Dean Wade
+2023-24,no_real_id,Deandre Ayton,N:deandre ayton,Deandre Ayton
+2023-24,no_real_id,De'Andre Hunter,N:deandre hunter,De'Andre Hunter
+2023-24,no_real_id,DeAndre Jordan,N:deandre jordan,DeAndre Jordan
+2023-24,no_real_id,De'Anthony Melton,N:deanthony melton,De'Anthony Melton
+2023-24,no_real_id,DeJon Jarreau,N:dejon jarreau,DeJon Jarreau
+2023-24,no_real_id,Dejounte Murray,N:dejounte murray,Dejounte Murray
+2023-24,team_change,Delon Wright,N:delon wright,WAS;MIA
+2023-24,no_real_id,Delon Wright,N:delon wright,Delon Wright
+2023-24,no_real_id,DeMar DeRozan,N:demar derozan,DeMar DeRozan
+2023-24,no_real_id,Deni Avdija,N:deni avdija,Deni Avdija
+2023-24,team_change,Dennis Schroder,N:dennis schroder,TOR;BKN
+2023-24,no_real_id,Dennis Schroder,N:dennis schroder,Dennis Schroder
+2023-24,no_real_id,Dennis Smith Jr.,N:dennis smith jr,Dennis Smith Jr.
+2023-24,no_real_id,Dereck Lively II,N:dereck lively ii,Dereck Lively II
+2023-24,no_real_id,Dereon Seabron,N:dereon seabron,Dereon Seabron
+2023-24,no_real_id,Derrick Jones Jr.,N:derrick jones jr,Derrick Jones Jr.
+2023-24,no_real_id,Derrick Rose,N:derrick rose,Derrick Rose
+2023-24,no_real_id,Derrick White,N:derrick white,Derrick White
+2023-24,no_real_id,Desmond Bane,N:desmond bane,Desmond Bane
+2023-24,no_real_id,Devin Booker,N:devin booker,Devin Booker
+2023-24,no_real_id,Devin Vassell,N:devin vassell,Devin Vassell
+2023-24,no_real_id,Devonte' Graham,N:devonte graham,Devonte' Graham
+2023-24,no_real_id,Dexter Dennis,N:dexter dennis,Dexter Dennis
+2023-24,no_real_id,Dillon Brooks,N:dillon brooks,Dillon Brooks
+2023-24,no_real_id,D.J. Carton,N:dj carton,D.J. Carton
+2023-24,no_real_id,D.J. Wilson,N:dj wilson,D.J. Wilson
+2023-24,no_real_id,D'Moi Hodge,N:dmoi hodge,D'Moi Hodge
+2023-24,no_real_id,Dmytro Skapintsev,N:dmytro skapintsev,Dmytro Skapintsev
+2023-24,no_real_id,Domantas Sabonis,N:domantas sabonis,Domantas Sabonis
+2023-24,no_real_id,Dominick Barlow,N:dominick barlow,Dominick Barlow
+2023-24,no_real_id,Donovan Mitchell,N:donovan mitchell,Donovan Mitchell
+2023-24,no_real_id,Donte DiVincenzo,N:donte divincenzo,Donte DiVincenzo
+2023-24,no_real_id,Dorian Finney-Smith,N:dorian finneysmith,Dorian Finney-Smith
+2023-24,team_change,Doug McDermott,N:doug mcdermott,SAS;IND
+2023-24,no_real_id,Doug McDermott,N:doug mcdermott,Doug McDermott
+2023-24,no_real_id,Draymond Green,N:draymond green,Draymond Green
+2023-24,no_real_id,Drew Eubanks,N:drew eubanks,Drew Eubanks
+2023-24,no_real_id,Drew Peterson,N:drew peterson,Drew Peterson
+2023-24,no_real_id,Dru Smith,N:dru smith,Dru Smith
+2023-24,no_real_id,Duncan Robinson,N:duncan robinson,Duncan Robinson
+2023-24,no_real_id,Duop Reath,N:duop reath,Duop Reath
+2023-24,no_real_id,Dwight Powell,N:dwight powell,Dwight Powell
+2023-24,team_change,Dylan Windler,N:dylan windler,NYK;LAL;ATL
+2023-24,no_real_id,Dylan Windler,N:dylan windler,Dylan Windler
+2023-24,no_real_id,Dyson Daniels,N:dyson daniels,Dyson Daniels
+2023-24,no_real_id,E.J. Liddell,N:ej liddell,E.J. Liddell
+2023-24,no_real_id,Emoni Bates,N:emoni bates,Emoni Bates
+2023-24,no_real_id,Eric Gordon,N:eric gordon,Eric Gordon
+2023-24,no_real_id,Eugene Omoruyi,N:eugene omoruyi,Eugene Omoruyi
+2023-24,team_change,Evan Fournier,N:evan fournier,NYK;DET
+2023-24,no_real_id,Evan Fournier,N:evan fournier,Evan Fournier
+2023-24,no_real_id,Evan Mobley,N:evan mobley,Evan Mobley
+2023-24,team_change,Filip Petrusev,N:filip petrusev,PHI;SAC
+2023-24,no_real_id,Filip Petrusev,N:filip petrusev,Filip Petrusev
+2023-24,no_real_id,Frank Ntilikina,N:frank ntilikina,Frank Ntilikina
+2023-24,no_real_id,Franz Wagner,N:franz wagner,Franz Wagner
+2023-24,no_real_id,Fred VanVleet,N:fred vanvleet,Fred VanVleet
+2023-24,no_real_id,Furkan Korkmaz,N:furkan korkmaz,Furkan Korkmaz
+2023-24,no_real_id,Gabe Vincent,N:gabe vincent,Gabe Vincent
+2023-24,no_real_id,Garrett Temple,N:garrett temple,Garrett Temple
+2023-24,no_real_id,Garrison Mathews,N:garrison mathews,Garrison Mathews
+2023-24,no_real_id,Gary Harris,N:gary harris,Gary Harris
+2023-24,no_real_id,Gary Payton II,N:gary payton ii,Gary Payton II
+2023-24,no_real_id,Gary Trent Jr.,N:gary trent jr,Gary Trent Jr.
+2023-24,no_real_id,Georges Niang,N:georges niang,Georges Niang
+2023-24,no_real_id,GG Jackson,N:gg jackson,GG Jackson
+2023-24,no_real_id,Giannis Antetokounmpo,N:giannis antetokounmpo,Giannis Antetokounmpo
+2023-24,no_real_id,Goga Bitadze,N:goga bitadze,Goga Bitadze
+2023-24,team_change,Gordon Hayward,N:gordon hayward,CHA;OKC
+2023-24,no_real_id,Gordon Hayward,N:gordon hayward,Gordon Hayward
+2023-24,no_real_id,Gradey Dick,N:gradey dick,Gradey Dick
+2023-24,team_change,Grant Williams,N:grant williams,DAL;CHA
+2023-24,no_real_id,Grant Williams,N:grant williams,Grant Williams
+2023-24,no_real_id,Grayson Allen,N:grayson allen,Grayson Allen
+2023-24,no_real_id,Greg Brown III,N:greg brown iii,Greg Brown III
+2023-24,no_real_id,Gui Santos,N:gui santos,Gui Santos
+2023-24,no_real_id,Hamidou Diallo,N:hamidou diallo,Hamidou Diallo
+2023-24,no_real_id,Harrison Barnes,N:harrison barnes,Harrison Barnes
+2023-24,team_change,Harry Giles III,N:harry giles iii,BKN;LAL
+2023-24,no_real_id,Harry Giles III,N:harry giles iii,Harry Giles III
+2023-24,no_real_id,Haywood Highsmith,N:haywood highsmith,Haywood Highsmith
+2023-24,no_real_id,Henri Drell,N:henri drell,Henri Drell
+2023-24,no_real_id,Herbert Jones,N:herbert jones,Herbert Jones
+2023-24,no_real_id,Hunter Tyson,N:hunter tyson,Hunter Tyson
+2023-24,no_real_id,Ibou Badji,N:ibou badji,Ibou Badji
+2023-24,team_change,Immanuel Quickley,N:immanuel quickley,NYK;TOR
+2023-24,no_real_id,Immanuel Quickley,N:immanuel quickley,Immanuel Quickley
+2023-24,no_real_id,Isaac Okoro,N:isaac okoro,Isaac Okoro
+2023-24,no_real_id,Isaiah Hartenstein,N:isaiah hartenstein,Isaiah Hartenstein
+2023-24,no_real_id,Isaiah Jackson,N:isaiah jackson,Isaiah Jackson
+2023-24,no_real_id,Isaiah Joe,N:isaiah joe,Isaiah Joe
+2023-24,no_real_id,Isaiah Livers,N:isaiah livers,Isaiah Livers
+2023-24,no_real_id,Isaiah Mobley,N:isaiah mobley,Isaiah Mobley
+2023-24,no_real_id,Isaiah Stewart,N:isaiah stewart,Isaiah Stewart
+2023-24,no_real_id,Isaiah Thomas,N:isaiah thomas,Isaiah Thomas
+2023-24,no_real_id,Isaiah Wong,N:isaiah wong,Isaiah Wong
+2023-24,no_real_id,Ish Smith,N:ish smith,Ish Smith
+2023-24,team_change,Ish Wainright,N:ish wainright,POR;PHX
+2023-24,no_real_id,Ish Wainright,N:ish wainright,Ish Wainright
+2023-24,no_real_id,Ivica Zubac,N:ivica zubac,Ivica Zubac
+2023-24,no_real_id,Izaiah Brockington,N:izaiah brockington,Izaiah Brockington
+2023-24,no_real_id,Ja Morant,N:ja morant,Ja Morant
+2023-24,no_real_id,Jabari Smith Jr.,N:jabari smith jr,Jabari Smith Jr.
+2023-24,no_real_id,Jabari Walker,N:jabari walker,Jabari Walker
+2023-24,no_real_id,Jack White,N:jack white,Jack White
+2023-24,team_change,Jacob Gilyard,N:jacob gilyard,MEM;BKN
+2023-24,no_real_id,Jacob Gilyard,N:jacob gilyard,Jacob Gilyard
+2023-24,no_real_id,Jacob Toppin,N:jacob toppin,Jacob Toppin
+2023-24,no_real_id,Jaden Hardy,N:jaden hardy,Jaden Hardy
+2023-24,no_real_id,Jaden Ivey,N:jaden ivey,Jaden Ivey
+2023-24,no_real_id,Jaden McDaniels,N:jaden mcdaniels,Jaden McDaniels
+2023-24,team_change,Jaden Springer,N:jaden springer,PHI;BOS
+2023-24,no_real_id,Jaden Springer,N:jaden springer,Jaden Springer
+2023-24,no_real_id,Jae Crowder,N:jae crowder,Jae Crowder
+2023-24,no_real_id,Jae'Sean Tate,N:jaesean tate,Jae'Sean Tate
+2023-24,no_real_id,Jahmi'us Ramsey,N:jahmius ramsey,Jahmi'us Ramsey
+2023-24,no_real_id,Jaime Jaquez Jr.,N:jaime jaquez jr,Jaime Jaquez Jr.
+2023-24,no_real_id,Jake LaRavia,N:jake laravia,Jake LaRavia
+2023-24,no_real_id,Jakob Poeltl,N:jakob poeltl,Jakob Poeltl
+2023-24,no_real_id,Jalen Brunson,N:jalen brunson,Jalen Brunson
+2023-24,no_real_id,Jalen Crutcher,N:jalen crutcher,Jalen Crutcher
+2023-24,no_real_id,Jalen Duren,N:jalen duren,Jalen Duren
+2023-24,no_real_id,Jalen Green,N:jalen green,Jalen Green
+2023-24,no_real_id,Jalen Hood-Schifino,N:jalen hoodschifino,Jalen Hood-Schifino
+2023-24,no_real_id,Jalen Johnson,N:jalen johnson,Jalen Johnson
+2023-24,no_real_id,Jalen McDaniels,N:jalen mcdaniels,Jalen McDaniels
+2023-24,no_real_id,Jalen Pickett,N:jalen pickett,Jalen Pickett
+2023-24,no_real_id,Jalen Slawson,N:jalen slawson,Jalen Slawson
+2023-24,no_real_id,Jalen Smith,N:jalen smith,Jalen Smith
+2023-24,no_real_id,Jalen Suggs,N:jalen suggs,Jalen Suggs
+2023-24,no_real_id,Jalen Williams,N:jalen williams,Jalen Williams
+2023-24,no_real_id,Jalen Wilson,N:jalen wilson,Jalen Wilson
+2023-24,no_real_id,Jamal Cain,N:jamal cain,Jamal Cain
+2023-24,no_real_id,Jamal Murray,N:jamal murray,Jamal Murray
+2023-24,team_change,Jamaree Bouyea,N:jamaree bouyea,POR;SAS
+2023-24,no_real_id,Jamaree Bouyea,N:jamaree bouyea,Jamaree Bouyea
+2023-24,no_real_id,James Bouknight,N:james bouknight,James Bouknight
+2023-24,no_real_id,James Harden,N:james harden,James Harden
+2023-24,no_real_id,James Johnson,N:james johnson,James Johnson
+2023-24,no_real_id,James Wiseman,N:james wiseman,James Wiseman
+2023-24,no_real_id,Jarace Walker,N:jarace walker,Jarace Walker
+2023-24,no_real_id,Jared Butler,N:jared butler,Jared Butler
+2023-24,no_real_id,Jared Rhoden,N:jared rhoden,Jared Rhoden
+2023-24,no_real_id,Jaren Jackson Jr.,N:jaren jackson jr,Jaren Jackson Jr.
+2023-24,no_real_id,Jarred Vanderbilt,N:jarred vanderbilt,Jarred Vanderbilt
+2023-24,no_real_id,Jarrett Allen,N:jarrett allen,Jarrett Allen
+2023-24,no_real_id,Jason Preston,N:jason preston,Jason Preston
+2023-24,no_real_id,JaVale McGee,N:javale mcgee,JaVale McGee
+2023-24,no_real_id,Javon Freeman-Liberty,N:javon freemanliberty,Javon Freeman-Liberty
+2023-24,no_real_id,Javonte Green,N:javonte green,Javonte Green
+2023-24,no_real_id,Javonte Smart,N:javonte smart,Javonte Smart
+2023-24,no_real_id,Jaxson Hayes,N:jaxson hayes,Jaxson Hayes
+2023-24,no_real_id,Jay Huff,N:jay huff,Jay Huff
+2023-24,no_real_id,Jaylen Brown,N:jaylen brown,Jaylen Brown
+2023-24,team_change,Jaylen Nowell,N:jaylen nowell,MEM;DET
+2023-24,no_real_id,Jaylen Nowell,N:jaylen nowell,Jaylen Nowell
+2023-24,no_real_id,Jaylin Williams,N:jaylin williams,Jaylin Williams
+2023-24,no_real_id,Jayson Tatum,N:jayson tatum,Jayson Tatum
+2023-24,no_real_id,JD Davison,N:jd davison,JD Davison
+2023-24,no_real_id,Jeff Dowtin Jr.,N:jeff dowtin jr,Jeff Dowtin Jr.
+2023-24,no_real_id,Jeff Green,N:jeff green,Jeff Green
+2023-24,no_real_id,Jerami Grant,N:jerami grant,Jerami Grant
+2023-24,no_real_id,Jeremiah Robinson-Earl,N:jeremiah robinsonearl,Jeremiah Robinson-Earl
+2023-24,no_real_id,Jeremy Sochan,N:jeremy sochan,Jeremy Sochan
+2023-24,no_real_id,Jericho Sims,N:jericho sims,Jericho Sims
+2023-24,no_real_id,Jermaine Samuels Jr.,N:jermaine samuels jr,Jermaine Samuels Jr.
+2023-24,no_real_id,Jerome Robinson,N:jerome robinson,Jerome Robinson
+2023-24,no_real_id,Jett Howard,N:jett howard,Jett Howard
+2023-24,no_real_id,Jevon Carter,N:jevon carter,Jevon Carter
+2023-24,no_real_id,Jimmy Butler,N:jimmy butler,Jimmy Butler
+2023-24,no_real_id,Jock Landale,N:jock landale,Jock Landale
+2023-24,no_real_id,Joe Harris,N:joe harris,Joe Harris
+2023-24,no_real_id,Joe Ingles,N:joe ingles,Joe Ingles
+2023-24,no_real_id,Joel Embiid,N:joel embiid,Joel Embiid
+2023-24,no_real_id,John Collins,N:john collins,John Collins
+2023-24,no_real_id,John Konchar,N:john konchar,John Konchar
+2023-24,no_real_id,Johnny Davis,N:johnny davis,Johnny Davis
+2023-24,no_real_id,Johnny Juzang,N:johnny juzang,Johnny Juzang
+2023-24,no_real_id,Jonas Valanciunas,N:jonas valanciunas,Jonas Valanciunas
+2023-24,no_real_id,Jonathan Isaac,N:jonathan isaac,Jonathan Isaac
+2023-24,no_real_id,Jonathan Kuminga,N:jonathan kuminga,Jonathan Kuminga
+2023-24,no_real_id,Jontay Porter,N:jontay porter,Jontay Porter
+2023-24,no_real_id,Jordan Clarkson,N:jordan clarkson,Jordan Clarkson
+2023-24,no_real_id,Jordan Ford,N:jordan ford,Jordan Ford
+2023-24,team_change,Jordan Goodwin,N:jordan goodwin,PHX;MEM
+2023-24,no_real_id,Jordan Goodwin,N:jordan goodwin,Jordan Goodwin
+2023-24,no_real_id,Jordan Hawkins,N:jordan hawkins,Jordan Hawkins
+2023-24,no_real_id,Jordan McLaughlin,N:jordan mclaughlin,Jordan McLaughlin
+2023-24,no_real_id,Jordan Miller,N:jordan miller,Jordan Miller
+2023-24,team_change,Jordan Nwora,N:jordan nwora,IND;TOR
+2023-24,no_real_id,Jordan Nwora,N:jordan nwora,Jordan Nwora
+2023-24,no_real_id,Jordan Poole,N:jordan poole,Jordan Poole
+2023-24,no_real_id,Jordan Walsh,N:jordan walsh,Jordan Walsh
+2023-24,no_real_id,Jose Alvarado,N:jose alvarado,Jose Alvarado
+2023-24,no_real_id,Josh Giddey,N:josh giddey,Josh Giddey
+2023-24,no_real_id,Josh Green,N:josh green,Josh Green
+2023-24,no_real_id,Josh Hart,N:josh hart,Josh Hart
+2023-24,no_real_id,Josh Minott,N:josh minott,Josh Minott
+2023-24,no_real_id,Josh Okogie,N:josh okogie,Josh Okogie
+2023-24,no_real_id,Josh Richardson,N:josh richardson,Josh Richardson
+2023-24,no_real_id,Joshua Primo,N:joshua primo,Joshua Primo
+2023-24,no_real_id,Jrue Holiday,N:jrue holiday,Jrue Holiday
+2023-24,no_real_id,JT Thor,N:jt thor,JT Thor
+2023-24,no_real_id,Juan Toscano-Anderson,N:juan toscanoanderson,Juan Toscano-Anderson
+2023-24,no_real_id,Jules Bernard,N:jules bernard,Jules Bernard
+2023-24,no_real_id,Julian Champagnie,N:julian champagnie,Julian Champagnie
+2023-24,no_real_id,Julian Phillips,N:julian phillips,Julian Phillips
+2023-24,no_real_id,Julian Strawther,N:julian strawther,Julian Strawther
+2023-24,no_real_id,Julius Randle,N:julius randle,Julius Randle
+2023-24,no_real_id,Justin Champagnie,N:justin champagnie,Justin Champagnie
+2023-24,no_real_id,Justin Holiday,N:justin holiday,Justin Holiday
+2023-24,no_real_id,Justin Jackson,N:justin jackson,Justin Jackson
+2023-24,no_real_id,Justin Minaya,N:justin minaya,Justin Minaya
+2023-24,no_real_id,Jusuf Nurkic,N:jusuf nurkic,Jusuf Nurkic
+2023-24,no_real_id,Kaiser Gates,N:kaiser gates,Kaiser Gates
+2023-24,no_real_id,Karl-Anthony Towns,N:karlanthony towns,Karl-Anthony Towns
+2023-24,no_real_id,Kawhi Leonard,N:kawhi leonard,Kawhi Leonard
+2023-24,no_real_id,Keegan Murray,N:keegan murray,Keegan Murray
+2023-24,team_change,Keita Bates-Diop,N:keita batesdiop,PHX;BKN
+2023-24,no_real_id,Keita Bates-Diop,N:keita batesdiop,Keita Bates-Diop
+2023-24,no_real_id,Keldon Johnson,N:keldon johnson,Keldon Johnson
+2023-24,team_change,Kelly Olynyk,N:kelly olynyk,UTA;TOR
+2023-24,no_real_id,Kelly Olynyk,N:kelly olynyk,Kelly Olynyk
+2023-24,no_real_id,Kelly Oubre Jr.,N:kelly oubre jr,Kelly Oubre Jr.
+2023-24,no_real_id,Kendall Brown,N:kendall brown,Kendall Brown
+2023-24,team_change,Kenneth Lofton Jr.,N:kenneth lofton jr,MEM;PHI;UTA
+2023-24,no_real_id,Kenneth Lofton Jr.,N:kenneth lofton jr,Kenneth Lofton Jr.
+2023-24,no_real_id,Kenrich Williams,N:kenrich williams,Kenrich Williams
+2023-24,no_real_id,Kentavious Caldwell-Pope,N:kentavious caldwellpope,Kentavious Caldwell-Pope
+2023-24,no_real_id,Keon Ellis,N:keon ellis,Keon Ellis
+2023-24,no_real_id,Keon Johnson,N:keon johnson,Keon Johnson
+2023-24,no_real_id,Kessler Edwards,N:kessler edwards,Kessler Edwards
+2023-24,no_real_id,Kevin Durant,N:kevin durant,Kevin Durant
+2023-24,no_real_id,Kevin Huerter,N:kevin huerter,Kevin Huerter
+2023-24,no_real_id,Kevin Knox II,N:kevin knox ii,Kevin Knox II
+2023-24,no_real_id,Kevin Love,N:kevin love,Kevin Love
+2023-24,no_real_id,Kevon Harris,N:kevon harris,Kevon Harris
+2023-24,no_real_id,Kevon Looney,N:kevon looney,Kevon Looney
+2023-24,no_real_id,Keyontae Johnson,N:keyontae johnson,Keyontae Johnson
+2023-24,no_real_id,Keyonte George,N:keyonte george,Keyonte George
+2023-24,no_real_id,Khris Middleton,N:khris middleton,Khris Middleton
+2023-24,no_real_id,Killian Hayes,N:killian hayes,Killian Hayes
+2023-24,team_change,Kira Lewis Jr.,N:kira lewis jr,NOP;TOR;UTA
+2023-24,no_real_id,Kira Lewis Jr.,N:kira lewis jr,Kira Lewis Jr.
+2023-24,team_change,KJ Martin,N:kj martin,LAC;PHI
+2023-24,no_real_id,KJ Martin,N:kj martin,KJ Martin
+2023-24,no_real_id,Klay Thompson,N:klay thompson,Klay Thompson
+2023-24,no_real_id,Kobe Brown,N:kobe brown,Kobe Brown
+2023-24,no_real_id,Kobe Bufkin,N:kobe bufkin,Kobe Bufkin
+2023-24,no_real_id,Kobi Simmons,N:kobi simmons,Kobi Simmons
+2023-24,no_real_id,Kris Dunn,N:kris dunn,Kris Dunn
+2023-24,no_real_id,Kris Murray,N:kris murray,Kris Murray
+2023-24,no_real_id,Kristaps Porzingis,N:kristaps porzingis,Kristaps Porzingis
+2023-24,no_real_id,Kyle Anderson,N:kyle anderson,Kyle Anderson
+2023-24,no_real_id,Kyle Kuzma,N:kyle kuzma,Kyle Kuzma
+2023-24,team_change,Kyle Lowry,N:kyle lowry,MIA;PHI
+2023-24,no_real_id,Kyle Lowry,N:kyle lowry,Kyle Lowry
+2023-24,no_real_id,Kyrie Irving,N:kyrie irving,Kyrie Irving
+2023-24,team_change,Lamar Stevens,N:lamar stevens,BOS;MEM
+2023-24,no_real_id,Lamar Stevens,N:lamar stevens,Lamar Stevens
+2023-24,no_real_id,LaMelo Ball,N:lamelo ball,LaMelo Ball
+2023-24,no_real_id,Landry Shamet,N:landry shamet,Landry Shamet
+2023-24,no_real_id,Larry Nance Jr.,N:larry nance jr,Larry Nance Jr.
+2023-24,no_real_id,Lauri Markkanen,N:lauri markkanen,Lauri Markkanen
+2023-24,no_real_id,Leaky Black,N:leaky black,Leaky Black
+2023-24,no_real_id,LeBron James,N:lebron james,LeBron James
+2023-24,no_real_id,Leonard Miller,N:leonard miller,Leonard Miller
+2023-24,no_real_id,Lester Quinones,N:lester quinones,Lester Quinones
+2023-24,no_real_id,Lindell Wigginton,N:lindell wigginton,Lindell Wigginton
+2023-24,no_real_id,Lindy Waters III,N:lindy waters iii,Lindy Waters III
+2023-24,no_real_id,Lonnie Walker IV,N:lonnie walker iv,Lonnie Walker IV
+2023-24,no_real_id,Luguentz Dort,N:luguentz dort,Luguentz Dort
+2023-24,no_real_id,Luka Doncic,N:luka doncic,Luka Doncic
+2023-24,no_real_id,Luka Garza,N:luka garza,Luka Garza
+2023-24,no_real_id,Luka Samanic,N:luka samanic,Luka Samanic
+2023-24,no_real_id,Luke Kennard,N:luke kennard,Luke Kennard
+2023-24,no_real_id,Luke Kornet,N:luke kornet,Luke Kornet
+2023-24,team_change,Malachi Flynn,N:malachi flynn,TOR;NYK;DET
+2023-24,no_real_id,Malachi Flynn,N:malachi flynn,Malachi Flynn
+2023-24,no_real_id,Malaki Branham,N:malaki branham,Malaki Branham
+2023-24,no_real_id,Malcolm Brogdon,N:malcolm brogdon,Malcolm Brogdon
+2023-24,no_real_id,Malcolm Cazalon,N:malcolm cazalon,Malcolm Cazalon
+2023-24,no_real_id,Malik Beasley,N:malik beasley,Malik Beasley
+2023-24,no_real_id,Malik Monk,N:malik monk,Malik Monk
+2023-24,no_real_id,Malik Williams,N:malik williams,Malik Williams
+2023-24,team_change,Mamadi Diakite,N:mamadi diakite,SAS;NYK
+2023-24,no_real_id,Mamadi Diakite,N:mamadi diakite,Mamadi Diakite
+2023-24,no_real_id,Maozinha Pereira,N:maozinha pereira,Maozinha Pereira
+2023-24,team_change,Marcus Morris Sr.,N:marcus morris sr,PHI;CLE
+2023-24,no_real_id,Marcus Morris Sr.,N:marcus morris sr,Marcus Morris Sr.
+2023-24,no_real_id,Marcus Sasser,N:marcus sasser,Marcus Sasser
+2023-24,no_real_id,Marcus Smart,N:marcus smart,Marcus Smart
+2023-24,no_real_id,MarJon Beauchamp,N:marjon beauchamp,MarJon Beauchamp
+2023-24,no_real_id,Mark Williams,N:mark williams,Mark Williams
+2023-24,no_real_id,Markelle Fultz,N:markelle fultz,Markelle Fultz
+2023-24,no_real_id,Markieff Morris,N:markieff morris,Markieff Morris
+2023-24,no_real_id,Markquis Nowell,N:markquis nowell,Markquis Nowell
+2023-24,team_change,Marques Bolden,N:marques bolden,MIL;CHA
+2023-24,no_real_id,Marques Bolden,N:marques bolden,Marques Bolden
+2023-24,team_change,Marvin Bagley III,N:marvin bagley iii,DET;WAS
+2023-24,no_real_id,Marvin Bagley III,N:marvin bagley iii,Marvin Bagley III
+2023-24,no_real_id,Mason Jones,N:mason jones,Mason Jones
+2023-24,no_real_id,Mason Plumlee,N:mason plumlee,Mason Plumlee
+2023-24,no_real_id,Matisse Thybulle,N:matisse thybulle,Matisse Thybulle
+2023-24,no_real_id,Matt Hurt,N:matt hurt,Matt Hurt
+2023-24,no_real_id,Matt Ryan,N:matt ryan,Matt Ryan
+2023-24,no_real_id,Max Christie,N:max christie,Max Christie
+2023-24,no_real_id,Max Strus,N:max strus,Max Strus
+2023-24,no_real_id,Maxi Kleber,N:maxi kleber,Maxi Kleber
+2023-24,no_real_id,Maxwell Lewis,N:maxwell lewis,Maxwell Lewis
+2023-24,no_real_id,Micah Potter,N:micah potter,Micah Potter
+2023-24,no_real_id,Michael Porter Jr.,N:michael porter jr,Michael Porter Jr.
+2023-24,no_real_id,Mikal Bridges,N:mikal bridges,Mikal Bridges
+2023-24,no_real_id,Mike Conley,N:mike conley,Mike Conley
+2023-24,team_change,Mike Muscala,N:mike muscala,WAS;DET;OKC
+2023-24,no_real_id,Mike Muscala,N:mike muscala,Mike Muscala
+2023-24,no_real_id,Miles Bridges,N:miles bridges,Miles Bridges
+2023-24,no_real_id,Miles McBride,N:miles mcbride,Miles McBride
+2023-24,no_real_id,Mitchell Robinson,N:mitchell robinson,Mitchell Robinson
+2023-24,no_real_id,Mo Bamba,N:mo bamba,Mo Bamba
+2023-24,team_change,Monte Morris,N:monte morris,DET;MIN
+2023-24,no_real_id,Monte Morris,N:monte morris,Monte Morris
+2023-24,no_real_id,Moritz Wagner,N:moritz wagner,Moritz Wagner
+2023-24,no_real_id,Moses Brown,N:moses brown,Moses Brown
+2023-24,no_real_id,Moses Moody,N:moses moody,Moses Moody
+2023-24,no_real_id,Mouhamadou Gueye,N:mouhamadou gueye,Mouhamadou Gueye
+2023-24,no_real_id,Mouhamed Gueye,N:mouhamed gueye,Mouhamed Gueye
+2023-24,no_real_id,Moussa Diabate,N:moussa diabate,Moussa Diabate
+2023-24,no_real_id,Myles Turner,N:myles turner,Myles Turner
+2023-24,no_real_id,Naji Marshall,N:naji marshall,Naji Marshall
+2023-24,no_real_id,Nassir Little,N:nassir little,Nassir Little
+2023-24,no_real_id,Nate Hinton,N:nate hinton,Nate Hinton
+2023-24,no_real_id,Nate Williams,N:nate williams,Nate Williams
+2023-24,no_real_id,Nathan Mensah,N:nathan mensah,Nathan Mensah
+2023-24,no_real_id,Naz Reid,N:naz reid,Naz Reid
+2023-24,no_real_id,Neemias Queta,N:neemias queta,Neemias Queta
+2023-24,no_real_id,Nic Claxton,N:nic claxton,Nic Claxton
+2023-24,no_real_id,Nick Richards,N:nick richards,Nick Richards
+2023-24,no_real_id,Nick Smith Jr.,N:nick smith jr,Nick Smith Jr.
+2023-24,no_real_id,Nickeil Alexander-Walker,N:nickeil alexanderwalker,Nickeil Alexander-Walker
+2023-24,team_change,Nicolas Batum,N:nicolas batum,LAC;PHI
+2023-24,no_real_id,Nicolas Batum,N:nicolas batum,Nicolas Batum
+2023-24,no_real_id,Nikola Jokic,N:nikola jokic,Nikola Jokic
+2023-24,no_real_id,Nikola Jovic,N:nikola jovic,Nikola Jovic
+2023-24,no_real_id,Nikola Vucevic,N:nikola vucevic,Nikola Vucevic
+2023-24,no_real_id,Noah Clowney,N:noah clowney,Noah Clowney
+2023-24,no_real_id,Norman Powell,N:norman powell,Norman Powell
+2023-24,no_real_id,Obi Toppin,N:obi toppin,Obi Toppin
+2023-24,team_change,Ochai Agbaji,N:ochai agbaji,UTA;TOR
+2023-24,no_real_id,Ochai Agbaji,N:ochai agbaji,Ochai Agbaji
+2023-24,team_change,OG Anunoby,N:og anunoby,TOR;NYK
+2023-24,no_real_id,OG Anunoby,N:og anunoby,OG Anunoby
+2023-24,no_real_id,Olivier Sarr,N:olivier sarr,Olivier Sarr
+2023-24,no_real_id,Olivier-Maxence Prosper,N:oliviermaxence prosper,Olivier-Maxence Prosper
+2023-24,no_real_id,Omer Yurtseven,N:omer yurtseven,Omer Yurtseven
+2023-24,no_real_id,Onuralp Bitim,N:onuralp bitim,Onuralp Bitim
+2023-24,no_real_id,Onyeka Okongwu,N:onyeka okongwu,Onyeka Okongwu
+2023-24,no_real_id,Orlando Robinson,N:orlando robinson,Orlando Robinson
+2023-24,no_real_id,Oscar Tshiebwe,N:oscar tshiebwe,Oscar Tshiebwe
+2023-24,no_real_id,Oshae Brissett,N:oshae brissett,Oshae Brissett
+2023-24,no_real_id,Otto Porter Jr.,N:otto porter jr,Otto Porter Jr.
+2023-24,no_real_id,Ousmane Dieng,N:ousmane dieng,Ousmane Dieng
+2023-24,no_real_id,Paolo Banchero,N:paolo banchero,Paolo Banchero
+2023-24,team_change,Pascal Siakam,N:pascal siakam,TOR;IND
+2023-24,no_real_id,Pascal Siakam,N:pascal siakam,Pascal Siakam
+2023-24,no_real_id,Pat Connaughton,N:pat connaughton,Pat Connaughton
+2023-24,no_real_id,Pat Spencer,N:pat spencer,Pat Spencer
+2023-24,no_real_id,Patrick Baldwin Jr.,N:patrick baldwin jr,Patrick Baldwin Jr.
+2023-24,team_change,Patrick Beverley,N:patrick beverley,PHI;MIL
+2023-24,no_real_id,Patrick Beverley,N:patrick beverley,Patrick Beverley
+2023-24,no_real_id,Patrick Williams,N:patrick williams,Patrick Williams
+2023-24,team_change,Patty Mills,N:patty mills,ATL;MIA
+2023-24,no_real_id,Patty Mills,N:patty mills,Patty Mills
+2023-24,no_real_id,Paul George,N:paul george,Paul George
+2023-24,no_real_id,Paul Reed,N:paul reed,Paul Reed
+2023-24,no_real_id,Payton Pritchard,N:payton pritchard,Payton Pritchard
+2023-24,no_real_id,Pete Nance,N:pete nance,Pete Nance
+2023-24,no_real_id,Peyton Watson,N:peyton watson,Peyton Watson
+2023-24,team_change,P.J. Tucker,N:pj tucker,PHI;LAC
+2023-24,no_real_id,P.J. Tucker,N:pj tucker,P.J. Tucker
+2023-24,team_change,P.J. Washington,N:pj washington,CHA;DAL
+2023-24,no_real_id,P.J. Washington,N:pj washington,P.J. Washington
+2023-24,team_change,Precious Achiuwa,N:precious achiuwa,TOR;NYK
+2023-24,no_real_id,Precious Achiuwa,N:precious achiuwa,Precious Achiuwa
+2023-24,team_change,Quentin Grimes,N:quentin grimes,NYK;DET
+2023-24,no_real_id,Quentin Grimes,N:quentin grimes,Quentin Grimes
+2023-24,no_real_id,Quenton Jackson,N:quenton jackson,Quenton Jackson
+2023-24,no_real_id,RaiQuan Gray,N:raiquan gray,RaiQuan Gray
+2023-24,no_real_id,Rayan Rupert,N:rayan rupert,Rayan Rupert
+2023-24,no_real_id,Reggie Bullock Jr.,N:reggie bullock jr,Reggie Bullock Jr.
+2023-24,no_real_id,Reggie Jackson,N:reggie jackson,Reggie Jackson
+2023-24,team_change,Richaun Holmes,N:richaun holmes,DAL;WAS
+2023-24,no_real_id,Richaun Holmes,N:richaun holmes,Richaun Holmes
+2023-24,no_real_id,Ricky Council IV,N:ricky council iv,Ricky Council IV
+2023-24,team_change,RJ Barrett,N:rj barrett,NYK;TOR
+2023-24,no_real_id,RJ Barrett,N:rj barrett,RJ Barrett
+2023-24,no_real_id,R.J. Hampton,N:rj hampton,R.J. Hampton
+2023-24,team_change,Robert Covington,N:robert covington,LAC;PHI
+2023-24,no_real_id,Robert Covington,N:robert covington,Robert Covington
+2023-24,no_real_id,Robert Williams III,N:robert williams iii,Robert Williams III
+2023-24,no_real_id,Robin Lopez,N:robin lopez,Robin Lopez
+2023-24,no_real_id,Ron Harper Jr.,N:ron harper jr,Ron Harper Jr.
+2023-24,team_change,Royce O'Neale,N:royce oneale,BKN;PHX
+2023-24,no_real_id,Royce O'Neale,N:royce oneale,Royce O'Neale
+2023-24,no_real_id,Rudy Gobert,N:rudy gobert,Rudy Gobert
+2023-24,no_real_id,Rui Hachimura,N:rui hachimura,Rui Hachimura
+2023-24,no_real_id,Russell Westbrook,N:russell westbrook,Russell Westbrook
+2023-24,no_real_id,Ryan Arcidiacono,N:ryan arcidiacono,Ryan Arcidiacono
+2023-24,team_change,Ryan Rollins,N:ryan rollins,WAS;MIL
+2023-24,no_real_id,Ryan Rollins,N:ryan rollins,Ryan Rollins
+2023-24,no_real_id,Saben Lee,N:saben lee,Saben Lee
+2023-24,no_real_id,Saddiq Bey,N:saddiq bey,Saddiq Bey
+2023-24,no_real_id,Sam Hauser,N:sam hauser,Sam Hauser
+2023-24,no_real_id,Sam Merrill,N:sam merrill,Sam Merrill
+2023-24,no_real_id,Sandro Mamukelashvili,N:sandro mamukelashvili,Sandro Mamukelashvili
+2023-24,no_real_id,Santi Aldama,N:santi aldama,Santi Aldama
+2023-24,no_real_id,Sasha Vezenkov,N:sasha vezenkov,Sasha Vezenkov
+2023-24,no_real_id,Scoot Henderson,N:scoot henderson,Scoot Henderson
+2023-24,no_real_id,Scottie Barnes,N:scottie barnes,Scottie Barnes
+2023-24,no_real_id,Scotty Pippen Jr.,N:scotty pippen jr,Scotty Pippen Jr.
+2023-24,team_change,Seth Curry,N:seth curry,DAL;CHA
+2023-24,no_real_id,Seth Curry,N:seth curry,Seth Curry
+2023-24,no_real_id,Seth Lundy,N:seth lundy,Seth Lundy
+2023-24,no_real_id,Shaedon Sharpe,N:shaedon sharpe,Shaedon Sharpe
+2023-24,no_real_id,Shai Gilgeous-Alexander,N:shai gilgeousalexander,Shai Gilgeous-Alexander
+2023-24,team_change,Shake Milton,N:shake milton,MIN;DET;NYK
+2023-24,no_real_id,Shake Milton,N:shake milton,Shake Milton
+2023-24,no_real_id,Shaquille Harrison,N:shaquille harrison,Shaquille Harrison
+2023-24,no_real_id,Sidy Cissoko,N:sidy cissoko,Sidy Cissoko
+2023-24,team_change,Simone Fontecchio,N:simone fontecchio,UTA;DET
+2023-24,no_real_id,Simone Fontecchio,N:simone fontecchio,Simone Fontecchio
+2023-24,team_change,Skylar Mays,N:skylar mays,POR;LAL
+2023-24,no_real_id,Skylar Mays,N:skylar mays,Skylar Mays
+2023-24,team_change,Spencer Dinwiddie,N:spencer dinwiddie,BKN;LAL
+2023-24,no_real_id,Spencer Dinwiddie,N:spencer dinwiddie,Spencer Dinwiddie
+2023-24,no_real_id,Stanley Umude,N:stanley umude,Stanley Umude
+2023-24,no_real_id,Stephen Curry,N:stephen curry,Stephen Curry
+2023-24,no_real_id,Svi Mykhailiuk,N:svi mykhailiuk,Svi Mykhailiuk
+2023-24,team_change,Taj Gibson,N:taj gibson,NYK;DET
+2023-24,no_real_id,Taj Gibson,N:taj gibson,Taj Gibson
+2023-24,no_real_id,Talen Horton-Tucker,N:talen hortontucker,Talen Horton-Tucker
+2023-24,no_real_id,Tari Eason,N:tari eason,Tari Eason
+2023-24,no_real_id,Taurean Prince,N:taurean prince,Taurean Prince
+2023-24,no_real_id,Taylor Hendricks,N:taylor hendricks,Taylor Hendricks
+2023-24,no_real_id,Taze Moore,N:taze moore,Taze Moore
+2023-24,no_real_id,Terance Mann,N:terance mann,Terance Mann
+2023-24,no_real_id,Terquavion Smith,N:terquavion smith,Terquavion Smith
+2023-24,team_change,Terry Rozier,N:terry rozier,CHA;MIA
+2023-24,no_real_id,Terry Rozier,N:terry rozier,Terry Rozier
+2023-24,no_real_id,Terry Taylor,N:terry taylor,Terry Taylor
+2023-24,team_change,Thaddeus Young,N:thaddeus young,TOR;PHX
+2023-24,no_real_id,Thaddeus Young,N:thaddeus young,Thaddeus Young
+2023-24,no_real_id,Thanasis Antetokounmpo,N:thanasis antetokounmpo,Thanasis Antetokounmpo
+2023-24,team_change,Theo Maledon,N:theo maledon,CHA;PHX
+2023-24,no_real_id,Theo Maledon,N:theo maledon,Theo Maledon
+2023-24,no_real_id,Thomas Bryant,N:thomas bryant,Thomas Bryant
+2023-24,no_real_id,Tim Hardaway Jr.,N:tim hardaway jr,Tim Hardaway Jr.
+2023-24,no_real_id,Timmy Allen,N:timmy allen,Timmy Allen
+2023-24,no_real_id,T.J. McConnell,N:tj mcconnell,T.J. McConnell
+2023-24,no_real_id,T.J. Warren,N:tj warren,T.J. Warren
+2023-24,no_real_id,Tobias Harris,N:tobias harris,Tobias Harris
+2023-24,no_real_id,Torrey Craig,N:torrey craig,Torrey Craig
+2023-24,team_change,Tosan Evbuomwan,N:tosan evbuomwan,MEM;DET
+2023-24,no_real_id,Tosan Evbuomwan,N:tosan evbuomwan,Tosan Evbuomwan
+2023-24,no_real_id,Toumani Camara,N:toumani camara,Toumani Camara
+2023-24,no_real_id,Trae Young,N:trae young,Trae Young
+2023-24,no_real_id,Trayce Jackson-Davis,N:trayce jacksondavis,Trayce Jackson-Davis
+2023-24,no_real_id,Tre Jones,N:tre jones,Tre Jones
+2023-24,team_change,Tre Mann,N:tre mann,OKC;CHA
+2023-24,no_real_id,Tre Mann,N:tre mann,Tre Mann
+2023-24,no_real_id,Trendon Watford,N:trendon watford,Trendon Watford
+2023-24,no_real_id,Trent Forrest,N:trent forrest,Trent Forrest
+2023-24,no_real_id,Trevelin Queen,N:trevelin queen,Trevelin Queen
+2023-24,team_change,Trey Jemison,N:trey jemison,WAS;MEM
+2023-24,no_real_id,Trey Jemison,N:trey jemison,Trey Jemison
+2023-24,no_real_id,Trey Lyles,N:trey lyles,Trey Lyles
+2023-24,no_real_id,Trey Murphy III,N:trey murphy iii,Trey Murphy III
+2023-24,no_real_id,Tristan Thompson,N:tristan thompson,Tristan Thompson
+2023-24,no_real_id,Tristan Vukcevic,N:tristan vukcevic,Tristan Vukcevic
+2023-24,team_change,Troy Brown Jr.,N:troy brown jr,MIN;DET
+2023-24,no_real_id,Troy Brown Jr.,N:troy brown jr,Troy Brown Jr.
+2023-24,no_real_id,Ty Jerome,N:ty jerome,Ty Jerome
+2023-24,no_real_id,Tyler Herro,N:tyler herro,Tyler Herro
+2023-24,no_real_id,Tyrese Haliburton,N:tyrese haliburton,Tyrese Haliburton
+2023-24,no_real_id,Tyrese Maxey,N:tyrese maxey,Tyrese Maxey
+2023-24,no_real_id,TyTy Washington Jr.,N:tyty washington jr,TyTy Washington Jr.
+2023-24,no_real_id,Tyus Jones,N:tyus jones,Tyus Jones
+2023-24,no_real_id,Udoka Azubuike,N:udoka azubuike,Udoka Azubuike
+2023-24,no_real_id,Usman Garuba,N:usman garuba,Usman Garuba
+2023-24,team_change,Vasilije Micic,N:vasilije micic,OKC;CHA
+2023-24,no_real_id,Vasilije Micic,N:vasilije micic,Vasilije Micic
+2023-24,no_real_id,Victor Wembanyama,N:victor wembanyama,Victor Wembanyama
+2023-24,no_real_id,Vince Williams Jr.,N:vince williams jr,Vince Williams Jr.
+2023-24,no_real_id,Vit Krejci,N:vit krejci,Vit Krejci
+2023-24,no_real_id,Walker Kessler,N:walker kessler,Walker Kessler
+2023-24,no_real_id,Wendell Carter Jr.,N:wendell carter jr,Wendell Carter Jr.
+2023-24,no_real_id,Wendell Moore Jr.,N:wendell moore jr,Wendell Moore Jr.
+2023-24,no_real_id,Wenyen Gabriel,N:wenyen gabriel,Wenyen Gabriel
+2023-24,no_real_id,Wesley Matthews,N:wesley matthews,Wesley Matthews
+2023-24,no_real_id,Xavier Moon,N:xavier moon,Xavier Moon
+2023-24,team_change,Xavier Tillman,N:xavier tillman,MEM;BOS
+2023-24,no_real_id,Xavier Tillman,N:xavier tillman,Xavier Tillman
+2023-24,team_change,Yuta Watanabe,N:yuta watanabe,PHX;MEM
+2023-24,no_real_id,Yuta Watanabe,N:yuta watanabe,Yuta Watanabe
+2023-24,no_real_id,Zach Collins,N:zach collins,Zach Collins
+2023-24,no_real_id,Zach LaVine,N:zach lavine,Zach LaVine
+2023-24,no_real_id,Zavier Simpson,N:zavier simpson,Zavier Simpson
+2023-24,no_real_id,Zeke Nnaji,N:zeke nnaji,Zeke Nnaji
+2023-24,no_real_id,Ziaire Williams,N:ziaire williams,Ziaire Williams
+2023-24,no_real_id,Zion Williamson,N:zion williamson,Zion Williamson

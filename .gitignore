@@ -11,3 +11,6 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 .streamlit/secrets.toml
+
+# Per-machine pipeline state
+data/processed/*/_manifest.json
