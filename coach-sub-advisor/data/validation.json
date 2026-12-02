@@ -1,0 +1,30 @@
+{
+ "mse_additive": 3670.05,
+ "tests": [
+  {
+   "idea": "Style matchups (rim / mid / three attack vs. each defender)",
+   "mse": 3669.81,
+   "verdict": "no gain"
+  },
+  {
+   "idea": "Head-to-head player-pair history",
+   "mse": null,
+   "verdict": "no detectable signal (any true spread is under about 2 pts/100)"
+  },
+  {
+   "idea": "Opponent-quality scaling of offense/defense",
+   "mse": 3683.45,
+   "verdict": "worse"
+  },
+  {
+   "idea": "Each player's sensitivity to opposing-unit strength (leak-free)",
+   "mse": 3670.99,
+   "verdict": "no gain"
+  },
+  {
+   "idea": "Fatigue: minutes since checking in",
+   "mse": 3668.58,
+   "verdict": "wrong sign (selection, not fatigue)"
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+# only needed to rebuild data/ from the raw play-by-play (not to run the app)
+-r requirements.txt
+scipy>=1.9
+scikit-learn>=1.1

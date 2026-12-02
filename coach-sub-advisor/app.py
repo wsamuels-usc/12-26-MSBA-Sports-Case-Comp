@@ -1,0 +1,161 @@
+"""Sub Advisor: a real-time substitution recommender for coaches.  Run:  streamlit run app.py"""
+import html, json, os, sys
+import pandas as pd, streamlit as st
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, 'src'))
+from engine import Advisor, TEAM_NAMES  # noqa: E402
+
+DATA = os.path.join(HERE, 'data')
+st.set_page_config(page_title='Sub Advisor', layout='wide')
+st.markdown("""<style>
+.verdict{border-left:10px solid var(--c);padding:14px 20px;border-radius:8px;background:rgba(127,127,127,.09);margin:4px 0 10px 0}
+.chip{display:inline-block;padding:2px 12px;border-radius:999px;font-weight:700;color:#fff;background:var(--c);font-size:.85rem;margin-right:10px;letter-spacing:.03em}
+.big{font-size:2rem;font-weight:800;line-height:1.25;margin:8px 0 2px 0}
+.soft{opacity:.75}
+.cand{border:1px solid rgba(127,127,127,.35);border-radius:10px;padding:14px;min-height:170px}
+.cand.best{border:2px solid #1f9d55;background:rgba(31,157,85,.08)}
+.cand .nm{font-weight:700;font-size:1.05rem}
+.cand .num{font-size:1.8rem;font-weight:800;margin:4px 0}
+.up{color:#1f9d55;font-weight:600}.down{color:#c0392b;font-weight:600}
+</style>""", unsafe_allow_html=True)
+
+
+@st.cache_resource
+def get_advisor():
+    return Advisor(DATA)
+
+
+A = get_advisor()
+VAL = json.load(open(os.path.join(DATA, 'validation.json')))
+esc = html.escape
+COLORS = {'SUB NOW': '#1f9d55', 'LEAN SUB': '#d99a00', 'HOLD': '#7f8c8d'}
+arrow = lambda v: f'<span class="{"up" if v >= 0 else "down"}">{"▲" if v >= 0 else "▼"} {abs(v):.1f}</span>'
+
+# ------------------------------------------------------------------------------ sidebar: the situation
+teams = A.teams()
+fmt = lambda c: TEAM_NAMES.get(c, c)
+st.sidebar.title('Game situation')
+team = st.sidebar.selectbox('Your team', teams, index=teams.index('BOS') if 'BOS' in teams else 0, format_func=fmt)
+opp_opts = [t for t in teams if t != team]
+opp_team = st.sidebar.selectbox('Opponent', opp_opts, index=opp_opts.index('MIA') if 'MIA' in opp_opts else 0, format_func=fmt)
+margin = st.sidebar.number_input('Your lead (negative = trailing)', min_value=-40, max_value=40, value=2, step=1)
+period = st.sidebar.radio('Period', [1, 2, 3, 4, 5], index=3, horizontal=True, format_func=lambda p: 'OT' if p == 5 else f'Q{p}')
+cmax = 5.0 if period == 5 else 12.0
+clock = st.sidebar.slider('Minutes left in period', 0.0, cmax, min(5.0, cmax), 0.5, key=f'clock_{period == 5}')
+
+st.sidebar.subheader('On the floor now')
+my_roster = list(A.roster(team).player)
+opp_roster = list(A.roster(opp_team).player)
+five = st.sidebar.multiselect('Your five', my_roster, default=A.default_five(team), max_selections=5, key=f'five_{team}')
+opp_five = st.sidebar.multiselect('Their five', opp_roster, default=A.default_five(opp_team), max_selections=5, key=f'opp_{opp_team}')
+with st.sidebar.expander('More options'):
+    unavailable = st.multiselect('Unavailable (injured or fouled out)', [p for p in my_roster if p not in five])
+    keep = st.multiselect('Keep on the floor (do not sub out)', five)
+    only = st.multiselect('Only consider resting these players', [p for p in five if p not in keep])
+
+st.title('Sub Advisor')
+st.caption(f'{fmt(team)} vs {fmt(opp_team)}  |  {A.meta["season"]} NBA data')
+if len(five) != 5 or len(opp_five) != 5:
+    st.info('Pick exactly five players for each lineup in the sidebar.')
+    st.stop()
+
+res = A.recommend(team, five, opp_five, margin, period, clock, unavailable=unavailable, only_replace=only, keep=keep)
+S = res['swaps']
+if S.empty:
+    st.warning('No valid substitutions with these settings. Loosen the options in the sidebar.')
+    st.stop()
+best = S.iloc[0]
+verdict, vtext = A.verdict(best, res['sit'])
+
+tab_rec, tab_cmp, tab_how = st.tabs(['Recommendation', 'Compare bench players', 'How this works'])
+
+# ------------------------------------------------------------------------------ tab 1: the answer
+with tab_rec:
+    color = COLORS[verdict]
+    if verdict == 'HOLD':
+        head, sub = 'Keep your current five', vtext
+    else:
+        head = f'<b>{esc(best.inn)}</b> in for <b>{esc(best.out)}</b>'
+        sub = f'+{best.dwp:.1f}% win chance over the next {res["H_min"]:.0f} minutes'
+    st.markdown(f'<div class="verdict" style="--c:{color}"><span class="chip">{verdict}</span>'
+                f'<span class="soft">Confidence: {A.confidence(best.p_better)}</span>'
+                f'<div class="big">{head}</div><div class="soft">{sub}</div></div>', unsafe_allow_html=True)
+    if verdict != 'HOLD':
+        for line in A.reasons(best, res):
+            st.markdown(f'- {line}')
+        st.markdown(f'**Expected edge vs their five:** {res["edge_now"]:+.1f} → **{best.edge_after:+.1f}** points per 100 possessions')
+        nxt = S[~((S.inn == best.inn) | (S.out == best.out))].head(3)
+        if len(nxt):
+            st.markdown('**Other good options**')
+            for _, r in nxt.iterrows():
+                st.markdown(f'- {r.inn} for {r.out}: {r.dwp:+.1f}% ({A.confidence(r.p_better)} confidence)')
+    elif res['sit']['li'] >= 0.3:
+        st.caption(f'Closest alternative: {best.inn} for {best.out} ({best.dwp:+.1f}%, {A.confidence(best.p_better)} confidence), too small to act on.')
+
+    with st.expander('Show the numbers'):
+        t = S.head(10).copy()
+        t['sure'] = (t.p_better * 100).round(0).astype(int).astype(str) + '%'
+        st.dataframe(t.rename(columns={'out': 'Sub out', 'inn': 'Sub in', 'd_off': 'Scoring change', 'd_def': 'Defense change', 'gain': 'Net change /100',
+                                       'dwp': 'Win chance %', 'sure': 'Chance it is an upgrade', 'slope_pct': '% win per point'})[
+            ['Sub out', 'Sub in', 'Scoring change', 'Defense change', 'Net change /100', 'Win chance %', 'Chance it is an upgrade', '% win per point']].round(2),
+            hide_index=True, use_container_width=True)
+        V = res['V'].loc[res['five'] + res['bench']].copy(); V['role'] = ['On floor'] * 5 + ['Bench'] * len(res['bench'])
+        V['net'] = V.off + V['def']
+        st.dataframe(V.rename_axis('Player').reset_index().rename(columns={'role': 'Role', 'off': 'Scoring impact', 'def': 'Defense impact', 'net': 'Net', 'sd': '± uncertainty', 'poss': 'Possessions'})[
+            ['Player', 'Role', 'Scoring impact', 'Defense impact', 'Net', '± uncertainty', 'Possessions']].round(2), hide_index=True, use_container_width=True)
+        li = res['sit']
+        st.caption(f'Impact = points per 100 possessions, adjusted for teammates and opponents. In this spot the game\'s leverage is {li["li"]:.1f}x an average possession, '
+                   f'so ratings are {li["lam"]:.0%} weighted toward performance in high-pressure possessions.')
+
+# ------------------------------------------------------------------------------ tab 2: compare bench
+with tab_cmp:
+    outs = list(dict.fromkeys(S.out))
+    c1, c2 = st.columns(2)
+    out_p = c1.selectbox('Who is coming out?', outs, index=0)
+    opts = list(S[S.out == out_p].inn)
+    cands = c2.multiselect('Compare these bench players (up to 4)', opts, default=opts[:4], max_selections=4, key=f'cmp_{team}_{out_p}')
+    if len(cands) < 2:
+        st.info('Pick at least two bench players to compare.')
+    else:
+        C, notes = A.compare(res, out_p, cands)
+        cols = st.columns(len(C))
+        for k, (col, (_, r)) in enumerate(zip(cols, C.iterrows())):
+            small = '<div class="soft">Small sample</div>' if r.poss_in < 400 else ''
+            klass = 'best' if k == 0 else ''
+            rank = 'Best option' if k == 0 else '#' + str(k + 1)
+            col.markdown(f'<div class="cand {klass}"><div class="soft">{rank}</div>'
+                         f'<div class="nm">{esc(r.inn)}</div><div class="num">{r.dwp:+.1f}%</div>'
+                         f'<div class="soft">win chance, next {res["H_min"]:.0f} min</div><br>'
+                         f'Scoring {arrow(r.d_off)}<br>Defense {arrow(r.d_def)}<br>'
+                         f'<span class="soft">Chance upgrade: {r.p_better:.0%}</span>{small}</div>', unsafe_allow_html=True)
+        st.markdown(f'*Compared with {esc(out_p)}. Arrows show points per 100 possessions better (▲) or worse (▼) than him.*')
+        st.markdown('**Why this order**')
+        for n in notes:
+            st.markdown(f'- {n}')
+        with st.expander('Show the numbers'):
+            st.dataframe(C.rename(columns={'inn': 'Player', 'd_off': 'Scoring change', 'd_def': 'Defense change', 'gain': 'Net change /100', 'dwp': 'Win chance %',
+                                           'p_better': 'Chance upgrade', 'poss_in': 'Possessions'})[['Player', 'Scoring change', 'Defense change', 'Net change /100', 'Win chance %', 'Chance upgrade', 'Possessions']].round(2),
+                         hide_index=True, use_container_width=True)
+
+# ------------------------------------------------------------------------------ tab 3: how it works
+with tab_how:
+    st.markdown(f"""
+**What the advisor does.** It looks at every legal swap (one of your five out, one available bench player in) and ranks them by **win-chance upside**: how many points per 100 possessions the swap gains, turned into win probability using the current score and clock.
+
+**What a player's rating is.** Scoring and defense impact in points per 100 possessions, estimated league-wide from {A.meta['games']:,} games with the full on-court lineup on every play, adjusted for teammates and opponents and shrunk toward average so small samples are not over-trusted. In tight, late games the ratings lean on performance in high-pressure possessions.
+
+**How sure it is.** Every rating carries an uncertainty. "Chance it is an upgrade" is the probability, given that uncertainty, that the incoming player really is better than the one coming out.
+- SUB NOW: upside of at least 1.0% win chance and at least 80% sure.
+- LEAN SUB: at least 0.5% and 70% sure.
+- Otherwise HOLD. Early in games and with comfortable leads, upsides are small, so most answers are LEAN or HOLD; tight late games are where SUB NOW appears.
+
+**What the opposing lineup does (and doesn't).** It sets your expected edge, which feeds the win-chance math. We tested whether *specific* lineups change who the best sub is, and the data says no. On held-out games, none of these made predictions better than player value alone (lower error is better; baseline {VAL['mse_additive']:.1f}):
+""")
+    rows = [{'Idea tested': t['idea'], 'Held-out error': ('n/a' if t['mse'] is None else f"{t['mse']:.1f}"), 'Result': t['verdict']} for t in VAL['tests']]
+    st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+    st.markdown("""
+So the tool does not claim "player X is better against *this* lineup." If you have film-based reasons (a matchup you want to attack, a mismatch to hide), use the *Keep on the floor* and *Only consider resting* options and make the call yourself.
+
+**Limits.** One season of data: individual ratings are noisy, which is why every recommendation carries a confidence level. Because the advisor picks the best of many possible swaps, the top option's upside is on average a little optimistic. Fatigue, foul trouble, and injuries are not modeled; use the sidebar options. Star players with modest one-season ratings may be recommended out; lock them with *Keep on the floor*.
+""")
