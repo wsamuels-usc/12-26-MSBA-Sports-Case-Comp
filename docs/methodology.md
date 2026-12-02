@@ -110,7 +110,7 @@ lineups (his offense on possessions where the defense had 3+ starters on, his de
 vs. all-bench lineups. Each context fit uses his overall RAPM as its prior, with its own cross-validated λ.
 **Finding:** in one season, cross-validation picks the largest λ tried (400,000) for every context except vs.-bench
 defense. In other words, the data can't separate a player's impact in a context from his overall impact; context
-numbers differ from overall by 0.1 per 100 on average. The dashboard shows them but says so. More seasons (Phase 4
+numbers differ from overall by only 0.01-0.04 per 100 on average (at most 0.3). The dashboard shows them but says so. More seasons (Phase 4
 time decay) are the fix.
 
 **Season chaining (not active yet).** As SPEC asks, earlier seasons enter the fit down-weighted (0.5, 0.25), *and*
@@ -122,8 +122,8 @@ keep both when more seasons are loaded (`RAPM_DECAY` in `src/config.py`).
 Code: [`src/metrics.py`](../src/metrics.py). Output: `player_metrics.parquet`.
 
 **Replacement level** [team decision, set in `src/config.py`]: the minutes-weighted average RAPM of players outside each
-team's top 9 by minutes, the kind of player a team can find on short notice. 2023-24: offense +0.08,
-defense −0.44, **net −0.36 per 100**.
+team's top 9 by minutes, the kind of player a team can find on short notice. 2023-24: offense −0.25,
+defense −0.11, **net −0.36 per 100**.
 
 **Leverage-Weighted Bench Value (LBV)**, in points over a replacement player for the season:
 
