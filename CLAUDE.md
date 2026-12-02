@@ -15,11 +15,15 @@ Read this first every session. The build plan and feature list are in `SPEC.md`.
 ## Data rules
 - Use **only the play-by-play files the organizers provided** (seasons since 2002; multi-season use confirmed allowed).
   No scraping, no external databases, no external player ratings (DARKO, BPM, salaries, positions, heights).
-- Working seasons: **2023-24, 2024-25, 2025-26** (most recent weighted most). Don't pool older eras.
-- Raw files are ~300 MB per season. They live in `data/raw/` and are **gitignored** (GitHub blocks files over 100 MB).
+- Working seasons are set in `src/config.py`: **2014-15 through 2025-26**. Build and validate on **2023-24 first**.
+  All league-relative metrics are computed within each season. See SPEC.md section 6.6.
+- Raw files are ~300 MB per season as CSV, stored compressed as **`.csv.gz` (~30 MB each)**; the pipeline reads `.csv.gz` directly.
+  They live in `data/raw/` and are **gitignored** (GitHub blocks files over 100 MB).
   Commit only the small processed tables in `data/processed/` plus the code that rebuilds them.
 
 ## Raw data format (from profiling the 2025-26 file; re-check every other season)
+Specific counts and values below (e.g. 7 games missing zeros, the DRtg sanity values) are from 2025-26.
+For other seasons, check that results are plausible rather than matching these exact numbers.
 - One row per event, 53 columns, about 762k rows per season. Most columns are sparse on purpose (event-specific).
 - Lineups: `a1..a5` = away players on court, `h1..h5` = home players on court (**names only**).
 - `player` is stored as `"<id>/<name>"`, e.g. `1630578/Alperen Sengun`. Split it into `player_id` and `player_name`.
@@ -71,7 +75,7 @@ Read this first every session. The build plan and feature list are in `SPEC.md`.
 - Each team's minutes in each game sum to 240 (+25 per OT). In 2025-26, on-court time covered 100% of game time.
 - Points scored per game from events = final score.
 - Possessions per team-game ≈ 95–110, and the formula and event counts agree.
-- 2025-26 team DRtg ranking sanity check (formula method): OKC 104.8, DET 106.6, SAS 108.5, BOS 109.7 at the top;
+- 2025-26 team DRtg ranking sanity check (other seasons: check plausibility only) (formula method): OKC 104.8, DET 106.6, SAS 108.5, BOS 109.7 at the top;
   WAS 119.6, UTA 119.3, SAC 118.0 at the bottom.
 - Regular-season game counts: 1,230 per season.
 
@@ -82,6 +86,7 @@ Read this first every session. The build plan and feature list are in `SPEC.md`.
 
 ## Conventions
 - Python 3.11+, pandas, numpy, scikit-learn, pyarrow; app framework: **Streamlit** (default unless the team changes it).
+- Keep the repo **outside iCloud** (e.g. `~/Projects/`). iCloud can make files online-only, which breaks the pipeline.
 - Layout:
   ```
   data/raw/          # gitignored raw CSVs
@@ -91,7 +96,7 @@ Read this first every session. The build plan and feature list are in `SPEC.md`.
   tests/             # validation checks above
   docs/              # methodology.md, reference/ (databallr screenshot)
   ```
-- Pipeline entry point: `python -m src.pipeline --seasons 2023-24 2024-25 2025-26`
+- Pipeline entry point: `python -m src.pipeline` (seasons come from `src/config.py`)
 - Run the app: `streamlit run app/app.py`
 - Build in phases (SPEC.md). Run the validation checks after each phase before moving on.
 - Run Python that reads raw files without executing anything from `data/`.

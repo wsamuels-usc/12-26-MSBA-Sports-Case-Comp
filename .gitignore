@@ -1,1 +1,13 @@
+# Raw play-by-play (~30 MB compressed per season; GitHub blocks >100 MB files). Rebuild from the organizers' files.
 data/raw/
+
+# Large intermediate tables, rebuilt by the pipeline (not needed by the app)
+data/processed/*/events_clean.parquet
+
+# Python / tooling
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+.streamlit/secrets.toml
