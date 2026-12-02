@@ -1,0 +1,99 @@
+{
+ "translation": [
+  {
+   "group": "RS benchs",
+   "n": 567,
+   "playoff_poss_median": 286,
+   "r_rating_vs_playoff_impact": 0.166,
+   "slope_playoff_on_rating": 0.86,
+   "r_raw_RS_net_vs_playoff_impact": 0.178,
+   "mean_playoff_impact_minus_rating": -0.27,
+   "benchmark_r_rating_vs_next_RS": 0.273,
+   "benchmark_slope_next_RS": 0.77
+  },
+  {
+   "group": "RS starters",
+   "n": 840,
+   "playoff_poss_median": 499,
+   "r_rating_vs_playoff_impact": 0.35,
+   "slope_playoff_on_rating": 1.22,
+   "r_raw_RS_net_vs_playoff_impact": 0.3,
+   "mean_playoff_impact_minus_rating": 0.59,
+   "benchmark_r_rating_vs_next_RS": 0.417,
+   "benchmark_slope_next_RS": 0.87
+  }
+ ],
+ "riser_repeat": {
+  "r_consecutive": -0.068,
+  "n": 170,
+  "r_next_appearance": -0.026,
+  "n2": 260
+ },
+ "retention": {
+  "n": 913,
+  "median": 0.601,
+  "out_of_rotation_share": 0.36,
+  "corr": {
+   "rating": 0.205,
+   "crunch_share": 0.371,
+   "rs_mpg": 0.374,
+   "rawnet_bench": 0.228,
+   "opp_starters": 0.214
+  },
+  "std_coefs_int_rating_crunch_mpg": [
+   0.597,
+   0.061,
+   0.083,
+   0.086
+  ],
+  "r2": 0.167,
+  "yoy_r": 0.288,
+  "yoy_n": 270,
+  "by_rating_tier": [
+   {
+    "tier": "below -1",
+    "n": 234,
+    "median_retention": 0.425,
+    "out_of_rotation": 0.462
+   },
+   {
+    "tier": "-1 to 0",
+    "n": 205,
+    "median_retention": 0.454,
+    "out_of_rotation": 0.434
+   },
+   {
+    "tier": "0 to +1",
+    "n": 212,
+    "median_retention": 0.614,
+    "out_of_rotation": 0.349
+   },
+   {
+    "tier": "above +1",
+    "n": 262,
+    "median_retention": 0.792,
+    "out_of_rotation": 0.221
+   }
+  ],
+  "by_trust_tier": [
+   {
+    "trust_tier": "low trust",
+    "n": 305,
+    "median_retention": 0.314,
+    "out_of_rotation": 0.561
+   },
+   {
+    "trust_tier": "mid trust",
+    "n": 304,
+    "median_retention": 0.476,
+    "out_of_rotation": 0.382
+   },
+   {
+    "trust_tier": "high trust",
+    "n": 304,
+    "median_retention": 0.863,
+    "out_of_rotation": 0.138
+   }
+  ]
+ }
+}

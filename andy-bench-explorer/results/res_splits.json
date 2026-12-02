@@ -1,0 +1,52 @@
+{
+ "FT": {
+  "league_impact_situation": 0.03,
+  "league_impact_other": -0.58,
+  "player_seasons": 579,
+  "median_poss_situation": 78,
+  "gap_sd_observed": 18.56,
+  "gap_sd_pure_noise_approx": 15.0,
+  "gap_yoy_r": 0.059,
+  "pairs": 117,
+  "situation_impact_yoy_r": 0.048,
+  "next_situation_impact_r_from_situation": 0.048,
+  "next_situation_impact_r_from_overall_bench": 0.046,
+  "gap_split_half_r_pooled": 0.059,
+  "situation_split_half_r": 0.112,
+  "split_half_players": 103
+ },
+ "VS": {
+  "league_impact_situation": -1.56,
+  "league_impact_other": 0.08,
+  "player_seasons": 2499,
+  "median_poss_situation": 626,
+  "gap_sd_observed": 9.72,
+  "gap_sd_pure_noise_approx": 6.69,
+  "gap_yoy_r": 0.055,
+  "pairs": 1296,
+  "situation_impact_yoy_r": 0.15,
+  "next_situation_impact_r_from_situation": 0.15,
+  "next_situation_impact_r_from_overall_bench": 0.167,
+  "gap_split_half_r_pooled": -0.021,
+  "situation_split_half_r": 0.243,
+  "split_half_players": 523
+ },
+ "EL": {
+  "league_impact_situation": -1.16,
+  "league_impact_other": -0.21,
+  "player_seasons": 2018,
+  "median_poss_situation": 631,
+  "gap_sd_observed": 8.98,
+  "gap_sd_pure_noise_approx": 6.67,
+  "gap_yoy_r": -0.039,
+  "pairs": 881,
+  "situation_impact_yoy_r": 0.069,
+  "next_situation_impact_r_from_situation": 0.069,
+  "next_situation_impact_r_from_overall_bench": 0.116,
+  "gap_split_half_r_pooled": 0.006,
+  "situation_split_half_r": 0.137,
+  "split_half_players": 470,
+  "bench_mpg_normal": 15.73,
+  "bench_mpg_regular_out": 16.51
+ }
+}

@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bench explorer 2014–2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly and plain — a scouting tool, not a report.
+   IDEA: one question per season: who helps off the bench, and does the coach trust them late? (Teams view: is the gap in the starters or the bench?)
+   PICTURE: impact vs. crunch-time share scatter (center-court circle where the two reference lines cross); one career line per player.
+   COLOUR: hardwood ground, scoresheet-paper cards, court-line browns. Data: blue = helps, crimson = hurts, hollow ring = not sure.
+   Ball orange is chrome only (header ball) and never appears in a chart.
+   TYPE: Barlow Condensed for headings and numbers (scoreboard feel), Barlow for text. */
+:root{color-scheme:light dark;
+--wood:light-dark(#e6d0a8,#211912);--wood2:light-dark(#dfc79c,#1b140e);--seam:light-dark(rgba(110,72,30,.16),rgba(0,0,0,.45));--grain:light-dark(rgba(110,72,30,.035),rgba(255,230,190,.018));
+--card:light-dark(#fdf8ef,#2b2119);--soft:light-dark(#f7eedf,#33271d);--sel:light-dark(#f2e2c4,#3a2c20);
+--ink:light-dark(#2b1d12,#f6ecdc);--ink2:light-dark(#5f4a37,#cdb89c);
+--line:light-dark(#d8c29d,#45362a);--grid:light-dark(#efe4d2,#352a21);--court:light-dark(#9a7550,#8f7358);--courtfaint:light-dark(#e9dbc3,#3b2e23);
+--help:light-dark(#1d63b8,#6cb0f7);--hurt:light-dark(#c0303c,#f2737b);--unsure:light-dark(#8a7762,#a08d77);--unsurefill:light-dark(#fdf8ef,#2b2119);
+--bar:light-dark(#dccbb0,#4a3b2e);--outtxt:light-dark(#a8232f,#f2737b);--ball:light-dark(#e2701d,#f28a3b);--focus:light-dark(#b4520f,#f39a4d);
+--board:#1d1712;--boardink:#fff1d2;--boardlabel:#d6c09c;
+--shadow:light-dark(0 1px 0 rgba(110,72,30,.10),0 1px 0 rgba(0,0,0,.4));
+--cond:"Barlow Condensed","Arial Narrow",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--wood)}
+body{margin:0;color:var(--ink);font:15px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+ background-color:var(--wood);
+ background-image:
+  repeating-linear-gradient(90deg,transparent 0 2px,var(--grain) 2px 3px,transparent 3px 9px),
+  repeating-linear-gradient(90deg,transparent 0 119px,var(--seam) 119px 120px),
+  repeating-linear-gradient(90deg,transparent 0 120px,var(--wood2) 120px 240px,transparent 240px 480px,var(--wood2) 480px 600px)}
+h1,h2,h3{font-family:var(--cond);margin:0;letter-spacing:.01em}
+h1{font-size:40px;line-height:1;font-weight:700;text-transform:uppercase;display:flex;align-items:center;gap:12px}
+h2{font-size:22px;line-height:1.15;font-weight:700;text-transform:uppercase}
+p{margin:0}.muted{color:var(--ink2);font-size:14px}
+.wrap{max-width:1200px;margin:0 auto;padding:28px max(3vw,14px) 40px;display:flex;flex-direction:column;gap:18px}
+header .muted{margin-top:6px;font-size:15px}
+.ball{width:34px;height:34px;flex:none}
+.halfcourt{position:relative;height:26px;background:linear-gradient(var(--court),var(--court)) center/100% 1.5px no-repeat;opacity:.8}.halfcourt span{position:absolute;left:50%;top:0;width:26px;height:26px;margin-left:-13px;border:1.5px solid var(--court);border-radius:50%}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end}
+label{display:flex;flex-direction:column;gap:4px;font:600 13px/1.2 var(--cond);letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+select{font:500 16px Barlow,system-ui,sans-serif;min-height:44px;padding:0 34px 0 12px;border:1px solid var(--court);border-radius:8px;color:var(--ink);appearance:none;
+ background:var(--card) no-repeat right 12px center/12px 8px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%239a7550' stroke-width='2'/%3E%3C/svg%3E")}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:16px 18px}
+.row{display:flex;flex-wrap:wrap;gap:18px;align-items:stretch}
+.howto{font-size:14px;color:var(--ink);margin:6px 0 8px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--ink);margin-bottom:4px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dotkey{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none;vertical-align:-1px}
+.dotkey.help{background:var(--help)}.dotkey.hurt{background:var(--hurt)}.dotkey.unsure{background:var(--unsurefill);border:2px solid var(--unsure)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tab{min-height:44px;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);padding:0 16px;font:600 17px/1 var(--cond);letter-spacing:.02em}
+.tab:hover{background:var(--soft)}
+.tab[aria-selected=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.chartcard{display:flex;flex-direction:column}.chartcard .fig{flex:1 1 auto}
+.fig{position:relative;min-height:460px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;touch-action:manipulation}
+.fig text{font-family:Barlow,system-ui,sans-serif}
+.fig .q{font-family:var(--cond);font-weight:700;letter-spacing:.06em}
+.tip{position:absolute;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--court);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.45;box-shadow:0 6px 18px rgba(40,20,5,.18);white-space:nowrap;z-index:3}
+.tip b{font:700 16px var(--cond)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font:600 13px/1.2 var(--cond);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);text-align:left;padding:8px 6px;border-bottom:2px solid var(--court)}
+td{padding:0 6px;height:44px;border-bottom:1px solid var(--grid)}
+td.r,th.r{text-align:right;white-space:nowrap}
+td.r{font:600 17px var(--cond);font-variant-numeric:tabular-nums}
+td:first-child{white-space:nowrap}.team{display:block;font-size:12px;font-weight:500;line-height:1.1;color:var(--ink2);letter-spacing:.04em}
+#list td:first-child{white-space:normal;padding-top:5px;padding-bottom:5px}.pname>span{line-height:1.2}
+th.r{white-space:normal;line-height:1.1}
+.pname{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+tr.click{cursor:pointer}tr.click:hover{background:var(--soft)}
+tr.on{background:var(--sel)}tr.on td:first-child{box-shadow:inset 3px 0 0 var(--ink)}
+.scroll{overflow-x:auto}
+.player-head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
+.board{display:grid;grid-template-columns:repeat(4,auto);background:var(--board);border-radius:10px;padding:8px 6px}
+.board div{padding:2px 14px;display:flex;flex-direction:column;align-items:center;border-left:1px solid #3e3229}
+.board div:first-child{border-left:0}
+.board b{font:700 32px/1.05 var(--cond);color:var(--boardink);font-variant-numeric:tabular-nums}
+.board span{font:600 12px/1.15 var(--cond);letter-spacing:.08em;text-transform:uppercase;color:var(--boardlabel);text-align:center}
+.verdict{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:15px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px 24px;margin:0}
+.notes dt{font:700 17px var(--cond);text-transform:uppercase;letter-spacing:.04em}
+.notes dd{margin:2px 0 0;font-size:14px;color:var(--ink2)}
+@media(max-width:600px){.fig{min-height:400px}.seg{width:100%}.seg button{flex:1;min-width:0}.ctl{flex:1 1 100%}.xs-hide{display:none}.out{display:block;margin:1px 0 0;font-size:11px}.sm-hide{display:none}.player-head>.board{width:100%;grid-template-columns:repeat(4,1fr)}h1{font-size:32px}.ball{width:28px;height:28px}.card{padding:14px 12px}
+ .bar label{flex:1 1 140px}.bar select{width:100%}.board b{font-size:24px}.board div{padding:2px 4px}.board span{font-size:11px;letter-spacing:.04em}td.r{font-size:16px}th{font-size:12px;letter-spacing:.02em;padding:6px 4px}td{padding:0 4px}.pname{gap:6px}.tab{padding:0 13px;font-size:16px}}
+
+.seg{display:inline-flex;border:1px solid var(--court);border-radius:10px;background:var(--card);padding:3px;gap:3px}
+.seg button{min-height:44px;min-width:96px;border:0;border-radius:7px;background:none;color:var(--ink);font:700 18px/1 var(--cond);letter-spacing:.04em;text-transform:uppercase;padding:0 16px}
+.seg button:hover{background:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.ctl{display:flex;flex-direction:column;gap:4px;font:600 13px/1.2 var(--cond);letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.why{margin-top:10px;padding-top:10px;border-top:1px solid var(--grid);font-size:14px;color:var(--ink)}
+.out{font:700 12px/1 var(--cond);letter-spacing:.06em;text-transform:uppercase;color:var(--outtxt);margin-left:4px}
+td .na{font:500 13px Barlow,system-ui,sans-serif;color:var(--ink2)}
+.po-line{margin-top:6px;font-size:14px}
+.foot{margin-top:8px;font-size:13px}
+.gobtn{min-height:44px;margin:2px 0 10px;border:1px solid var(--ink);border-radius:22px;background:var(--card);color:var(--ink);padding:0 16px;font:600 16px/1 var(--cond);letter-spacing:.03em}
+.gobtn:hover{background:var(--soft)}
+[hidden]{display:none!important}
+.cmp-tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end}
+.search input{font:500 16px Barlow,system-ui,sans-serif;min-height:44px;width:260px;padding:0 12px;border:1px solid var(--court);border-radius:8px;background:var(--card);color:var(--ink)}
+.tscroll{overflow:auto;max-height:min(70vh,640px);border:1px solid var(--grid);border-radius:8px}
+#cmp-table{border-collapse:separate;border-spacing:0;font-size:15px}
+#cmp-table th{position:sticky;top:0;z-index:2;background:var(--card);padding:0;border-bottom:2px solid var(--court);vertical-align:bottom}
+#cmp-table th .sortbtn{display:flex;align-items:flex-end;justify-content:flex-end;gap:4px;width:100%;min-height:48px;border:0;background:none;padding:6px 8px;font:600 13px/1.1 var(--cond);letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);text-align:right}
+#cmp-table th:first-child .sortbtn,#cmp-table th.l .sortbtn{justify-content:flex-start;text-align:left}
+#cmp-table th[aria-sort] .sortbtn{color:var(--ink)}
+#cmp-table th .sortbtn:hover{background:var(--soft)}
+#cmp-table td{height:44px;padding:0 8px;border-bottom:1px solid var(--grid);white-space:nowrap;background:var(--card)}
+#cmp-table td.r{font:600 17px var(--cond);font-variant-numeric:tabular-nums;text-align:right}
+#cmp-table td.na{color:var(--ink2);font-weight:500}
+#cmp-table th:first-child,#cmp-table td:first-child{position:sticky;left:0;z-index:1;box-shadow:inset -1px 0 0 var(--grid)}
+#cmp-table th:first-child{z-index:3}
+#cmp-table tr.picked td{background:var(--sel)}
+.pcellname{display:flex;align-items:center;gap:2px}
+.pick{display:inline-flex;align-items:center;justify-content:center;width:40px;height:44px;flex:none;cursor:pointer}
+.pick input{width:20px;height:20px;accent-color:var(--ink);cursor:pointer}
+.pick input:disabled{cursor:not-allowed;opacity:.4}
+.pl{border:0;background:none;padding:4px 2px;min-height:44px;font:600 15px Barlow,system-ui,sans-serif;color:var(--ink);text-align:left;display:inline-flex;align-items:center;gap:7px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.pl:hover{text-decoration-color:var(--ink)}
+.pl small{font:500 12px Barlow,system-ui,sans-serif;color:var(--ink2);text-decoration:none}
+.tray{position:sticky;bottom:8px;z-index:6;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:10px 12px;box-shadow:0 6px 20px rgba(40,20,5,.22)}
+.tray .lbl{font:600 15px var(--cond);letter-spacing:.04em;text-transform:uppercase;margin-right:4px}.tray .chipsrow{display:contents}
+.pchip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--court);border-radius:22px;padding:0 4px 0 12px;min-height:44px;font-weight:600;font-size:14px;background:var(--card)}
+.pchip button{width:36px;height:36px;border:0;border-radius:50%;background:none;font-size:20px;line-height:1;color:var(--ink2)}
+.pchip button:hover{background:var(--soft);color:var(--ink)}
+.cmpbtn{min-height:44px;border:0;border-radius:22px;background:var(--ink);color:var(--card);padding:0 20px;font:700 17px/1 var(--cond);letter-spacing:.05em;text-transform:uppercase;margin-left:auto}
+.cmpbtn:disabled{opacity:.45;cursor:not-allowed}
+.clrbtn{min-height:44px;border:1px solid var(--line);border-radius:22px;background:var(--card);padding:0 14px;font:600 15px var(--cond)}
+.cgrid{display:grid;gap:0;margin-top:10px;grid-template-columns:minmax(150px,1.1fr) repeat(var(--n),minmax(0,1fr))}
+.cgrid>div{padding:8px 8px;border-bottom:1px solid var(--grid);min-width:0}
+.cgrid .ch{border-bottom:2px solid var(--court);display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+.cgrid .ch .pl{font-size:17px;font-family:var(--cond);font-weight:700;padding:0}
+.cgrid .sl{font-size:14px;color:var(--ink);display:flex;align-items:center}
+.cgrid .sec{grid-column:1/-1;font:700 15px var(--cond);text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);padding-top:14px}
+.cv{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cv b{font:700 20px var(--cond);font-variant-numeric:tabular-nums;min-width:52px}
+.cv .pb{position:relative;display:inline-block;width:70px;height:8px;border-radius:4px;background:var(--grid)}
+.cv .pb i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--ink2)}
+.cv .pn{font-size:12px;color:var(--ink2);min-width:20px}
+.cv .sub{flex-basis:100%;font-size:12px;color:var(--ink2);margin-top:-2px}
+@media(max-width:600px){.cgrid{grid-template-columns:repeat(var(--n),minmax(0,1fr))}#cmp-table td:first-child{white-space:normal}#cmp-table td:first-child .pl{max-width:118px;line-height:1.15;font-size:14px}#cmp-table th:first-child{min-width:150px}#cmp-grp button{font-size:16px;padding:0 10px}.tray{gap:6px 8px;padding:8px 10px}.tray .lbl{flex-basis:auto}.tray .hint{font-size:13px}.tray .chipsrow{flex:1 1 100%;display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}.pchip{flex:none;font-size:13px}.cv{gap:5px}.cv .pb{width:34px}.cgrid>div{padding:8px 4px}.search{flex:1 1 100%}.search input{width:100%}.cgrid .corner{display:none}.cgrid .sl{grid-column:1/-1;border-bottom:0;padding-bottom:0;font-weight:600}.cv .pb{width:44px}.cv b{min-width:0;font-size:18px}.tray .lbl{flex-basis:100%}.cmpbtn{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1><svg class="ball" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="var(--ball)"/><g fill="none" stroke="#3a1e08" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><path d="M2 20h36M20 2v36M7.5 7.5c6 5 6 20 0 25M32.5 7.5c-6 5-6 20 0 25"/></g></svg>Bench explorer</h1>
+<p class="muted">Which bench players actually help their team, and does the coach trust them late in close games? NBA regular seasons 2014-15 to 2025-26.</p>
+</header>
+
+<div class="bar" role="group" aria-label="View and filters">
+<div class="ctl">View<div class="seg" role="group" aria-label="View" id="view"><button type="button" data-v="players" aria-pressed="true">Players</button><button type="button" data-v="teams" aria-pressed="false">Teams</button><button type="button" data-v="compare" aria-pressed="false">Compare</button></div></div>
+<label>Season<select id="f-season"></select></label>
+<label>Team<select id="f-team"></select></label>
+<label id="l-min">Min. bench minutes<select id="f-min"><option value="300">300+</option><option value="500" selected>500+</option><option value="1000">1,000+</option></select></label>
+</div>
+
+<div class="halfcourt" aria-hidden="true"><span></span></div>
+
+<!-- PLAYERS VIEW -->
+<div class="row" id="v-players">
+<section class="card chartcard" style="flex:999 1 560px">
+<h2>Impact vs. coach trust</h2>
+<p class="muted" id="sc-sub" style="margin-top:2px"></p>
+<p class="howto"><b>How to read:</b> each dot is a bench player. Higher = his team does better with him on. Further right = more minutes in close 4th quarters.</p>
+<div class="legend" aria-label="Dot colors"><span><i class="dotkey help"></i>Helps</span><span><i class="dotkey hurt"></i>Hurts</span><span><i class="dotkey unsure"></i>Not sure yet</span></div>
+<div class="fig" id="scatter"><svg role="img" aria-label="Bench players: impact versus share of crunch-time minutes"></svg></div>
+<p class="why" id="why"></p>
+</section>
+<section class="card" style="flex:1 1 440px">
+<div class="tabs" role="tablist" aria-label="Player lists" id="tabs"></div>
+<p class="muted" id="list-sub" style="margin-bottom:4px"></p>
+<div class="scroll"><table id="list"></table></div>
+</section>
+</div>
+
+<section class="card" id="player" aria-live="polite"></section>
+
+<!-- TEAMS VIEW -->
+<div class="row" id="v-teams" hidden>
+<section class="card chartcard" style="flex:999 1 560px">
+<h2>Where is the gap: starters or bench?</h2>
+<p class="muted" id="tm-sub" style="margin-top:2px"></p>
+<p class="howto"><b>How to read:</b> each dot is a team. Right = its starters add more points than average. Higher = its bench adds more than average.</p>
+<div class="fig" id="tscatter"><svg role="img" aria-label="Teams: starters' points per game versus bench points per game, compared with average"></svg></div>
+</section>
+<section class="card" style="flex:1 1 400px">
+<div class="tabs" role="tablist" aria-label="Team lists" id="ttabs"></div>
+<p class="muted" id="tlist-sub" style="margin-bottom:4px"></p>
+<div id="tgo"></div>
+<div class="scroll"><table id="tlist"></table></div>
+</section>
+</div>
+
+<!-- COMPARE VIEW -->
+<div id="v-compare" hidden>
+<section class="card" aria-labelledby="cmp-h">
+<h2 id="cmp-h">All bench players</h2>
+<p class="muted" id="cmp-sub" style="margin-top:2px"></p>
+<p class="howto"><b>How to use:</b> sort any column, tick up to 3 players, then press Compare. Click a name to open his profile.</p>
+<div class="cmp-tools">
+<label class="search">Find a player<input type="search" id="cmp-q" placeholder="Type a name" autocomplete="off" spellcheck="false"></label>
+<div class="ctl">Columns<div class="seg" role="group" aria-label="Column group" id="cmp-grp"><button type="button" data-g="value" aria-pressed="true">Value</button><button type="button" data-g="how" aria-pressed="false">How he plays</button></div></div>
+</div>
+<p class="muted" id="cmp-count" aria-live="polite" style="margin:8px 0 4px"></p>
+<div class="tscroll" id="cmp-wrap"><table id="cmp-table"></table></div>
+<p class="muted foot" id="cmp-foot"></p>
+</section>
+<div class="tray card" id="tray" aria-live="polite"></div>
+<section class="card" id="cmp-panel" aria-labelledby="cmpp-h" hidden></section>
+</div>
+
+<section class="card" aria-labelledby="notes-h">
+<h2 id="notes-h" style="font-size:18px;margin-bottom:8px">What the numbers mean</h2>
+<dl class="notes">
+<div><dt>Impact</dt><dd>Points per 100 possessions his team gains with him on the floor vs. an average player, adjusted for teammates and opponents. Uses this season plus the 5 before it (recent seasons count more).</dd></div>
+<div><dt>Chance he helps</dt><dd>How sure we are his impact is above average. Blue and red dots are at least 75% sure one way; hollow rings are not sure yet.</dd></div>
+<div><dt>Coach trust (crunch-time share)</dt><dd>His share of his team's 4th-quarter and overtime minutes with the score within 10, in games he came off the bench. A bench player is anyone not in the first five that game.</dd></div>
+<div><dt>Playoff minutes</dt><dd id="n-po">Minutes per game in the regular season, then in the playoffs. Under 5 a game in the playoffs = out of the rotation.</dd></div>
+<div><dt>Promoted or traded</dt><dd>Promoted to starter on his own team, a bench player's impact usually holds. After a move to a new team, expect about 0.8 points per 100 less than his impact in his first season there (likely range 0.4 to 1.1), partly because teams let go of players they expect to decline.</dd></div>
+<div><dt>How he plays (Compare view)</dt><dd>Points, true shooting, shot mix, self-created makes, assists, turnovers and fouls drawn, per 36 bench minutes (500+ bench minutes only). They describe how he plays, not whether he helps.</dd></div>
+<div><dt>Points added per game</dt><dd>His impact times his bench possessions per game, divided by 100: what his impact is worth per game at the minutes he actually plays.</dd></div>
+<div><dt>Team view: points vs. average</dt><dd>Points per game a team's starters, and its bench, add compared with an average unit. 1 point per game is worth about 2.4 wins a season, and a bench point counts about as much as a starter point.</dd></div>
+</dl>
+</section>
+</div>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f1 = n => n == null ? '—' : (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toFixed(1);
+const f0 = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(Math.round(n));
+const pct = n => n == null ? '—' : Math.round(n) + '%';
+const chs = c => c >= 99.5 ? '>99%' : c <= 0.5 ? '<1%' : Math.round(c) + '%';
+const probe = document.createElement('i'); probe.hidden = true; document.body.appendChild(probe);
+const css = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; }; // resolves light-dark() to a plain rgb() for SVG attributes
+const rm = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+let D, ROWS = [], SEAS = [], BY = {}, PO = {}, POTEAMS = {}, POEV = null, TEAMS = [];
+const S = { view: 'players', si: 0, team: 'ALL', min: 500, list: 'close', tlist: 'weak', player: null };
+const sure = r => r.ch >= 75 || r.ch <= 25;
+const kind = r => !sure(r) ? 'unsure' : r.net >= 0 ? 'help' : 'hurt';
+const VERDICT = { help: 'Likely helps', hurt: 'Likely hurts', unsure: 'Not sure yet' };
+const dotKey = r => `<i class="dotkey ${kind(r)}" aria-hidden="true"></i>`;
+// fill + stroke for an SVG dot: helps/hurts are solid; not sure is a hollow ring
+const paint = r => { const k = kind(r); return k === 'unsure' ? { f: css('--unsurefill'), s: css('--unsure'), w: 2 } : { f: css('--' + k), s: css('--card'), w: 1.5 }; };
+const median = a => { const b = a.filter(v => v != null).sort((x, y) => x - y); return b.length ? (b.length % 2 ? b[(b.length - 1) / 2] : (b[b.length / 2 - 1] + b[b.length / 2]) / 2) : 0; };
+const pool = () => ROWS.filter(r => r.si === S.si && r.m >= S.min && r.ks != null && r.net != null);
+const LISTS = {
+  close: { t: 'Who should close?', s: 'Highest impact this season — the best bench options for the last 5 minutes', f: () => true, sort: r => r.net },
+  under: { t: 'Underused', s: 'Likely helps (75%+ sure), but plays less crunch time than most bench players', f: (r, med) => r.ch >= 75 && r.ks < med, sort: r => r.ch },
+  over: { t: 'Over-trusted', s: 'Likely hurts (75%+ sure), but plays more crunch time than most bench players', f: (r, med) => r.ch <= 25 && r.ks >= med, sort: r => -r.ch },
+  era: { t: 'Best of the era', s: 'All 12 seasons together, players with 3,000+ bench minutes' }
+};
+const TLISTS = {
+  weak: { t: 'Weakest benches', s: 'Benches that cost their team the most points per game vs. an average bench', sort: r => r.bn },
+  strong: { t: 'Best benches', s: 'Benches that add the most points per game vs. an average bench', sort: r => -r.bn }
+};
+// playoff role for one player-season: {rs, po, t, out} | 'missed' | null (not tracked)
+const playoff = r => { const x = PO[r.p + '|' + r.si]; if (x) return x; return POTEAMS[r.si] && !POTEAMS[r.si].has(r.t) ? 'missed' : null; };
+
+// shared: tooltip + nearest-dot pointer handling + keyboard on focusable dots
+function wire(box, svg, items, X, Y, html, onPick, live) {
+  let tip = box.querySelector('.tip'); if (!tip) { tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; box.appendChild(tip); }
+  const W = box.clientWidth, Hh = box.clientHeight;
+  const show = r => { const px = X(r), py = Y(r); tip.hidden = false; tip.innerHTML = html(r);
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    let lx = px > W * .55 ? px - tw - 14 : px + 14; lx = Math.max(0, Math.min(W - tw, lx));
+    tip.style.left = lx + 'px'; tip.style.top = Math.max(0, Math.min(Hh - th, py - th - 10 < 0 ? py + 14 : py - th - 10)) + 'px'; };
+  const hide = () => tip.hidden = true;
+  // pointer: snap to the nearest dot within 18px so small dots are easy to hit on touch
+  const near = e => { const b = svg.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let best = null, bd = 18 * 18;
+    items.forEach(r => { if (!live(r)) return; const d = (X(r) - x) ** 2 + (Y(r) - y) ** 2; if (d < bd) { bd = d; best = r; } }); return best; };
+  svg.onpointermove = e => { const r = near(e); svg.style.cursor = r ? 'pointer' : 'default'; r ? show(r) : hide(); };
+  svg.onpointerleave = hide;
+  svg.onclick = e => { const r = near(e); if (r) onPick(r); };
+  svg.querySelectorAll('.dot').forEach((c, i) => { const r = items[+c.dataset.i];
+    c.onfocus = () => show(r); c.onblur = hide;
+    c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(r); } }; });
+}
+function quadLabels(W, Hh, m, narrow, Q) {
+  const card = css('--card'), sub = !narrow; let h = '';
+  Q.map(q => [q[0], q[1], q[2]]).map((q, i) => [...q, i % 2 ? W - m.r - 8 : m.l + 8, i < 2 ? m.t + 16 : Hh - m.b - (sub ? 24 : 8), i % 2 ? 'end' : 'start'])
+    .forEach(([t, s, short, x, y, a]) => { if (narrow && short) t = short; h += `<text class="q" x="${x}" y="${y}" text-anchor="${a}" font-size="${narrow ? 12 : 13}" fill="${css('--ink')}" paint-order="stroke" stroke="${card}" stroke-width="4" pointer-events="none">${t}</text>`;
+      if (sub) h += `<text x="${x}" y="${y + 15}" text-anchor="${a}" font-size="12" fill="${css('--ink2')}" paint-order="stroke" stroke="${card}" stroke-width="4" pointer-events="none">${s}</text>`; });
+  return h;
+}
+function drawScatter() {
+  const box = $('#scatter'), svg = box.querySelector('svg'), W = box.clientWidth, Hh = box.clientHeight, pts = pool();
+  const narrow = W < 520, m = { l: narrow ? 30 : 40, r: 10, t: 28, b: 56 };
+  const med = median(pts.map(r => r.ks));
+  const yl = Math.ceil(Math.max(3, ...pts.map(r => Math.abs(r.net))) + .3);
+  const X = v => m.l + v / 100 * (W - m.l - m.r), Y = v => m.t + (yl - v) / (2 * yl) * (Hh - m.t - m.b);
+  const ys = yl > 8 ? 4 : 2, ink2 = css('--ink2'), card = css('--card');
+  let h = '';
+  for (let v = -Math.floor(yl / ys) * ys; v <= yl; v += ys) h += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css('--grid')}"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="${ink2}">${v === 0 ? '0' : f1(v).replace('.0', '')}</text>`;
+  for (let v = 0; v <= 100; v += 20) h += `<text x="${X(v)}" y="${Hh - m.b + 17}" text-anchor="middle" font-size="12" fill="${ink2}">${v}%</text>`;
+  // court lines: zero-impact line and median trust line, with a faint center-court circle where they cross
+  const cx = X(med), cy = Y(0), cr = Math.min(narrow ? 38 : 56, (Hh - m.t - m.b) / 4);
+  h += `<circle cx="${cx}" cy="${cy}" r="${cr}" fill="none" stroke="${css('--courtfaint')}" stroke-width="3"/>`;
+  h += `<line x1="${m.l}" x2="${W - m.r}" y1="${cy}" y2="${cy}" stroke="${css('--court')}" stroke-width="1.5"/><line x1="${cx}" x2="${cx}" y1="${m.t}" y2="${Hh - m.b}" stroke="${css('--court')}" stroke-width="1.5"/>`;
+  h += `<text x="${m.l - 6}" y="${m.t - 12}" text-anchor="start" font-size="12" font-weight="600" fill="${ink2}">↑ Impact (points per 100 possessions)</text>`;
+  h += `<text x="${W - m.r}" y="${Hh - 6}" text-anchor="end" font-size="12" font-weight="600" fill="${ink2}">Share of team’s crunch-time minutes →</text>`;
+  if (cx > m.l + 40 && cx < W - m.r - 40) h += `<text x="${cx}" y="${Hh - m.b + 32}" text-anchor="middle" font-size="12" fill="${ink2}" paint-order="stroke" stroke="${card}" stroke-width="4">median ${pct(med)}</text>`;
+  h += quadLabels(W, Hh, m, narrow, [['UNDERUSED', 'helps, few late minutes'], ['CLOSERS', 'helps, trusted late'], ['CORRECTLY BENCHED', 'hurts, few late minutes'], ['OVER-TRUSTED', 'hurts, trusted late']]);
+  const order = pts.slice().sort((a, b) => (S.team === 'ALL' ? 0 : (a.t === S.team) - (b.t === S.team)) || sure(a) - sure(b) || (a.p === S.player) - (b.p === S.player));
+  order.forEach((r, i) => {
+    const dim = S.team !== 'ALL' && r.t !== S.team, sel = r.p === S.player, c = paint(r);
+    if (sel) h += `<circle cx="${X(r.ks)}" cy="${Y(r.net)}" r="12" fill="none" stroke="${css('--ink')}" stroke-width="2"/>`;
+    h += `<circle class="dot" data-i="${i}" cx="${X(r.ks)}" cy="${Y(r.net)}" r="${sel ? 7 : 5.5}" fill="${c.f}" opacity="${dim ? .18 : 1}" stroke="${c.s}" stroke-width="${c.w}" tabindex="0" role="button" aria-label="${esc(r.p)}, ${esc(r.t)}, impact ${f1(r.net)}, ${VERDICT[kind(r)].toLowerCase()}, crunch-time share ${pct(r.ks)}"/>`;
+  });
+  // name labels: the selected player + top of the current list
+  const used = [], lab = (LISTS[S.list].top || []).slice(0, narrow ? 1 : 3).slice();
+  const selR = pts.find(r => r.p === S.player); if (selR && !lab.includes(selR)) lab.unshift(selR);
+  lab.forEach(r => { const right = X(r.ks) > W * .7;
+    let ly = Y(r.net) + 4; while (used.some(u => Math.abs(u - ly) < 15)) ly += 15; used.push(ly);
+    h += `<text x="${X(r.ks) + (right ? -14 : 14)}" y="${ly}" text-anchor="${right ? 'end' : 'start'}" font-size="13" font-weight="700" fill="${css('--ink')}" paint-order="stroke" stroke="${card}" stroke-width="4" pointer-events="none">${esc(r.p)}</text>`; });
+  svg.innerHTML = h;
+  wire(box, svg, order, r => X(r.ks), r => Y(r.net),
+    r => `<b>${esc(r.p)}</b> · ${esc(r.t)}<br>${dotKey(r)} ${VERDICT[kind(r)]} · impact ${f1(r.net)} (${chs(r.ch)} sure he helps)<br>Crunch-time share ${pct(r.ks)} · ${r.m.toLocaleString()} bench min`,
+    r => pick(r.p), r => S.team === 'ALL' || r.t === S.team);
+  $('#sc-sub').textContent = `${SEAS[S.si]} · ${pts.length} bench players${S.team !== 'ALL' ? ' · ' + S.team + ' highlighted' : ''}`;
+}
+function tabsInto(el, defs, cur, set) {
+  el.innerHTML = Object.entries(defs).map(([k, v]) => `<button class="tab" role="tab" aria-selected="${k === cur}" tabindex="${k === cur ? 0 : -1}" data-k="${k}">${v.t}</button>`).join('');
+  const tabs = [...el.querySelectorAll('button')];
+  tabs.forEach((b, i) => { b.onclick = () => { set(b.dataset.k); render(); el.querySelector(`[data-k="${b.dataset.k}"]`).focus(); };
+    b.onkeydown = e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); tabs[(i + d + tabs.length) % tabs.length].click(); } }; });
+}
+function rowKeys(table, fn) { table.querySelectorAll('tr.click').forEach(t => { t.onclick = () => fn(t.dataset.k); t.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(t.dataset.k); } }; }); }
+function drawList() {
+  const L = LISTS[S.list];
+  tabsInto($('#tabs'), LISTS, S.list, k => S.list = k);
+  $('#list-sub').textContent = L.s;
+  let rows, head;
+  if (S.list === 'era') {
+    L.top = [];
+    rows = D.era.slice().sort((a, b) => b[1] - a[1]).slice(0, 12).map(x => ({ p: x[0], cells: [f1(x[1]), x[5], x[4].toLocaleString()] }));
+    head = '<th>Player</th><th class="r">Impact</th><th class="r">Seasons</th><th class="r">Bench min</th>';
+  } else {
+    const all = pool(), med = median(all.map(r => r.ks));
+    const sel = all.filter(r => S.team === 'ALL' || r.t === S.team).filter(r => L.f(r, med)).sort((a, b) => L.sort(b) - L.sort(a)).slice(0, 12);
+    L.top = sel.slice(0, 3);
+    rows = sel.map(r => ({ p: r.p, t: r.t, k: dotKey(r), cells: [f1(r.net), chs(r.ch), pct(r.ks)] }));
+    head = '<th>Player</th><th class="r">Impact</th><th class="r">Sure helps</th><th class="r">Crunch share</th>';
+  }
+  $('#list').innerHTML = `<thead><tr>${head}</tr></thead><tbody>` + (rows.length ? rows.map(r => `<tr class="click${r.p === S.player ? ' on' : ''}" tabindex="0" data-k="${esc(r.p)}" aria-label="Show ${esc(r.p)} season by season"><td><span class="pname">${r.k || ''}<span>${esc(r.p)}${r.t ? `<small class="team">${esc(r.t)}</small>` : ''}</span></span></td>${r.cells.map(c => `<td class="r">${esc(c)}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="4" class="muted">No players match this season and filter. Try a lower minimum or all teams.</td></tr>`) + '</tbody>';
+  rowKeys($('#list'), pick);
+}
+function pick(p) { S.player = p; render(); $('#player').scrollIntoView({ behavior: rm(), block: 'start' }); }
+function poCell(x) {
+  if (x === 'missed') return '<span class="na">missed</span>';
+  if (!x) return '<span class="na">—</span>';
+  return `${Math.round(x.rs)} → ${Math.round(x.po)}${x.out ? '<span class="out">out</span>' : ''}`;
+}
+function poSentence(r) {
+  const x = playoff(r);
+  if (x === 'missed') return `${SEAS[r.si]} playoffs: his team missed them.`;
+  if (!x) return '';
+  const w = x.t !== r.t ? ` with ${esc(x.t)}` : '';
+  return x.out ? `${SEAS[r.si]} playoffs${w}: <b>dropped out of the rotation</b> — ${x.po.toFixed(1)} min a game, down from ${x.rs.toFixed(1)} in the season.`
+    : `${SEAS[r.si]} playoffs${w}: <b>${x.po >= x.rs * .9 ? 'kept his minutes' : 'stayed in the rotation'}</b> — ${x.po.toFixed(1)} min a game (${x.rs.toFixed(1)} in the season).`;
+}
+function drawPlayer() {
+  const p = S.player, rs = (BY[p] || []).slice().sort((a, b) => a.si - b.si), box = $('#player');
+  if (!rs.length) { box.innerHTML = `<h2>Player</h2><p class="muted">Tap a dot or a name to see that player season by season.</p>`; return; }
+  const cur = rs.find(r => r.si === S.si) || rs[rs.length - 1], pl = poSentence(cur);
+  box.innerHTML = `<div class="player-head"><div><h2 style="font-size:28px">${esc(p)}</h2>
+  <p class="verdict" style="margin-top:4px">${dotKey(cur)}${VERDICT[kind(cur)]} <span class="muted">· ${SEAS[cur.si]}, ${esc(cur.t)}</span></p>
+  ${pl ? `<p class="po-line">${pl}</p>` : ''}</div>
+  <div class="board" aria-label="${SEAS[cur.si]} numbers"><div><b>${f1(cur.net)}</b><span>Impact</span></div><div><b>${chs(cur.ch)}</b><span>Sure helps</span></div><div><b>${pct(cur.ks)}</b><span>Crunch share</span></div><div><b>${cur.m.toLocaleString()}</b><span>Bench min</span></div></div></div>
+  <p class="muted" style="margin-bottom:6px">Season by season: <b style="color:var(--ink)">line</b> = impact (shaded = likely range), <b style="color:var(--ink)">tan bars</b> = crunch-time share (right axis).</p>
+  <div class="fig" id="career" style="min-height:250px"><svg role="img" aria-label="Impact and crunch-time share by season for ${esc(p)}"></svg></div>
+  <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Season</th><th>Team</th><th class="r sm-hide">Games</th><th class="r sm-hide">Bench min</th><th class="r">Impact</th><th class="r xs-hide">Sure helps</th><th class="r">Crunch share</th><th class="r">Playoff min/g</th></tr></thead><tbody>
+  ${rs.map(r => `<tr${r.si === S.si ? ' class="on"' : ''}><td><span class="pname">${dotKey(r)}<span><span class="xs-hide">${SEAS[r.si].slice(0, 2)}</span>${SEAS[r.si].slice(2)}</span></span></td><td>${esc(r.t)}</td><td class="r sm-hide">${r.g}</td><td class="r sm-hide">${r.m.toLocaleString()}</td><td class="r">${f1(r.net)}</td><td class="r xs-hide">${chs(r.ch)}</td><td class="r">${pct(r.ks)}</td><td class="r">${poCell(playoff(r))}</td></tr>`).join('')}</tbody></table></div>
+  <p class="muted foot">Playoff min/g: minutes per game in the regular season → playoffs. <b>Out</b> = under 5 a game (benched or injured; the data can't tell which). <b>Missed</b> = team missed the playoffs. — = not tracked that year.</p>`;
+  const c = $('#career'), svg = c.querySelector('svg'), W = c.clientWidth, Hh = c.clientHeight, m = { l: 34, r: 40, t: 10, b: 26 };
+  const n = SEAS.length, X = i => m.l + (i + .5) / n * (W - m.l - m.r), bw = Math.max(8, Math.min(22, (W - m.l - m.r) / n * .5));
+  const yl = Math.max(4, Math.ceil(Math.max(...rs.map(r => Math.abs(r.net) + 1.645 * r.sd)))), Y = v => m.t + (yl - v) / (2 * yl) * (Hh - m.t - m.b), YB = v => Hh - m.b - v / 100 * (Hh - m.t - m.b);
+  const ink = css('--ink'), ink2 = css('--ink2');
+  let h = '';
+  rs.forEach(r => { if (r.ks != null) h += `<rect x="${X(r.si) - bw / 2}" y="${YB(r.ks)}" width="${bw}" height="${Hh - m.b - YB(r.ks)}" fill="${css('--bar')}" rx="3"/>`; });
+  h += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--court')}" stroke-width="1.5"/>`;
+  [-yl, 0, yl].forEach(v => h += `<text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="${ink2}">${v === 0 ? '0' : f1(v).replace('.0', '')}</text>`);
+  h += `<text x="${W - m.r + 6}" y="${YB(100) + 4}" font-size="12" fill="${ink2}">100%</text><text x="${W - m.r + 6}" y="${YB(0)}" font-size="12" fill="${ink2}">0%</text>`;
+  SEAS.forEach((s, i) => { if (W > 560 || i % 2 === 0) h += `<text x="${X(i)}" y="${Hh - 6}" text-anchor="middle" font-size="12" font-weight="${i === S.si ? 700 : 400}" fill="${i === S.si ? ink : ink2}">${s.slice(2)}</text>`; });
+  const band = rs.map(r => [X(r.si), Y(r.net + 1.645 * r.sd)]).concat(rs.slice().reverse().map(r => [X(r.si), Y(r.net - 1.645 * r.sd)]));
+  h += `<path d="M${band.map(d => d.join(',')).join('L')}Z" fill="${ink}" opacity=".08"/>`;
+  h += `<path d="M${rs.map(r => X(r.si) + ',' + Y(r.net)).join('L')}" fill="none" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/>`;
+  rs.forEach(r => { const cc = paint(r), on = r.si === S.si;
+    if (on) h += `<circle cx="${X(r.si)}" cy="${Y(r.net)}" r="10" fill="none" stroke="${ink}" stroke-width="1.5"/>`;
+    h += `<circle cx="${X(r.si)}" cy="${Y(r.net)}" r="5.5" fill="${cc.f}" stroke="${cc.s}" stroke-width="${cc.w}"><title>${SEAS[r.si]}: impact ${f1(r.net)}, ${VERDICT[kind(r)].toLowerCase()}</title></circle>`; });
+  svg.innerHTML = h;
+}
+// ---------- Teams view
+const tpool = () => TEAMS.filter(r => r.si === S.si);
+const wins = n => `${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(1)} wins`;
+function setTeam(t) { S.team = t; $('#f-team').value = t; render(); }
+function drawTeams() {
+  const box = $('#tscatter'), svg = box.querySelector('svg'), W = box.clientWidth, Hh = box.clientHeight, pts = tpool();
+  const narrow = W < 520, m = { l: narrow ? 30 : 40, r: 12, t: 28, b: 42 };
+  const xl = Math.ceil(Math.max(4, ...pts.map(r => Math.abs(r.st))) + .5), yl = Math.ceil(Math.max(2, ...pts.map(r => Math.abs(r.bn))) + .3);
+  const X = v => m.l + (v + xl) / (2 * xl) * (W - m.l - m.r), Y = v => m.t + (yl - v) / (2 * yl) * (Hh - m.t - m.b);
+  const ink = css('--ink'), ink2 = css('--ink2'), card = css('--card');
+  const xs = xl > 8 ? 4 : 2, ys = yl > 4 ? 2 : 1;
+  let h = '';
+  for (let v = -Math.floor(yl / ys) * ys; v <= yl; v += ys) h += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css('--grid')}"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="${ink2}">${v === 0 ? '0' : f0(v)}</text>`;
+  for (let v = -Math.floor(xl / xs) * xs; v <= xl; v += xs) if (!narrow || v % (xs * 2) === 0) h += `<text x="${X(v)}" y="${Hh - m.b + 17}" text-anchor="middle" font-size="12" fill="${ink2}">${v === 0 ? '0' : f0(v)}</text>`;
+  const cx = X(0), cy = Y(0), cr = Math.min(narrow ? 38 : 56, (Hh - m.t - m.b) / 4);
+  h += `<circle cx="${cx}" cy="${cy}" r="${cr}" fill="none" stroke="${css('--courtfaint')}" stroke-width="3"/>`;
+  h += `<line x1="${m.l}" x2="${W - m.r}" y1="${cy}" y2="${cy}" stroke="${css('--court')}" stroke-width="1.5"/><line x1="${cx}" x2="${cx}" y1="${m.t}" y2="${Hh - m.b}" stroke="${css('--court')}" stroke-width="1.5"/>`;
+  h += `<text x="${m.l - 6}" y="${m.t - 12}" font-size="12" font-weight="600" fill="${ink2}">↑ Bench points per game vs. average</text>`;
+  h += `<text x="${W - m.r}" y="${Hh - 6}" text-anchor="end" font-size="12" font-weight="600" fill="${ink2}">Starters’ points per game vs. average →</text>`;
+  h += quadLabels(W, Hh, m, narrow, [['STARTERS ARE THE GAP', 'bench above avg, starters below', 'STARTERS LAG'], ['STRONG BOTH WAYS', 'starters and bench above avg', 'BOTH STRONG'], ['BOTH BELOW AVERAGE', 'starters and bench below avg', 'BOTH WEAK'], ['BENCH IS THE GAP', 'starters above avg, bench below', 'BENCH LAGS']]);
+  const order = pts.slice().sort((a, b) => (a.t === S.team) - (b.t === S.team));
+  const dotF = css('--ink2');
+  order.forEach((r, i) => { const sel = r.t === S.team;
+    if (sel) h += `<circle cx="${X(r.st)}" cy="${Y(r.bn)}" r="13" fill="none" stroke="${ink}" stroke-width="2"/>`;
+    h += `<circle class="dot" data-i="${i}" cx="${X(r.st)}" cy="${Y(r.bn)}" r="${sel ? 7.5 : 6}" fill="${sel ? ink : dotF}" stroke="${card}" stroke-width="1.5" tabindex="0" role="button" aria-label="${esc(r.t)}: starters ${f1(r.st)}, bench ${f1(r.bn)} points per game vs average, ${Math.round(r.wp * 100)}% wins"/>`; });
+  // team labels: selected first, then most extreme; skip any that would collide
+  const boxes = [], fits = (x, y, w) => !boxes.some(b => x < b[0] + b[2] + 2 && x + w + 2 > b[0] && Math.abs(y - b[1]) < 13);
+  pts.slice().sort((a, b) => (b.t === S.team) - (a.t === S.team) || (Math.abs(b.st) / xl + Math.abs(b.bn) / yl) - (Math.abs(a.st) / xl + Math.abs(a.bn) / yl))
+    .slice(0, narrow ? 12 : 30).forEach(r => { const sel = r.t === S.team, w = sel ? 30 : 26, x0 = X(r.st), y0 = Y(r.bn) + 4;
+      for (const side of [1, -1]) { const lx = side > 0 ? x0 + (sel ? 15 : 9) : x0 - (sel ? 15 : 9) - w; if (lx < m.l || lx + w > W - m.r) continue;
+        if (sel || fits(lx, y0, w)) { boxes.push([lx, y0, w]); h += `<text x="${lx}" y="${y0}" font-size="${sel ? 14 : 12}" font-weight="${sel ? 700 : 600}" fill="${sel ? ink : ink2}" paint-order="stroke" stroke="${card}" stroke-width="3.5" pointer-events="none">${esc(r.t)}</text>`; break; } } });
+  svg.innerHTML = h;
+  wire(box, svg, order, r => X(r.st), r => Y(r.bn),
+    r => `<b>${esc(r.t)}</b> · ${SEAS[r.si]} · ${Math.round(r.wp * 100)}% wins<br>Starters ${f1(r.st)} pts/game vs. average<br>Bench ${f1(r.bn)} pts/game, about ${wins(r.bw)} a season`,
+    r => setTeam(r.t === S.team ? 'ALL' : r.t), () => true);
+  $('#tm-sub').textContent = `${SEAS[S.si]} · 30 teams${S.team !== 'ALL' ? ' · ' + S.team + ' highlighted' : ''} · select a team to highlight it`;
+}
+function drawTeamList() {
+  const L = TLISTS[S.tlist];
+  tabsInto($('#ttabs'), TLISTS, S.tlist, k => S.tlist = k);
+  $('#tlist-sub').textContent = L.s;
+  $('#tgo').innerHTML = S.team !== 'ALL' ? `<button type="button" class="gobtn" id="go-players">See ${esc(S.team)} bench players →</button>` : '';
+  if (S.team !== 'ALL') $('#go-players').onclick = () => { setView('players'); };
+  let rows = tpool().sort((a, b) => L.sort(a) - L.sort(b)).slice(0, 10);
+  const selR = tpool().find(r => r.t === S.team); if (selR && !rows.includes(selR)) rows.push(selR);
+  $('#tlist').innerHTML = `<thead><tr><th>Team</th><th class="r">Bench pts/g</th><th class="r">≈ Wins</th><th class="r">Starters pts/g</th><th class="r">Win %</th></tr></thead><tbody>` +
+    rows.map(r => `<tr class="click${r.t === S.team ? ' on' : ''}" tabindex="0" data-k="${esc(r.t)}" aria-label="Highlight ${esc(r.t)}"><td><b>${esc(r.t)}</b></td><td class="r">${f1(r.bn)}</td><td class="r">${f1(r.bw)}</td><td class="r">${f1(r.st)}</td><td class="r">${Math.round(r.wp * 100)}%</td></tr>`).join('') + '</tbody>';
+  rowKeys($('#tlist'), t => setTeam(t === S.team ? 'ALL' : t));
+}
+// ---------- Compare view (all bench players; loads compare.json on first open)
+const CMP = { data: null, loading: null, group: 'value', sort: { k: 'net', dir: -1 }, q: '', picks: [], open: false, pct: {} };
+const sg2 = n => n == null ? '—' : (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toFixed(2);
+const d1 = n => n == null ? '—' : (+n).toFixed(1);
+const p0 = n => n == null ? '—' : Math.round(n) + '%';
+const COLS = {
+  value: [['t', 'Team', esc, 'l'], ['m', 'Bench min', n => n.toLocaleString()], ['net', 'Impact', f1], ['ch', 'Chance he helps', chs], ['ks', 'Coach trust', p0], ['pa', 'Points added / game', sg2]],
+  how: [['t', 'Team', esc, 'l'], ['pts36', 'Points per 36', d1], ['ts', 'True shooting', n => n == null ? '—' : (+n).toFixed(1) + '%'], ['three', 'Shots from three', p0], ['rim', 'Shots at the rim', p0], ['sc', 'Self-created makes', p0], ['ast', 'Assists per 36', d1], ['tov', 'Turnovers per 36', d1], ['fd', 'Fouls drawn per 36', d1]]
+};
+const ROLEK = ['pts36', 'ts', 'three', 'rim', 'sc', 'ast', 'tov', 'fd'];
+const key = r => r.p + '|' + r.si;
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+function loadCompare() {
+  return CMP.loading || (CMP.loading = fetch('compare.json').then(r => { if (!r.ok) throw new Error('compare.json'); return r.json(); }).then(c => {
+    const X = {}; c.rows.forEach(a => { X[a[0] + '|' + a[1]] = Object.fromEntries(c.cols.map((k, i) => [k, a[i]])); });
+    ROWS.forEach(r => { const x = X[key(r)] || {}; ['pa', ...ROLEK].forEach(k => r[k] = x[k] ?? null); });
+    CMP.data = true;
+  }));
+}
+// percentile among that season's bench players with 500+ bench minutes (average rank, as in the analyst's files)
+function pctOf(si, k, v) {
+  if (v == null) return null; const id = si + '|' + k;
+  const pool = CMP.pct[id] || (CMP.pct[id] = ROWS.filter(r => r.si === si && r.m >= 500 && r[k] != null).map(r => r[k]).sort((a, b) => a - b));
+  if (!pool.length) return null; let lt = 0, eq = 0; for (const x of pool) { if (x < v) lt++; else if (x === v) eq++; }
+  return Math.round((lt + (eq ? (eq + 1) / 2 : .5)) / pool.length * 100);
+}
+function cmpRows() {
+  const q = norm(CMP.q.trim());
+  return ROWS.filter(r => r.si === S.si && r.m >= S.min && (S.team === 'ALL' || r.t === S.team) && (!q || norm(r.p).includes(q)));
+}
+function drawCompare() {
+  if (!CMP.data) { $('#cmp-table').innerHTML = '<tbody><tr><td class="muted">Loading all players…</td></tr></tbody>'; loadCompare().then(drawCompare).catch(() => { $('#cmp-table').innerHTML = '<tbody><tr><td>Could not load the player file.</td></tr></tbody>'; }); return; }
+  const cols = COLS[CMP.group], all = ROWS.filter(r => r.si === S.si && r.m >= S.min && (S.team === 'ALL' || r.t === S.team)), rows = cmpRows();
+  if (CMP.sort.k !== 'p' && !cols.some(c => c[0] === CMP.sort.k)) CMP.sort = CMP.group === 'value' ? { k: 'net', dir: -1 } : { k: 'pts36', dir: -1 };
+  const { k, dir } = CMP.sort;
+  rows.sort((a, b) => { const x = a[k], y = b[k]; if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (typeof x === 'string' ? x.localeCompare(y) : x - y) * dir; });
+  const full = CMP.picks.length >= 3, picked = new Set(CMP.picks.map(key));
+  const th = (c, label, l) => `<th${l ? ' class="l"' : ''}${k === c ? ` aria-sort="${dir > 0 ? 'ascending' : 'descending'}"` : ''}><button type="button" class="sortbtn" data-k="${c}">${label}<span aria-hidden="true">${k === c ? (dir > 0 ? ' ↑' : ' ↓') : ''}</span></button></th>`;
+  $('#cmp-table').innerHTML = `<thead><tr>${th('p', 'Player', 1)}${cols.map(c => th(c[0], c[1], c[3])).join('')}</tr></thead><tbody>` +
+    (rows.length ? rows.map(r => { const on = picked.has(key(r));
+      return `<tr${on ? ' class="picked"' : ''}><td><div class="pcellname"><label class="pick"><input type="checkbox" data-k="${esc(key(r))}"${on ? ' checked' : ''}${full && !on ? ' disabled title="Up to 3 players: remove one first"' : ''} aria-label="Compare ${esc(r.p)}"></label><button type="button" class="pl" data-p="${esc(r.p)}" data-si="${r.si}">${dotKey(r)}${esc(r.p)}</button></div></td>${cols.map(c => { const v = r[c[0]]; return `<td class="${c[3] ? '' : 'r'}${v == null ? ' na' : ''}">${v == null ? '—' : c[2](v)}</td>`; }).join('')}</tr>`; }).join('')
+      : `<tr><td colspan="${cols.length + 1}" class="muted">No players match${CMP.q ? ` "${esc(CMP.q)}"` : ''} for this season and filter.</td></tr>`) + '</tbody>';
+  const t = $('#cmp-table');
+  t.querySelectorAll('.sortbtn').forEach(b => b.onclick = () => { const c = b.dataset.k; CMP.sort = CMP.sort.k === c ? { k: c, dir: -CMP.sort.dir } : { k: c, dir: c === 'p' || c === 't' ? 1 : -1 }; drawCompare(); t.querySelector(`.sortbtn[data-k="${c}"]`).focus(); });
+  t.querySelectorAll('input[type=checkbox]').forEach(cb => cb.onchange = () => { const r = ROWS.find(x => key(x) === cb.dataset.k); togglePick(r, cb.checked); t.querySelector(`input[data-k="${CSS.escape(cb.dataset.k)}"]`)?.focus(); });
+  t.querySelectorAll('.pl').forEach(b => b.onclick = () => openProfile(b.dataset.p, +b.dataset.si));
+  const short = rows.filter(r => r.pts36 == null).length;
+  $('#cmp-sub').textContent = `${SEAS[S.si]} · ${all.length} bench players with ${S.min.toLocaleString()}+ bench minutes${S.team !== 'ALL' ? ' · ' + S.team : ''}`;
+  $('#cmp-count').textContent = CMP.q ? `Showing ${rows.length} of ${all.length}` : '';
+  $('#cmp-foot').textContent = (CMP.group === 'how' && short ? `— = under 500 bench minutes, so no "how he plays" stats (${short} players here). ` : S.min < 500 ? '— = under 500 bench minutes: no "how he plays" stats. ' : '') + 'Points added / game = impact × his bench possessions per game ÷ 100.';
+  drawTray(); if (CMP.open) drawPanel();
+}
+function togglePick(r, on) {
+  if (on && CMP.picks.length < 3 && !CMP.picks.some(x => key(x) === key(r))) CMP.picks.push(r);
+  if (!on) CMP.picks = CMP.picks.filter(x => key(x) !== key(r));
+  drawCompare();
+}
+function drawTray() {
+  const P = CMP.picks, tr = $('#tray');
+  tr.innerHTML = `<span class="lbl">Compare ${P.length}/3</span>` + (P.length ? `<div class="chipsrow">${P.map(r => `<span class="pchip">${esc(innerWidth < 600 ? r.p.replace(/^(\S)\S*\s/, '$1. ') : r.p)} <span class="muted" style="font-size:12px">${SEAS[r.si].slice(2)}</span><button type="button" data-k="${esc(key(r))}" aria-label="Remove ${esc(r.p)} ${SEAS[r.si]}">×</button></span>`).join('')}</div>` : '<span class="muted hint">Tick up to 3 players in the table.</span>') +
+    (P.length ? '<button type="button" class="clrbtn" id="cmp-clear">Clear</button>' : '') + `<button type="button" class="cmpbtn" id="cmp-go"${P.length < 2 ? ' disabled' : ''}>Compare</button>`;
+  tr.querySelectorAll('.pchip button').forEach(b => b.onclick = () => { CMP.picks = CMP.picks.filter(x => key(x) !== b.dataset.k); drawCompare(); ($('#tray .pchip button') || $('#cmp-go')).focus(); });
+  if ($('#cmp-clear')) $('#cmp-clear').onclick = () => { CMP.picks = []; CMP.open = false; $('#cmp-panel').hidden = true; drawCompare(); $('#cmp-go').focus(); };
+  $('#cmp-go').onclick = () => { CMP.open = true; drawPanel(); $('#cmp-panel').scrollIntoView({ behavior: rm(), block: 'start' }); $('#cmpp-h').focus(); };
+}
+const CSTATS = [['net', 'Impact (per 100)', f1, r => `${chs(r.ch)} sure he helps`], ['ks', 'Coach trust (crunch-time share)', p0], ['pa', 'Points added per game', sg2], ['sec', 'How he plays'],
+  ['pts36', 'Points per 36', d1], ['ts', 'True shooting', v => (+v).toFixed(1) + '%'], ['three', 'Shots from three', p0], ['rim', 'Shots at the rim', p0], ['sc', 'Self-created makes', p0], ['ast', 'Assists per 36', d1], ['tov', 'Turnovers per 36', d1], ['fd', 'Fouls drawn per 36', d1]];
+function drawPanel() {
+  const P = CMP.picks, box = $('#cmp-panel'); box.hidden = false;
+  if (P.length < 2) { box.innerHTML = `<h2 id="cmpp-h" tabindex="-1">Side by side</h2><p class="muted" style="margin-top:6px">Pick at least 2 players to compare.</p>`; return; }
+  const n = P.length, seasons = new Set(P.map(r => r.si)).size;
+  let g = `<div class="corner"></div>` + P.map(r => `<div class="ch"><button type="button" class="pl" data-p="${esc(r.p)}" data-si="${r.si}">${esc(r.p)}</button><span class="muted" style="font-size:13px">${SEAS[r.si]} · ${esc(r.t)} · ${r.m.toLocaleString()} bench min</span><span class="verdict" style="font-size:13px">${dotKey(r)}${VERDICT[kind(r)]}</span></div>`).join('');
+  CSTATS.forEach(([k, label, f, sub]) => {
+    if (k === 'sec') { g += `<div class="sec">${label}</div>`; return; }
+    g += `<div class="sl">${label}</div>` + P.map(r => { const v = r[k], p = pctOf(r.si, k, v);
+      return `<div><div class="cv"><b>${v == null ? '—' : f(v)}</b>${p == null ? '' : `<span class="pb" role="img" aria-label="${p}th percentile"><i style="width:${p}%"></i></span><span class="pn">${p}</span>`}${sub ? `<span class="sub">${sub(r)}</span>` : ''}</div></div>`; }).join('');
+  });
+  box.innerHTML = `<h2 id="cmpp-h" tabindex="-1">Side by side</h2><p class="muted" style="margin-top:2px">Bar and small number = percentile among ${seasons > 1 ? 'each player’s own season’s' : 'that season’s'} bench players with 500+ bench minutes (higher = more of it, which is not always better: e.g. turnovers).</p>
+  <div class="cgrid" style="--n:${n}">${g}</div>
+  <p class="muted foot">How he plays describes his style, not whether he helps. — = under 500 bench minutes. Players can come from different seasons.</p>`;
+  box.querySelectorAll('.pl').forEach(b => b.onclick = () => openProfile(b.dataset.p, +b.dataset.si));
+}
+function openProfile(p, si) {
+  S.player = p; S.si = si; $('#f-season').value = si;
+  setView('players', true); $('#player').scrollIntoView({ behavior: rm(), block: 'start' });
+}
+function setView(v, keep) {
+  S.view = v;
+  $('#view').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
+  render(); if (!keep) window.scrollTo({ top: 0, behavior: rm() });
+}
+function render() {
+  const v = S.view, pl = v === 'players';
+  $('#v-players').hidden = !pl; $('#player').hidden = !pl; $('#v-teams').hidden = v !== 'teams'; $('#v-compare').hidden = v !== 'compare'; $('#l-min').hidden = v === 'teams';
+  if (pl) { drawList(); drawScatter(); drawPlayer(); } else if (v === 'teams') { drawTeamList(); drawTeams(); } else drawCompare();
+}
+Promise.all(['data.json', 'playoffs.json', 'teams.json'].map(f => fetch(f).then(r => { if (!r.ok) throw new Error(f); return r.json(); }))).then(([d, po, tm]) => {
+  D = d; SEAS = d.seasons;
+  ROWS = d.rows.map(a => Object.fromEntries(d.cols.map((c, i) => [c, a[i]])));
+  ROWS.forEach(r => (BY[r.p] = BY[r.p] || []).push(r));
+  po.rows.forEach(a => { const x = Object.fromEntries(po.cols.map((c, i) => [c, a[i]])); x.out = x.po < po.ev.out_below_mpg; PO[x.p + '|' + x.si] = x; (POTEAMS[x.si] = POTEAMS[x.si] || new Set()).add(x.t); });
+  POEV = po.ev;
+  TEAMS = tm.rows.map(a => Object.fromEntries(tm.cols.map((c, i) => [c, a[i]])));
+  const e = POEV, t = e.tiers;
+  $('#why').innerHTML = `<b>Why late-game trust matters:</b> ${Math.round(t.low)}% of bench players with little crunch time (under ${Math.round(e.cut[0])}%) dropped out of the playoff rotation, vs. ${Math.round(t.high)}% of those with the most (over ${Math.round(e.cut[1])}%).`;
+  $('#n-po').textContent = `Minutes per game in the regular season, then in the playoffs; under 5 a game = out of the rotation. Late-game trust predicts it: ${Math.round(t.low)}% of low-trust bench players dropped out vs. ${Math.round(t.high)}% of high-trust ones (${e.n} bench players on playoff teams).`;
+  S.si = SEAS.indexOf('2023-24'); S.player = 'Naz Reid';
+  $('#f-season').innerHTML = SEAS.map((s, i) => `<option value="${i}"${i === S.si ? ' selected' : ''}>${s}</option>`).join('');
+  const teams = [...new Set(ROWS.map(r => r.t).filter(Boolean))].sort();
+  $('#f-team').innerHTML = '<option value="ALL">All teams</option>' + teams.map(t => `<option>${esc(t)}</option>`).join('');
+  $('#f-season').onchange = e => { S.si = +e.target.value; render(); };
+  $('#f-team').onchange = e => { S.team = e.target.value; render(); };
+  $('#f-min').onchange = e => { S.min = +e.target.value; render(); };
+  const vb = [...$('#view').querySelectorAll('button')];
+  vb.forEach((b, i) => { b.onclick = () => setView(b.dataset.v); b.onkeydown = e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); const nb = vb[(i + d + vb.length) % vb.length]; setView(nb.dataset.v); nb.focus(); } }; });
+  $('#cmp-q').oninput = e => { CMP.q = e.target.value; if (CMP.data) drawCompare(); };
+  const gb = [...$('#cmp-grp').querySelectorAll('button')];
+  gb.forEach(b => b.onclick = () => { CMP.group = b.dataset.g; gb.forEach(x => x.setAttribute('aria-pressed', x === b)); drawCompare(); });
+  render();
+  const redraw = () => { if (S.view === 'players') { drawScatter(); drawPlayer(); } else if (S.view === 'teams') drawTeams(); };
+  let lastW = 0; const wrapEl = document.querySelector('.wrap');
+  new ResizeObserver(() => { if (wrapEl.clientWidth === lastW) return; lastW = wrapEl.clientWidth; redraw(); }).observe(wrapEl);
+  // redraw SVG colors when the viewer flips light/dark
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
+  new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+}).catch(() => document.querySelector('.wrap').insertAdjacentHTML('beforeend', '<p class="card">Could not load the data files.</p>'));
+}
+</script>
+</body>
+</html>

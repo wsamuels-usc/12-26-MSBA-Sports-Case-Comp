@@ -1,0 +1,6 @@
+# local data and outputs (too large for GitHub)
+*.csv.gz
+*.db
+*.pkl
+work/
+__pycache__/

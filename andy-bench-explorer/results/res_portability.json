@@ -1,0 +1,119 @@
+{
+ "table": [
+  {
+   "group": "bench, new team",
+   "n": 278,
+   "r_rating": 0.199,
+   "r_raw_bench_net": 0.086,
+   "slope_rating": 0.57,
+   "slope_ci90": [
+    0.33,
+    0.87
+   ],
+   "avg_next_minus_rating": -0.75,
+   "gap_ci90": [
+    -1.2,
+    -0.29
+   ],
+   "avg_raw_bench_net": -0.68,
+   "avg_next_impact": -1.07
+  },
+  {
+   "group": "bench, same team (baseline)",
+   "n": 422,
+   "r_rating": 0.24,
+   "r_raw_bench_net": 0.249,
+   "slope_rating": 0.66,
+   "slope_ci90": [
+    0.44,
+    0.88
+   ],
+   "avg_next_minus_rating": 0.67,
+   "gap_ci90": [
+    0.27,
+    1.06
+   ],
+   "avg_raw_bench_net": 1.19,
+   "avg_next_impact": 0.9
+  },
+  {
+   "group": "promoted, new team",
+   "n": 54,
+   "r_rating": 0.488,
+   "r_raw_bench_net": 0.389,
+   "slope_rating": 1.22,
+   "slope_ci90": [
+    0.76,
+    1.67
+   ],
+   "avg_next_minus_rating": -0.03,
+   "gap_ci90": [
+    -0.82,
+    0.81
+   ],
+   "avg_raw_bench_net": 1.62,
+   "avg_next_impact": 0.25
+  },
+  {
+   "group": "promoted, same team",
+   "n": 98,
+   "r_rating": 0.254,
+   "r_raw_bench_net": 0.263,
+   "slope_rating": 0.7,
+   "slope_ci90": [
+    0.23,
+    1.21
+   ],
+   "avg_next_minus_rating": 0.82,
+   "gap_ci90": [
+    0.14,
+    1.53
+   ],
+   "avg_raw_bench_net": 0.19,
+   "avg_next_impact": 0.8
+  },
+  {
+   "group": "ALL promoted",
+   "n": 152,
+   "r_rating": 0.327,
+   "r_raw_bench_net": 0.29,
+   "slope_rating": 0.87,
+   "slope_ci90": [
+    0.47,
+    1.24
+   ],
+   "avg_next_minus_rating": 0.55,
+   "gap_ci90": [
+    0.03,
+    1.08
+   ],
+   "avg_raw_bench_net": 0.65,
+   "avg_next_impact": 0.63
+  },
+  {
+   "group": "ALL moved team",
+   "n": 415,
+   "r_rating": 0.29,
+   "r_raw_bench_net": 0.177,
+   "slope_rating": 0.8,
+   "slope_ci90": [
+    0.58,
+    1.03
+   ],
+   "avg_next_minus_rating": -0.77,
+   "gap_ci90": [
+    -1.13,
+    -0.39
+   ],
+   "avg_raw_bench_net": 0.01,
+   "avg_next_impact": -0.86
+  }
+ ],
+ "promoted_raw_vs_adj": {
+  "raw_bench_t": 0.39,
+  "raw_start_t1": -1.25,
+  "rating_t": 0.03,
+  "adj_t1": 0.22,
+  "n": 152
+ }
+}

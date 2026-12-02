@@ -1,0 +1,46 @@
+{
+ "margin_pre": {
+  "r2_starters_only": 0.555,
+  "r2_with_bench": 0.593,
+  "coef_start": 0.965,
+  "se_start": 0.052,
+  "coef_bench": 0.857,
+  "se_bench": 0.15
+ },
+ "win_pct_pre": {
+  "r2_starters_only": 0.572,
+  "r2_with_bench": 0.603,
+  "coef_start": 0.03,
+  "se_start": 0.002,
+  "coef_bench": 0.024,
+  "se_bench": 0.004
+ },
+ "margin_cur": {
+  "r2_starters_only": 0.837,
+  "r2_with_bench": 0.931,
+  "coef_start": 1.059,
+  "se_start": 0.021,
+  "coef_bench": 1.266,
+  "se_bench": 0.057
+ },
+ "win_pct_cur": {
+  "r2_starters_only": 0.819,
+  "r2_with_bench": 0.885,
+  "coef_start": 0.032,
+  "se_start": 0.001,
+  "coef_bench": 0.032,
+  "se_bench": 0.002
+ },
+ "sd": {
+  "start_pre": 3.45,
+  "bench_pre": 1.2,
+  "start_cur": 3.65,
+  "bench_cur": 1.32
+ },
+ "yoy": {
+  "bench": 0.55,
+  "start": 0.672
+ },
+ "corr_start_bench_pre": 0.366,
+ "wins_per_point_margin": 2.39
+}

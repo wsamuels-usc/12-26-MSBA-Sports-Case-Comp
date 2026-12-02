@@ -1,0 +1,25 @@
+season,model,players,confident_75,confident_90,median_sd
+2014-15,one season,181,71,16,2.29
+2014-15,season + 5 prior seasons (0.75/yr),181,71,16,2.29
+2015-16,one season,181,67,15,2.33
+2015-16,season + 5 prior seasons (0.75/yr),181,88,29,1.9
+2016-17,one season,192,58,11,2.34
+2016-17,season + 5 prior seasons (0.75/yr),192,89,32,1.69
+2017-18,one season,185,63,17,2.38
+2017-18,season + 5 prior seasons (0.75/yr),185,101,53,1.54
+2018-19,one season,175,51,12,2.36
+2018-19,season + 5 prior seasons (0.75/yr),175,93,45,1.41
+2019-20,one season,155,44,9,2.44
+2019-20,season + 5 prior seasons (0.75/yr),155,89,46,1.32
+2020-21,one season,159,48,5,2.47
+2020-21,season + 5 prior seasons (0.75/yr),159,82,43,1.39
+2021-22,one season,186,61,17,2.43
+2021-22,season + 5 prior seasons (0.75/yr),186,107,56,1.38
+2022-23,one season,189,63,12,2.42
+2022-23,season + 5 prior seasons (0.75/yr),189,102,49,1.4
+2023-24,one season,179,77,23,2.44
+2023-24,season + 5 prior seasons (0.75/yr),179,99,61,1.37
+2024-25,one season,174,65,15,2.43
+2024-25,season + 5 prior seasons (0.75/yr),174,101,57,1.4
+2025-26,one season,195,59,17,2.6
+2025-26,season + 5 prior seasons (0.75/yr),195,106,62,1.48

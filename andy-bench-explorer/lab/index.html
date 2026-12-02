@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chart lab — Bench explorer ideas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Chart lab: same hardwood system as the Bench explorer (staging). Ball orange = header chrome only, never in a chart.
+   Data colors: helps blue / hurts crimson / not-sure hollow ring. Categories (score state, shot zone, series): teal / ochre / purple.
+   Heat maps: one brown ramp (sequential) or crimson-paper-blue (diverging, 0 = average). */
+:root{color-scheme:light dark;
+--wood:light-dark(#e6d0a8,#211912);--wood2:light-dark(#dfc79c,#1b140e);--seam:light-dark(rgba(110,72,30,.16),rgba(0,0,0,.45));--grain:light-dark(rgba(110,72,30,.035),rgba(255,230,190,.018));
+--card:light-dark(#fdf8ef,#2b2119);--soft:light-dark(#f7eedf,#33271d);--sel:light-dark(#f2e2c4,#3a2c20);
+--ink:light-dark(#2b1d12,#f6ecdc);--ink2:light-dark(#5f4a37,#cdb89c);
+--line:light-dark(#d8c29d,#45362a);--grid:light-dark(#efe4d2,#352a21);--court:light-dark(#9a7550,#8f7358);--courtfaint:light-dark(#e9dbc3,#3b2e23);
+--help:light-dark(#1d63b8,#6cb0f7);--hurt:light-dark(#c0303c,#f2737b);--unsure:light-dark(#8a7762,#a08d77);--unsurefill:light-dark(#fdf8ef,#2b2119);
+--dim:light-dark(#d5c6ae,#54443a);--bar:light-dark(#dccbb0,#4a3b2e);--ball:light-dark(#e2701d,#f28a3b);--focus:light-dark(#b4520f,#f39a4d);
+--c1:light-dark(#1f7a6c,#4fc3ae);--c2:light-dark(#9a6a1f,#d6a64f);--c3:light-dark(#6b4fa3,#b39ce8);--seqhi:light-dark(#4a2f17,#f3dcb4);
+--shadow:light-dark(0 1px 0 rgba(110,72,30,.10),0 1px 0 rgba(0,0,0,.4));
+--cond:"Barlow Condensed","Arial Narrow",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--wood)}
+body{margin:0;color:var(--ink);font:15px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;min-height:100vh;background-color:var(--wood);
+ background-image:repeating-linear-gradient(90deg,transparent 0 2px,var(--grain) 2px 3px,transparent 3px 9px),repeating-linear-gradient(90deg,transparent 0 119px,var(--seam) 119px 120px),repeating-linear-gradient(90deg,transparent 0 120px,var(--wood2) 120px 240px,transparent 240px 480px,var(--wood2) 480px 600px)}
+h1,h2,h3{font-family:var(--cond);margin:0;letter-spacing:.01em}
+h1{font-size:40px;line-height:1;font-weight:700;text-transform:uppercase;display:flex;align-items:center;gap:12px}
+h2{font-size:24px;line-height:1.15;font-weight:700;text-transform:uppercase}
+h3{font-size:21px;line-height:1.15;font-weight:700}
+p{margin:0}.muted{color:var(--ink2);font-size:14px}
+.wrap{max-width:1240px;margin:0 auto;padding:28px max(3vw,14px) 48px;display:flex;flex-direction:column;gap:18px}
+header .muted{margin-top:6px;font-size:16px;color:var(--ink)}
+.ball{width:34px;height:34px;flex:none}
+.halfcourt{position:relative;height:26px;background:linear-gradient(var(--court),var(--court)) center/100% 1.5px no-repeat;opacity:.8}.halfcourt span{position:absolute;left:50%;top:0;width:26px;height:26px;margin-left:-13px;border:1.5px solid var(--court);border-radius:50%}
+.controls{position:sticky;top:0;z-index:5;background:var(--wood);padding:10px 0;border-bottom:1.5px solid var(--court);display:flex;flex-direction:column;gap:10px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end}
+label,.ctl{display:flex;flex-direction:column;gap:4px;font:600 13px/1.2 var(--cond);letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+select,input{font:500 16px Barlow,system-ui,sans-serif;min-height:44px;border:1px solid var(--court);border-radius:8px;color:var(--ink);background-color:var(--card)}
+input{padding:0 12px;width:220px}
+select{padding:0 34px 0 12px;appearance:none;background:var(--card) no-repeat right 12px center/12px 8px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%239a7550' stroke-width='2'/%3E%3C/svg%3E")}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chips .lab{font:600 13px var(--cond);letter-spacing:.06em;text-transform:uppercase;margin-right:4px}
+.chip{min-height:44px;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);padding:0 14px;font:600 16px/1 var(--cond);letter-spacing:.02em}
+.chip:hover{background:var(--soft)}.chip[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.count{font-size:14px;color:var(--ink2);margin-left:auto}
+.msg{font-size:13px;color:var(--ink2);min-height:1em}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:16px 18px}
+.idea{display:flex;flex-direction:column;gap:8px;scroll-margin-top:170px}
+.ihead{display:flex;gap:10px;align-items:baseline}
+.iid{flex:none;font:700 18px var(--cond);color:var(--ink2);font-variant-numeric:tabular-nums}
+.badges{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+.b{font:600 13px/1 var(--cond);letter-spacing:.06em;text-transform:uppercase;border-radius:12px;padding:5px 9px;border:1px solid var(--court);color:var(--ink)}
+.b.holds{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.uses{color:var(--ink2);font-size:13px;margin-left:4px}
+.reason{font-size:14px;background:var(--soft);border-radius:8px;padding:8px 10px}
+.q{font-size:14px;color:var(--ink2);font-style:italic}
+.fig{position:relative;min-height:340px}
+.fig svg{display:block;width:100%;overflow:visible}
+.fig text{font-family:Barlow,system-ui,sans-serif}
+.fig .note{font-size:13px;color:var(--ink2);margin-bottom:4px}
+.fig .empty{display:flex;align-items:center;justify-content:center;min-height:300px;color:var(--ink2);font-size:15px;text-align:center;border:1px dashed var(--line);border-radius:8px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--ink);margin:0 0 4px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none}
+.sw.sq{border-radius:2px}.sw.ring{background:var(--unsurefill)!important;border:2px solid var(--unsure)}
+.ramp{display:inline-block;width:70px;height:10px;border-radius:2px;vertical-align:-1px}
+.take{font-size:15px;font-weight:500;margin-top:auto;padding-top:6px;border-top:1px solid var(--grid)}
+details{font-size:14px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font:600 16px var(--cond);letter-spacing:.03em;color:var(--ink);list-style:none}summary::-webkit-details-marker{display:none}
+summary::before{content:'+';display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border:1.5px solid var(--court);border-radius:50%;font:700 15px/1 Barlow,system-ui,sans-serif}details[open] summary::before{content:'−'}
+details p{color:var(--ink2);margin-bottom:6px}
+.tbl{max-height:360px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font:600 12px/1.15 var(--cond);letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);text-align:left;padding:6px 5px;border-bottom:2px solid var(--court);position:sticky;top:0;background:var(--card)}
+td{padding:5px;border-bottom:1px solid var(--grid);vertical-align:middle}
+td.r,th.r{text-align:right;white-space:nowrap}
+td.r{font:600 16px var(--cond);font-variant-numeric:tabular-nums}
+tr.on{background:var(--sel)}
+.small{font-size:12px;color:var(--ink2)}
+.pbar{display:inline-block;height:6px;border-radius:3px;background:var(--ink2);vertical-align:middle;margin-left:6px}
+.pcell{display:flex;align-items:center;justify-content:flex-end;gap:6px;white-space:nowrap}
+.pcell .pp{font:500 12px Barlow,system-ui,sans-serif;color:var(--ink2);width:30px;text-align:right}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.pick input{width:200px}
+.chipstat{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chipstat div{background:var(--soft);border-radius:8px;padding:6px 10px;font-size:13px}
+.chipstat b{font:700 20px var(--cond);display:block}
+.rejected ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px}
+.rejected li{border-top:1px solid var(--grid);padding-top:8px}
+.rejected b{font:700 17px var(--cond)}
+.rejected span{display:block;font-size:14px;color:var(--ink2)}
+.tip{position:fixed;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--court);border-radius:8px;padding:7px 10px;font-size:13px;line-height:1.45;box-shadow:0 6px 18px rgba(40,20,5,.18);max-width:300px;z-index:20}
+.tip b{font:700 15px var(--cond)}
+[hidden]{display:none!important}
+@media(max-width:860px){.grid{grid-template-columns:1fr}.rejected ul{grid-template-columns:1fr}}
+@media(max-width:600px){#c-35_player_compare .pbar{display:none}#c-35_player_compare td.r{font-size:15px}#c-35_player_compare td{padding:5px 3px}#c-35_player_compare th{white-space:normal;padding:6px 3px}#c-35_player_compare .pcell{gap:3px}#c-35_player_compare .pcell .pp{width:22px}h1{font-size:32px}.ball{width:28px;height:28px}.card{padding:14px 12px}.controls{position:static}
+ .bar label{flex:1 1 140px}.bar select,.bar input{width:100%}.chip{padding:0 11px;font-size:15px}.count{margin-left:0;flex-basis:100%}.pick input{width:100%}.idea{scroll-margin-top:10px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1><svg class="ball" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="var(--ball)"/><g fill="none" stroke="#3a1e08" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><path d="M2 20h36M20 2v36M7.5 7.5c6 5 6 20 0 25M32.5 7.5c-6 5-6 20 0 25"/></g></svg>Chart lab</h1>
+<p class="muted">Every chart idea from the overnight run. Pick the ones worth adding to the Bench explorer.</p>
+</header>
+
+<div class="controls" role="region" aria-label="Selections and filters">
+<div class="bar">
+<label>Season<select id="f-season"></select></label>
+<label>Team<select id="f-team"></select></label>
+<label>Player<input id="f-player" list="players" autocomplete="off" spellcheck="false" value="Naz Reid" aria-describedby="p-msg"></label>
+<p class="msg" id="p-msg" aria-live="polite"></p>
+</div>
+<div class="bar">
+<div class="chips" role="group" aria-label="Filter by perspective" id="ch-persp"><span class="lab">View</span></div>
+<div class="chips" role="group" aria-label="Filter by label" id="ch-label"><span class="lab">Label</span></div>
+<p class="count" id="count" aria-live="polite"></p>
+</div>
+</div>
+<datalist id="players"></datalist>
+
+<section aria-labelledby="h-rec"><h2 id="h-rec" style="margin-bottom:10px">Recommended by the analyst</h2><div class="grid" id="g-rec"></div></section>
+<div class="halfcourt" aria-hidden="true"><span></span></div>
+<section aria-labelledby="h-all"><h2 id="h-all" style="margin-bottom:10px">All other ideas</h2><div class="grid" id="g-all"></div></section>
+<section class="card rejected" aria-labelledby="h-rej"><h2 id="h-rej" style="margin-bottom:4px">Tested and rejected</h2><p class="muted" style="margin-bottom:10px">Checked overnight and dropped: the player-level number does not repeat, so a chart would show noise.</p><ul id="rej"></ul></section>
+<p class="muted">Bench = not in that game's first five. Regular season unless noted (ideas 23 and 27 are playoffs). Impact = recent-level rating, points per 100 possessions vs. an average player. Role stats describe how a player plays, not how good he is.</p>
+</div>
+<div class="tip" id="tip" hidden></div>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sg = (n, d = 1) => n == null || isNaN(n) ? '—' : (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toFixed(d);
+const fx = (n, d = 1) => n == null || isNaN(n) ? '—' : (n < 0 ? '−' : '') + Math.abs(n).toFixed(d);
+const pc = (n, d = 0) => n == null ? '—' : (+n).toFixed(d) + '%';
+const probe = document.createElement('i'); probe.hidden = true; document.body.appendChild(probe);
+const CC = {}; let ccKey = '';
+const css = v => { const k = document.documentElement.dataset.theme + matchMedia('(prefers-color-scheme: dark)').matches; if (k !== ccKey) { for (const x in CC) delete CC[x]; ccKey = k; }
+  if (!(v in CC)) { probe.style.color = `var(${v})`; CC[v] = getComputedStyle(probe).color; } return CC[v]; };
+const rgb = s => s.match(/[\d.]+/g).slice(0, 3).map(Number);
+const mix = (a, b, t) => { const A = rgb(a), B = rgb(b); t = Math.max(0, Math.min(1, t)); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`; };
+const seq = t => mix(css('--card'), css('--seqhi'), .06 + .94 * t);
+const div = t => t >= 0 ? mix(css('--card'), css('--help'), Math.min(1, t)) : mix(css('--card'), css('--hurt'), Math.min(1, -t));
+const lin = (d0, d1, r0, r1) => v => r0 + (v - d0) / ((d1 - d0) || 1) * (r1 - r0);
+function nice(lo, hi, n = 5) { if (lo === hi) { lo -= 1; hi += 1; } const raw = (hi - lo) / n, p = Math.pow(10, Math.floor(Math.log10(raw))), st = [1, 2, 2.5, 5, 10].map(x => x * p).find(x => x >= raw);
+  const a = Math.floor(lo / st) * st, b = Math.ceil(hi / st) * st, t = []; for (let v = a; v <= b + st / 1e6; v += st) t.push(+v.toFixed(6)); return { lo: a, hi: b, t }; }
+const ext = (a, pad = 0) => { const v = a.filter(x => x != null && !isNaN(x)); const lo = Math.min(...v), hi = Math.max(...v), p = (hi - lo || 1) * pad; return [lo - p, hi + p]; };
+const median = a => { const b = a.filter(v => v != null).sort((x, y) => x - y); return b.length ? (b.length % 2 ? b[(b.length - 1) / 2] : (b[b.length / 2 - 1] + b[b.length / 2]) / 2) : 0; };
+const last = n => n.split(' ').slice(-1)[0];
+const sn = (n, W) => W < 420 ? String(n).replace(/^(\S)\S*\s/, '$1. ') : n; // short name on phones
+const fitLW = (W, want, labels, cw = 6.9) => Math.max(want || 0, Math.min(W * .46, Math.max(...labels.map(l => String(l).length)) * cw + 14));
+const lum = c => { const [r, g, b] = rgb(c).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+const SEASONS = ['2014-15','2015-16','2016-17','2017-18','2018-19','2019-20','2020-21','2021-22','2022-23','2023-24','2024-25','2025-26'];
+const TEAMS = ['ATL','BKN','BOS','CHA','CHI','CLE','DAL','DEN','DET','GSW','HOU','IND','LAC','LAL','MEM','MIA','MIL','MIN','NOP','NYK','OKC','ORL','PHI','PHX','POR','SAC','SAS','TOR','UTA','WAS'];
+const S = { season: '2023-24', team: 'MIN', player: 'Naz Reid', p2: 'Malik Monk', p3: 'Payton Pritchard', persp: 'all', label: 'all' };
+const PERSP = { coach: 'Coach', gm: 'GM', exec: 'Executive', game: 'Game', role: 'Player role' };
+const LABEL = { 'holds up': 'Holds up', descriptive: 'Descriptive' };
+const PLAYERS = new Set();
+
+// ---------- data helpers
+const CACHE = {};
+const load = id => CACHE[id] || (CACHE[id] = fetch(`ideas/${id}.json`).then(r => { if (!r.ok) throw new Error(id); return r.json(); }));
+const objs = t => t._o || (t._o = t.rows.map(r => Object.fromEntries(t.cols.map((c, i) => [c, r[i]]))));
+// some team tables carry two rows per team-season (they look like home/away halves: 41 games each); combine them
+function teamRows(t, sum = [], w = {}) {
+  if (t._m) return t._m; const o = objs(t), g = new Map();
+  o.forEach(r => { const k = r.season + '|' + r.team; if (!g.has(k)) g.set(k, []); g.get(k).push(r); });
+  if (g.size === o.length) return (t._m = o);
+  return (t._m = [...g.values()].map(rs => { const m = { ...rs[0] };
+    t.cols.forEach(c => { if (c === 'season' || c === 'team' || typeof rs[0][c] !== 'number') return;
+      if (sum.includes(c)) m[c] = rs.reduce((a, r) => a + r[c], 0);
+      else if (w[c]) { const W = rs.reduce((a, r) => a + r[w[c]], 0); m[c] = rs.reduce((a, r) => a + r[c] * r[w[c]], 0) / (W || 1); }
+      else m[c] = rs.reduce((a, r) => a + r[c], 0) / rs.length; });
+    return m; }));
+}
+function seasonOf(rows, key = 'season') { const have = [...new Set(rows.map(r => r[key]))].sort(); if (have.includes(S.season)) return { s: S.season, note: '' };
+  const s = have.filter(x => x <= S.season).pop() || have[0]; return { s, note: `No data for ${S.season}; showing ${s}.` }; }
+const note = t => t ? `<p class="note">${esc(t)}</p>` : '';
+const empty = t => `<div class="empty">${esc(t)}</div>`;
+const legend = items => `<div class="legend">${items.map(([c, t, cls = '']) => `<span><i class="sw ${cls}" style="background:${c}"></i>${esc(t)}</span>`).join('')}</div>`;
+const addPlayers = names => names.forEach(n => PLAYERS.add(n));
+
+// ---------- SVG primitives
+const T = (x, y, s, o = {}) => `<text x="${x}" y="${y}" font-size="${o.fs || 12}"${o.a ? ` text-anchor="${o.a}"` : ''}${o.w ? ` font-weight="${o.w}"` : ''} fill="${o.c || css('--ink2')}"${o.halo ? ` paint-order="stroke" stroke="${css('--card')}" stroke-width="4"` : ''}${o.tr ? ` transform="${o.tr}"` : ''} pointer-events="none">${s}</text>`;
+const svgOpen = (W, H, aria) => `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(aria)}">`;
+function axes(W, H, m, X, Y, xt, yt, o = {}) {
+  let h = '';
+  yt.t.forEach(v => { h += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css('--grid')}"/>` + T(m.l - 6, Y(v) + 4, (o.yf || String)(v), { a: 'end' }); });
+  xt.t.forEach((v, i) => { if (o.xskip && i % o.xskip) return; h += T(X(v), H - m.b + 16, (o.xf || String)(v), { a: 'middle' }); });
+  if (o.yl) h += T(m.l - 6, m.t - 10, '↑ ' + esc(o.yl), { w: 600 });
+  if (o.xl) h += T(W - m.r, H - 4, esc(o.xl) + ' →', { a: 'end', w: 600 });
+  return h;
+}
+// place text labels next to points, skipping ones that would collide
+function labels(items, W, m) { const boxes = []; let h = '';
+  items.forEach(it => { const w = it.t.length * (it.sel ? 7.2 : 6.4) + 4;
+    for (const side of [1, -1]) { const lx = side > 0 ? it.x + 9 : it.x - 9 - w; if (lx < m.l - 4 || lx + w > W - m.r + 4) continue;
+      const hit = boxes.some(b => lx < b[0] + b[2] && lx + w > b[0] && Math.abs(it.y - b[1]) < 14);
+      if (!hit || it.sel) { boxes.push([lx, it.y, w]); h += T(lx, it.y + 4, esc(it.t), { w: it.sel ? 700 : 600, c: it.sel ? css('--ink') : css('--ink2'), halo: 1, fs: it.sel ? 13 : 12 }); break; } } });
+  return h; }
+// fig.svgpts: [{x,y,tip}] in px for nearest-point tooltips
+function finish(fig, html, pts) { fig.innerHTML = html; const svg = fig.querySelector('svg'); if (svg && pts) svg._pts = pts; }
+
+function scatter(fig, o) {
+  const W = fig.clientWidth, H = o.H || 320, m = { l: 42, r: 12, t: 26, b: 34 };
+  const cl = (d, a) => Math.min(...a) >= 0 ? [Math.max(0, d[0]), d[1]] : d;
+  const xd = o.xd || cl(ext(o.pts.map(p => p.x), .05), o.pts.map(p => p.x)), yd = o.yd || cl(ext(o.pts.map(p => p.y), .08), o.pts.map(p => p.y));
+  const xt = nice(xd[0], xd[1], W < 420 ? 4 : 6), yt = nice(yd[0], yd[1], 5);
+  const X = lin(xt.lo, xt.hi, m.l, W - m.r), Y = lin(yt.lo, yt.hi, H - m.b, m.t);
+  let h = svgOpen(W, H, o.aria) + axes(W, H, m, X, Y, o.xt || xt, o.yt || yt, o) + (o.extra ? o.extra(X, Y, W, H, m) : '');
+  if (o.box) h += `<rect x="${X(o.box[0])}" y="${Y(o.box[3])}" width="${X(o.box[1]) - X(o.box[0])}" height="${Y(o.box[2]) - Y(o.box[3])}" fill="${css('--soft')}" stroke="${css('--line')}"/>`;
+  (o.refs || []).forEach(r => { if (r.x != null) h += `<line x1="${X(r.x)}" x2="${X(r.x)}" y1="${m.t}" y2="${H - m.b}" stroke="${css('--court')}" stroke-width="1.5"${r.dash ? ' stroke-dasharray="4 3"' : ''}/>` + (r.t ? T(X(r.x) + 4, m.t + 10, esc(r.t), { fs: 11, halo: 1 }) : '');
+    if (r.y != null) h += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(r.y)}" y2="${Y(r.y)}" stroke="${css('--court')}" stroke-width="1.5"${r.dash ? ' stroke-dasharray="4 3"' : ''}/>` + (r.t ? T(W - m.r, Y(r.y) - 5, esc(r.t), { fs: 11, a: 'end', halo: 1 }) : '');
+    if (r.line) { const [a, b] = r.line; h += `<line x1="${X(xt.lo)}" x2="${X(xt.hi)}" y1="${Y(a + b * xt.lo)}" y2="${Y(a + b * xt.hi)}" stroke="${css('--court')}" stroke-width="1.5" stroke-dasharray="5 4"/>` + (r.t ? T(X(xt.hi) - 4, Y(a + b * xt.hi) - 6, esc(r.t), { fs: 11, a: 'end', halo: 1 }) : ''); } });
+  const pts = o.pts.slice().sort((a, b) => (a.z || 0) - (b.z || 0)), px = [];
+  pts.forEach(p => { const cx = X(p.x), cy = Y(p.y); if (p.sel) h += `<circle cx="${cx}" cy="${cy}" r="11" fill="none" stroke="${css('--ink')}" stroke-width="2"/>`;
+    h += `<circle cx="${cx}" cy="${cy}" r="${p.r || 4}" fill="${p.f}" stroke="${p.s || css('--card')}" stroke-width="${p.sw || 1}"${p.op ? ` opacity="${p.op}"` : ''}/>`; px.push({ x: cx, y: cy, tip: p.tip }); });
+  h += labels(o.pts.filter(p => p.label).sort((a, b) => (b.sel ? 1 : 0) - (a.sel ? 1 : 0)).map(p => ({ x: X(p.x), y: Y(p.y), t: p.label, sel: p.sel })), W, m);
+  finish(fig, (o.pre || '') + h + '</svg>' + (o.post || ''), px);
+}
+// horizontal bars, optionally stacked: rows [{label, segs:[{v,c,tip,txt}], end, sel}]
+function hbars(fig, o) {
+  const W = fig.clientWidth, lw = fitLW(W, o.lw || 60, o.rows.map(r => r.label)), rh = o.rh || 26, m = { l: lw, r: o.endW || 40, t: o.top || 8, b: 26 }, H = m.t + o.rows.length * rh + m.b;
+  const xd = o.xd || [0, Math.max(...o.rows.map(r => r.segs.reduce((a, s) => a + s.v, 0)))], xt = nice(xd[0], xd[1], W < 420 ? 4 : 5), X = lin(xt.lo, xt.hi, m.l, W - m.r);
+  let h = svgOpen(W, H, o.aria), px = [];
+  xt.t.forEach(v => h += `<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H - m.b}" stroke="${css('--grid')}"/>` + T(X(v), H - m.b + 16, (o.xf || String)(v), { a: 'middle' }));
+  o.rows.forEach((r, i) => { const y = m.t + i * rh; if (r.sel) h += `<rect x="0" y="${y}" width="${W}" height="${rh}" fill="${css('--sel')}"/>`;
+    h += T(lw - 8, y + rh / 2 + 4, esc(r.label), { a: 'end', c: r.sel || r.bold ? css('--ink') : css('--ink2'), w: r.sel || r.bold ? 700 : 500, fs: 13 });
+    let x0 = X(0); r.segs.forEach(s => { const w = X(s.v) - X(0); if (w <= 0) return; h += `<rect x="${x0}" y="${y + 5}" width="${Math.max(0, w - (r.segs.length > 1 ? 1 : 0))}" height="${rh - 10}" fill="${s.c}" rx="2"/>`;
+      if (s.txt && w > 30) h += T(x0 + w / 2, y + rh / 2 + 4, s.txt, { a: 'middle', c: s.tc || (lum(s.c) > .3 ? '#1d1712' : '#fff'), fs: 11, w: 600 });
+      px.push({ x: x0 + w / 2, y: y + rh / 2, tip: s.tip, w: w / 2 }); x0 += w; });
+    if (r.end) h += T(x0 + 5, y + rh / 2 + 4, r.end, { fs: 12, c: css('--ink'), w: 600 }); });
+  if (o.ref) h += `<line x1="${X(o.ref.v)}" x2="${X(o.ref.v)}" y1="${m.t - 4}" y2="${H - m.b}" stroke="${css('--court')}" stroke-width="1.5" stroke-dasharray="4 3"/>` + (X(o.ref.v) > W * .6 ? T(X(o.ref.v) - 4, m.t - 6, esc(o.ref.t), { fs: 11, c: css('--ink'), halo: 1, a: 'end' }) : T(X(o.ref.v) + 4, m.t - 6, esc(o.ref.t), { fs: 11, c: css('--ink'), halo: 1 }));
+  finish(fig, (o.pre || '') + h + '</svg>' + (o.post || ''), px);
+}
+// heat map: rows [{label, vals, tips, sel}], color fn
+function heat(fig, o) {
+  const W = fig.clientWidth, lw = fitLW(W, o.lw || 40, o.rows.map(r => r.label), 6.6), n = o.rows[0].vals.length, rh = o.rh || Math.max(9, Math.min(24, ((o.H || 330) - 40) / o.rows.length)), m = { l: lw, r: 6, t: 22, b: 8 };
+  const cw = (W - m.l - m.r) / n, H = m.t + rh * o.rows.length + m.b;
+  let h = svgOpen(W, H, o.aria), px = [];
+  (o.colLabels || []).forEach(([i, t]) => h += T(m.l + (i + .5) * cw, 14, esc(t), { a: 'middle', fs: 11 }));
+  o.rows.forEach((r, j) => { const y = m.t + j * rh;
+    h += T(lw - 6, y + rh / 2 + 4, esc(r.label), { a: 'end', fs: rh < 12 ? 10 : 12, c: r.sel ? css('--ink') : css('--ink2'), w: r.sel ? 700 : 500 });
+    r.vals.forEach((v, i) => { const x = m.l + i * cw; h += `<rect x="${x}" y="${y}" width="${cw + .3}" height="${rh - (rh > 12 ? 1 : 0)}" fill="${v == null ? css('--grid') : o.color(v)}"/>`; px.push({ x: x + cw / 2, y: y + rh / 2, tip: r.tips[i], w: cw / 2, h: rh / 2 }); });
+    if (r.sel) h += `<rect x="${m.l - 1}" y="${y - 1}" width="${W - m.l - m.r + 2}" height="${rh + 1}" fill="none" stroke="${css('--ink')}" stroke-width="2"/>`; });
+  (o.vlines || []).forEach(i => h += `<line x1="${m.l + i * cw}" x2="${m.l + i * cw}" y1="${m.t - 4}" y2="${H - m.b}" stroke="${css('--card')}" stroke-width="2"/>`);
+  finish(fig, (o.pre || '') + h + '</svg>' + (o.post || ''), px);
+}
+// lines on numeric x: series [{name, pts:[[x,y]], c, w, dash, band:[[x,lo,hi]], tip:(x,y)=>html, end}]
+function lines(fig, o) {
+  const W = fig.clientWidth, H = o.H || 300, m = { l: 42, r: o.r || (W < 420 ? 12 : 90), t: 26, b: 30 };
+  const all = o.series.flatMap(s => s.pts.map(p => p[1]).concat((s.band || []).flatMap(b => [b[1], b[2]])));
+  const yd = o.yd || ext(all, .08), xd = o.xd || ext(o.series.flatMap(s => s.pts.map(p => p[0])));
+  const yt = nice(yd[0], yd[1], 5), X = lin(xd[0], xd[1], m.l + 6, W - m.r - 6), Y = lin(yt.lo, yt.hi, H - m.b, m.t);
+  const xt = { t: o.xticks || nice(xd[0], xd[1], 6).t };
+  let h = svgOpen(W, H, o.aria) + axes(W, H, m, X, Y, xt, yt, { ...o, xskip: W < 420 && xt.t.length > 7 ? 2 : 0 }), px = [];
+  (o.shade || []).forEach(s => h += `<rect x="${X(s[0])}" y="${m.t}" width="${Math.max(1, X(s[1]) - X(s[0]))}" height="${H - m.t - m.b}" fill="${s[2]}"/>`);
+  (o.refs || []).forEach(r => h += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(r.y)}" y2="${Y(r.y)}" stroke="${css('--court')}" stroke-width="1.5"${r.dash ? ' stroke-dasharray="4 3"' : ''}/>` + (r.t ? T(m.l + 4, Y(r.y) - 5, esc(r.t), { fs: 11, halo: 1 }) : ''));
+  o.series.forEach(s => { if (s.band) h += `<path d="M${s.band.map(b => X(b[0]) + ',' + Y(b[2])).join('L')}L${s.band.slice().reverse().map(b => X(b[0]) + ',' + Y(b[1])).join('L')}Z" fill="${s.c}" opacity=".13"/>`; });
+  const ends = [];
+  o.series.forEach(s => { h += `<path d="M${s.pts.map(p => X(p[0]) + ',' + Y(p[1])).join('L')}" fill="none" stroke="${s.c}" stroke-width="${s.w || 2.5}"${s.dash ? ` stroke-dasharray="${s.dash}"` : ''} stroke-linejoin="round"/>`;
+    if (s.dots !== false) s.pts.forEach(p => h += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${s.r || 3}" fill="${s.c}" stroke="${css('--card')}" stroke-width="1"/>`);
+    s.pts.forEach(p => px.push({ x: X(p[0]), y: Y(p[1]), tip: s.tip ? s.tip(p) : `<b>${esc(s.name)}</b><br>${p[0]}: ${p[1]}` }));
+    const lp = s.pts[s.pts.length - 1]; if (s.end !== false && W >= 420) ends.push({ y: Y(lp[1]), t: s.name, c: s.c, x: X(lp[0]) }); });
+  ends.sort((a, b) => a.y - b.y).forEach((e, i, a) => { if (i && e.y - a[i - 1].y < 14) e.y = a[i - 1].y + 14; h += T(e.x + 8, e.y + 4, esc(e.t), { c: e.c, w: 700, fs: 12, halo: 1 }); });
+  const lgd = W < 420 && o.series.length > 1 && !o.noLegend ? legend(o.series.map(s => [s.c, s.name])) : '';
+  finish(fig, (o.pre || '') + lgd + h + '</svg>' + (o.post || ''), px);
+}
+// rows of dots with optional range: rows [{label, a, b, lo, hi, tip, sel}]
+function dotrows(fig, o) {
+  const W = fig.clientWidth, lw = fitLW(W, o.lw || 40, o.rows.map(r => r.label), (o.rh || 11) < 14 ? 5.6 : 7), rh = o.rh || 11, m = { l: lw, r: 14, t: 12, b: 32 }, H = m.t + o.rows.length * rh + m.b;
+  const vals = o.rows.flatMap(r => [r.a, r.b, r.lo, r.hi]).concat(o.zero != null ? [o.zero] : []), xd = o.xd || ext(vals, .05), xt = nice(xd[0], xd[1], W < 420 ? 4 : 6), X = lin(xt.lo, xt.hi, m.l, W - m.r);
+  let h = svgOpen(W, H, o.aria), px = [];
+  xt.t.forEach(v => h += `<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H - m.b}" stroke="${css('--grid')}"/>` + T(X(v), H - m.b + 16, (o.xf || String)(v), { a: 'middle' }));
+  if (o.zero != null) h += `<line x1="${X(o.zero)}" x2="${X(o.zero)}" y1="${m.t - 4}" y2="${H - m.b}" stroke="${css('--court')}" stroke-width="1.5"/>`;
+  if (o.xl) h += T(W - m.r, H - 2, esc(o.xl) + ' →', { a: 'end', w: 600 });
+  o.rows.forEach((r, i) => { const y = m.t + i * rh + rh / 2;
+    if (r.sel) h += `<rect x="0" y="${y - rh / 2}" width="${W}" height="${rh}" fill="${css('--sel')}"/>`;
+    h += T(lw - 6, y + 4, esc(r.label), { a: 'end', fs: rh < 14 ? 10 : 13, c: r.sel ? css('--ink') : css('--ink2'), w: r.sel ? 700 : 500 });
+    if (r.lo != null) h += `<line x1="${X(r.lo)}" x2="${X(r.hi)}" y1="${y}" y2="${y}" stroke="${r.sel ? css('--ink') : css('--ink2')}" stroke-width="${rh > 16 ? 3 : 1.5}" stroke-linecap="round"/>`;
+    if (r.b != null && r.a != null) h += `<line x1="${X(r.a)}" x2="${X(r.b)}" y1="${y}" y2="${y}" stroke="${css('--dim')}" stroke-width="2"/>`;
+    if (r.b != null) h += `<circle cx="${X(r.b)}" cy="${y}" r="${o.rb || 3.5}" fill="${css('--card')}" stroke="${o.cb || css('--ink2')}" stroke-width="1.8"/>`;
+    if (r.a != null) h += `<circle cx="${X(r.a)}" cy="${y}" r="${o.ra || 4}" fill="${r.ca || (r.sel ? css('--ink') : css('--ink2'))}" stroke="${css('--card')}" stroke-width="1"/>`;
+    if (r.txt) h += T(W - m.r, y + 4, r.txt, { a: 'end', fs: 11 });
+    px.push({ x: X(r.a ?? r.b), y, tip: r.tip, w: W, h: rh / 2 }); });
+  finish(fig, (o.pre || '') + h + '</svg>' + (o.post || ''), px);
+}
+const kindC = ch => ch >= .75 ? css('--help') : ch <= .25 ? css('--hurt') : null;
+const isSelP = p => p === S.player;
+
+// ---------- one renderer per idea: (fig, data) => void
+const R = {};
+R['01_rotation_clock'] = (fig, d) => { const all = objs(d.data); const { s, note: n } = seasonOf(all);
+  const rows = all.filter(r => r.season === s && r.team === S.team).sort((a, b) => a.first_in - b.first_in);
+  if (!rows.length) return fig.innerHTML = empty(`No bench players for ${S.team} in ${s}.`);
+  heat(fig, { aria: 'Rotation clock heat map', H: 300, rows: rows.map(r => ({ label: fig.clientWidth < 420 ? r.player.replace(/^(\S)\S*\s/, '$1. ') : r.player, sel: isSelP(r.player), vals: r.clock,
+    tips: r.clock.map((v, i) => `<b>${esc(r.player)}</b><br>Minutes ${i * 3}–${i * 3 + 3}: on the floor ${v}% of the time<br>Usually checks in around minute ${r.first_in}`) })),
+    color: v => seq(v / 100), colLabels: [[1.5, 'Q1'], [5.5, 'Q2'], [9.5, 'Q3'], [13.5, 'Q4']], vlines: [4, 8, 12],
+    pre: note(n) + `<div class="legend"><span>Rarely on <i class="ramp" style="background:linear-gradient(90deg,${seq(0)},${seq(1)})"></i> usually on</span><span>${esc(S.team)} · ${s} · sorted by first check-in</span></div>` }); };
+R['02_team_bench_clock'] = (fig, d) => { const all = teamRows(d.data.teams); const { s, note: n } = seasonOf(all);
+  const rows = all.filter(r => r.season === s).sort((a, b) => b.bench_min_share - a.bench_min_share), lg = d.data.league[s];
+  const mk = (label, vals, sel) => ({ label, sel, vals, tips: vals.map((v, i) => `<b>${esc(label)}</b> · minute ${i + 1}<br>${(+v).toFixed(1)} bench players on the floor`) });
+  heat(fig, { aria: 'Bench players on the floor by game minute and team', lw: 46, H: 380, rows: [mk('League', lg, false), ...rows.map(r => mk(r.team, r.by_min, r.team === S.team))],
+    color: v => seq(v / 5), colLabels: [[5.5, 'Q1'], [17.5, 'Q2'], [29.5, 'Q3'], [41.5, 'Q4']], vlines: [12, 24, 36],
+    pre: note(n) + `<div class="legend"><span>0 <i class="ramp" style="background:linear-gradient(90deg,${seq(0)},${seq(1)})"></i> 5 bench players on the floor</span><span>${s} · teams sorted by bench share of minutes</span></div>` }); };
+const teamScatter = (fig, all, fx_, fy_, o) => { const { s, note: n } = seasonOf(all); const rows = all.filter(r => r.season === s);
+  if (!rows.length) return fig.innerHTML = empty('No data for this selection.');
+  const tm = rows.filter(r => r.team === S.team);
+  scatter(fig, { ...o, pts: rows.map(r => { const hi = r.team === S.team; return { x: fx_(r), y: fy_(r), z: hi ? 2 + isSelP(r.player) : 0, r: hi ? 5.5 : 3.5, f: hi ? css('--ink') : css('--dim'), s: css('--card'), sel: hi && isSelP(r.player), label: hi ? r.player : null, tip: o.tip(r) }; }),
+    refs: typeof o.refs === 'function' ? o.refs(rows) : o.refs, pre: note(n) + legend([[css('--ink'), `${S.team} bench players`], [css('--dim'), `other bench players, ${s}`]]) + (tm.length ? '' : `<p class="note">${esc(S.team)} has no bench players in this data for ${s}.</p>`) }); };
+R['03_stint_pattern'] = (fig, d) => teamScatter(fig, objs(d.data), r => r.first_in, r => r.avg_stint, { aria: 'Stint pattern scatter', xl: 'Typical first check-in (game minute)', yl: 'Average stint length (minutes)',
+  tip: r => `<b>${esc(r.player)}</b> · ${esc(r.team)}<br>First check-in ~ minute ${r.first_in}<br>Stints: ${r.avg_stint} min on average, ${r.stints_pg} per game<br>${r.mpg} bench min per game` });
+const SC = () => [css('--c1'), css('--c2'), css('--c3')];
+R['05_entry_score_mix'] = (fig, d) => { const P = objs(d.data.players), TT = objs(d.data.teams), L = objs(d.data.league); const { s, note: n } = seasonOf(P);
+  const ps = P.filter(r => r.season === s && r.team === S.team).sort((a, b) => b.trail6 - a.trail6), tm = TT.find(r => r.season === s && r.team === S.team), lg = L.find(r => r.season === s);
+  if (!ps.length) return fig.innerHTML = empty(`No bench players for ${S.team} in ${s}.`);
+  const [c1, c2, c3] = SC(), seg = (r, name) => [['lead6', 'ahead by 6+', c1], ['close', 'within 5', c2], ['trail6', 'behind by 6+', c3]].map(([k, t, c]) => ({ v: r[k], c, txt: Math.round(r[k]) + '%', tip: `<b>${esc(name)}</b><br>${Math.round(r[k])}% of minutes start with his team ${t}` }));
+  const rows = [{ label: 'League bench', segs: seg(lg, 'League bench'), bold: 1 }, ...(tm ? [{ label: `${S.team} bench`, segs: seg(tm, S.team + ' bench'), bold: 1 }] : []), ...ps.map(r => ({ label: sn(r.player, fig.clientWidth), sel: isSelP(r.player), segs: seg(r, r.player) }))];
+  hbars(fig, { aria: 'Score when he checks in', rows, xd: [0, 100], xf: v => v + '%', endW: 12, pre: note(n) + legend([[c1, 'Ahead by 6+'], [c2, 'Within 5'], [c3, 'Behind by 6+']].map(x => [...x, 'sq'])) }); };
+R['06_second_unit_margin'] = (fig, d) => { const all = teamRows(d.data, ['su_poss'], { su_net: 'su_poss', su_adj: 'su_poss' }); const { s, note: n } = seasonOf(all);
+  const rows = all.filter(r => r.season === s).sort((a, b) => b.su_adj - a.su_adj);
+  dotrows(fig, { aria: 'Second-unit margin by team', rh: 13, lw: 40, zero: 0, xl: 'Margin per 100 possessions, 3+ bench players on', xf: v => sg(v, 0), rows: rows.map(r => ({ label: r.team, a: r.su_adj, b: r.su_net, sel: r.team === S.team, ca: r.team === S.team ? css('--ink') : null,
+    tip: `<b>${esc(r.team)}</b> · ${s}<br>Adjusted: ${sg(r.su_adj)} per 100 · raw: ${sg(r.su_net)}<br>${(+r.su_min_pg).toFixed(1)} second-unit minutes per game` })),
+    pre: note(n) + legend([[css('--ink2'), 'Adjusted for player quality'], [css('--card'), 'Raw margin', 'ring']]) }); };
+R['08_opponent_starters_faced'] = (fig, d) => { const all = objs(d.data); const { s, note: n } = seasonOf(all); const se = all.filter(r => r.season === s), tm = se.filter(r => r.team === S.team).sort((a, b) => b.opp_starters - a.opp_starters);
+  if (!tm.length) return fig.innerHTML = empty(`No bench players for ${S.team} in ${s}.`);
+  const avg = se.reduce((a, r) => a + r.opp_starters * r.min, 0) / se.reduce((a, r) => a + r.min, 0);
+  scatter(fig, { aria: 'Opposing starters faced', H: 80 + tm.length * 34, yd: [-.6, tm.length - .4], yt: { t: [] }, xd: ext(se.map(r => r.opp_starters), .03), xl: 'Opposing starters on the floor (average)', yf: () => '',
+    extra: (X, Y, W, H, m) => `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(-.27)}" y2="${Y(-.27)}" stroke="${css('--grid')}"/>` + T(m.l, Y(-.27) + 18, 'All bench players, ' + s, { fs: 11 }),
+    refs: [{ x: avg, t: `league bench avg ${avg.toFixed(1)}`, dash: 1 }],
+    pts: se.map(r => ({ x: r.opp_starters, y: -.4 + (Math.abs(Math.sin(r.min)) * .25), r: 2.5, f: css('--dim'), tip: `<b>${esc(r.player)}</b> · ${esc(r.team)}<br>${r.opp_starters} opposing starters on average` }))
+      .concat(tm.map((r, i) => ({ x: r.opp_starters, y: tm.length - 1 - i, r: 6, z: 3, f: r.rating >= 0 ? css('--help') : css('--hurt'), sel: isSelP(r.player), label: r.player, tip: `<b>${esc(r.player)}</b><br>${r.opp_starters} opposing starters on average<br>Impact ${sg(r.rating)} · ${Math.round(r.min)} bench min` }))),
+    pre: note(n) + legend([[css('--help'), 'Impact above average'], [css('--hurt'), 'Impact below average'], [css('--dim'), 'all bench players (bottom row)']]) }); };
+R['09_rotation_availability'] = (fig, d) => { const all = objs(d.data); const { s, note: n } = seasonOf(all); const rows = all.filter(r => r.season === s && r.team === S.team).sort((a, b) => b.avail - a.avail);
+  if (!rows.length) return fig.innerHTML = empty(`No players for ${S.team} in ${s}.`);
+  hbars(fig, { aria: 'Availability', xd: [0, 100], xf: v => v + '%', rh: 30, rows: rows.map(r => ({ label: sn(r.player, fig.clientWidth), sel: isSelP(r.player), end: Math.round(r.avail) + '%', segs: [{ v: r.avail, c: isSelP(r.player) ? css('--ink') : css('--ink2'), tip: `<b>${esc(r.player)}</b><br>Played ${r.played} of ${r.span} team games while on the roster` }] })),
+    pre: note(n) + `<p class="note">% of team games he got on the floor, ${esc(S.team)} ${s}</p>` }); };
+R['10_league_bench_trend'] = (fig, d) => { const rows = objs(d.data), x = r => SEASONS.indexOf(r.season); const [c1, c2, c3] = SC();
+  const mk = (name, k, c) => ({ name, c, pts: rows.map(r => [x(r), r[k]]), tip: p => `<b>${esc(name)}</b><br>${SEASONS[p[0]]}: ${p[1].toFixed(1)}%<br>${rows[p[0]].su_min_pg} second-unit min/game` });
+  lines(fig, { aria: 'League bench trend', yl: 'Bench share (%)', yf: v => v + '%', xticks: fig.clientWidth < 420 ? [0, 4, 8, 11] : [0, 3, 6, 9, 11], xf: i => SEASONS[i] ? (fig.clientWidth < 420 ? SEASONS[i].slice(2) : SEASONS[i]) : '', r: fig.clientWidth < 420 ? 12 : 120, noLegend: 1,
+    series: [mk('Close late minutes', 'crunch_bench_share', c3), mk('All minutes', 'bench_min_share', c1), mk('Points', 'bench_pts_share', c2)],
+    pre: fig.clientWidth < 420 ? legend([[c3, 'Close late minutes'], [c1, 'All minutes'], [c2, 'Points']]) : '' }); };
+R['11_team_bench_heatmap'] = (fig, d) => { const all = teamRows(d.data), by = {}; all.forEach(r => (by[r.team] = by[r.team] || {})[r.season] = r);
+  const teams = Object.keys(by).map(t => ({ t, avg: SEASONS.reduce((a, s) => a + (by[t][s]?.bench_vs_avg || 0), 0) / 12 })).sort((a, b) => b.avg - a.avg);
+  heat(fig, { aria: 'Bench strength by team and season', lw: 46, H: 380, rows: teams.map(({ t, avg }) => ({ label: t, sel: t === S.team, vals: SEASONS.map(s => by[t][s]?.bench_vs_avg ?? null),
+    tips: SEASONS.map(s => { const r = by[t][s]; return r ? `<b>${esc(t)}</b> · ${s}<br>Bench ${sg(r.bench_vs_avg)} pts/game vs. average (about ${sg(r.bench_vs_avg * 2.4)} wins)<br>${Math.round(r.win_pct * 100)}% wins` : ''; }) })),
+    color: v => div(v / 2.5), colLabels: SEASONS.map((s, i) => [i, fig.clientWidth < 420 ? (i % 3 ? '' : s.slice(2)) : s.slice(2)]),
+    pre: `<div class="legend"><span>Costs points <i class="ramp" style="background:linear-gradient(90deg,${div(-1)},${div(0)},${div(1)})"></i> adds points</span><span>teams sorted by 12-season average</span></div>` }); };
+const ols = (xs, ys) => { const n = xs.length, mx = xs.reduce((a, b) => a + b, 0) / n, my = ys.reduce((a, b) => a + b, 0) / n; let sxy = 0, sxx = 0; xs.forEach((x, i) => { sxy += (x - mx) * (ys[i] - my); sxx += (x - mx) ** 2; }); const b = sxy / sxx; return [my - b * mx, b]; };
+const seasonTeamScatter = (fig, all, fx_, fy_, o) => { const { s, note: n } = seasonOf(all); const fit = ols(all.map(fx_), all.map(fy_));
+  scatter(fig, { ...o, refs: [{ line: fit, t: 'trend, all seasons' }, ...(o.refs || [])], pts: all.map(r => { const cur = r.season === s, hi = cur && r.team === S.team;
+    return { x: fx_(r), y: fy_(r), z: cur ? 1 + hi : 0, r: hi ? 6 : cur ? 4 : 2.2, f: hi ? css('--ink') : cur ? css('--ink2') : css('--dim'), op: cur ? 1 : .6, sel: hi, label: cur && (hi || fig.clientWidth >= 420) ? r.team : null, tip: o.tip(r) }; }),
+    pre: note(n) + legend([[css('--ink2'), `teams, ${s}`], [css('--dim'), 'other seasons']]) }); };
+R['12_bench_vs_wins'] = (fig, d) => seasonTeamScatter(fig, teamRows(d.data), r => r.bench_vs_avg, r => r.wins_above, { aria: 'Bench vs wins', xl: 'Bench points per game vs. average', yl: 'Wins above what starters predict', xf: v => sg(v, 0), yf: v => sg(v, 0),
+  tip: r => `<b>${esc(r.team)}</b> · ${r.season}<br>Bench ${sg(r.bench_vs_avg)} pts/game vs. average<br>${sg(r.wins_above)} wins vs. starters-only expectation<br>${Math.round(r.win_pct * 100)}% wins` });
+R['13_team_late_trust'] = (fig, d) => { const all = teamRows(d.data); const { s, note: n } = seasonOf(all); const rows = all.filter(r => r.season === s).sort((a, b) => b.crunch_bench_share - a.crunch_bench_share);
+  dotrows(fig, { aria: 'Bench share of close late minutes by team', lw: 40, rh: 13, xf: v => v + '%', xl: 'Bench share of minutes (%)', rows: rows.map(r => ({ label: r.team, a: r.crunch_bench_share, b: r.bench_min_share, sel: r.team === S.team, ca: r.team === S.team ? css('--ink') : css('--c3'),
+    tip: `<b>${esc(r.team)}</b> · ${s}<br>Close 4th-quarter/OT minutes: ${pc(r.crunch_bench_share, 1)} bench<br>All minutes: ${pc(r.bench_min_share, 1)} bench<br>${Math.round(r.win_pct * 100)}% wins` })), cb: css('--ink2'),
+    pre: note(n) + legend([[css('--c3'), 'Close late minutes'], [css('--card'), 'All minutes', 'ring']]) }); };
+R['14_bench_minutes_vs_wins'] = (fig, d) => seasonTeamScatter(fig, teamRows(d.data), r => r.bench_min_share, r => r.win_pct * 100, { aria: 'Bench minutes vs wins', xl: 'Bench share of minutes (%)', yl: 'Win %', xf: v => v + '%', yf: v => v + '%',
+  tip: r => `<b>${esc(r.team)}</b> · ${r.season}<br>Bench played ${pc(r.bench_min_share, 1)} of minutes<br>${Math.round(r.win_pct * 100)}% wins` });
+R['15_how_long_to_know'] = (fig, d) => { const rows = objs(d.data);
+  hbars(fig, { aria: 'Share of players we can call', xd: [0, 100], xf: v => v + '%', lw: 120, rh: 40, rows: rows.map(r => ({ label: `${r.cb} poss.`, end: Math.round(r.confident_pct) + '%', segs: [{ v: r.confident_pct, c: css('--ink2'), tip: `<b>${esc(r.cb)} career possessions</b> (≈ ${r.approx_bench_seasons} bench seasons)<br>${Math.round(r.confident_pct)}% of ${r.players} players can be called above or below average<br>Typical uncertainty ±${r.median_sd} per 100` }] })),
+    pre: `<p class="note">% of players we can call above or below average (75%+ sure), by career possessions. 1 bench season ≈ 1,500 possessions.</p>` }); };
+R['16_career_arc'] = (fig, d) => { const arc = objs(d.data.arc), P = objs(d.data.players); addPlayers(P.map(r => r.player));
+  const lg = [[1, 0, 0]].concat(arc.map(r => [r.to_year, r.cum, r.se])), me = P.filter(r => r.player === S.player).sort((a, b) => a.yr - b.yr);
+  const series = [{ name: 'Typical player', c: css('--ink2'), pts: lg.map(p => [p[0], p[1]]), band: lg.map(p => [p[0], p[1] - p[2], p[1] + p[2]]), tip: p => `<b>Typical bench player</b><br>Year ${p[0]}: ${sg(p[1], 2)} vs. year 1` }];
+  if (me.length > 1) series.push({ name: S.player, c: css('--c3'), pts: me.map(r => [r.yr, r.rating - me[0].rating]), tip: p => { const r = me.find(x => x.yr === p[0]); return `<b>${esc(S.player)}</b> · ${r.season}<br>Impact ${sg(r.rating)} (${sg(p[1])} vs. his first season)`; } });
+  lines(fig, { aria: 'Career arc', yl: 'Change in impact since year 1 (per 100)', yf: v => sg(v, v % 1 ? 1 : 0), xl: 'Years in the league', xticks: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], refs: [{ y: 0 }], series,
+    pre: me.length > 1 ? '' : note(`${S.player} has fewer than two seasons in this data; showing the league curve only.`) }); };
+R['18_role_path'] = (fig, d) => { const P = objs(d.data.players); addPlayers(P.map(r => r.player)); const me = P.filter(r => r.player === S.player).sort((a, b) => a.season < b.season ? -1 : 1);
+  if (!me.length) return fig.innerHTML = empty(`No seasons for ${S.player}.`);
+  const [c1, c2, c3] = SC(), cat = v => v < .25 ? ['Bench', c1] : v > .75 ? ['Starter', c3] : ['Mixed', c2], tp = d.data.transition_pct;
+  hbars(fig, { aria: 'Role path', xd: [0, 100], xf: v => v + '%', lw: 70, rh: 26, rows: me.map(r => { const [k, c] = cat(r.start_share); return { label: r.season, sel: r.season === S.season, end: `${Math.round(r.start_share * 100)}% · ${r.games} g`, segs: [{ v: r.start_share * 100 || .4, c, tip: `<b>${esc(S.player)}</b> · ${r.season} · ${esc(r.team_main)}<br>Started ${r.starts} of ${r.games} games (${k.toLowerCase()})` }] }; }),
+    endW: 90, pre: legend([[c1, 'Bench (<25% starts)', 'sq'], [c2, 'Mixed', 'sq'], [c3, 'Starter (>75%)', 'sq']]) + `<p class="note">${esc(S.player)}: share of games started each season</p>`,
+    post: `<p class="note" style="margin-top:6px">League base rate: a bench player stays on the bench next year ${tp.pct[0][0]}% of the time, becomes mixed ${tp.pct[0][1]}%, a regular starter ${tp.pct[0][2]}%.</p>` }); };
+R['19_points_added_per_game'] = (fig, d) => { const all = objs(d.data); addPlayers(all.map(r => r.player)); const { s, note: n } = seasonOf(all); const rows = all.filter(r => r.season === s).sort((a, b) => b.pts_added_pg - a.pts_added_pg);
+  dotrows(fig, { aria: 'Points added per game', rh: 15, zero: 0, xf: v => sg(v, v % 1 ? 1 : 0), xl: 'Points added per game vs. average player', rows: rows.map(r => ({ label: `${sn(r.player, fig.clientWidth)} · ${r.team}`, lo: 0, hi: r.pts_added_pg, a: r.pts_added_pg, sel: isSelP(r.player), ca: kindC(r.chance) || css('--unsure'),
+    tip: `<b>${esc(r.player)}</b> · ${esc(r.team)} · ${s}<br>${sg(r.pts_added_pg, 2)} points per game<br>Impact ${sg(r.rating)} per 100 × ${r.bench_pg_poss} bench possessions/game<br>${Math.round(r.chance * 100)}% sure he helps` })),
+    pre: note(n) + `<p class="note">Top 12 and bottom 8 bench players, ${s}${rows.some(r => isSelP(r.player)) ? '' : ` (${esc(S.player)} is not in this list)`}</p>` + legend([[css('--help'), 'Likely helps'], [css('--hurt'), 'Likely hurts'], [css('--unsure'), 'Not sure']]) }); };
+R['20_impact_vs_minutes'] = (fig, d) => { const all = objs(d.data.players); const { s, note: n } = seasonOf(all); const rows = all.filter(r => r.season === s), med = median(rows.map(r => r.mpg)), ck = objs(d.data.next_season_check);
+  const yes = ck.find(r => r.underused), no = ck.find(r => !r.underused), ymax = Math.max(...rows.map(r => r.rating));
+  scatter(fig, { aria: 'Impact vs minutes', xl: 'Bench minutes per game', yl: 'Impact (per 100)', yf: v => sg(v, 0), refs: [{ x: med, t: 'median', dash: 1 }, { y: 0 }],
+    box: [Math.min(...rows.map(r => r.mpg)) - .5, med, 0, ymax + .3],
+    pts: rows.map(r => { const hi = r.team === S.team; return { x: r.mpg, y: r.rating, z: hi ? 3 : r.underused ? 1 : 0, r: hi ? 5.5 : 3.5, f: hi ? css('--ink') : r.underused ? css('--help') : css('--dim'), sel: hi && isSelP(r.player), label: hi ? r.player : null,
+      tip: `<b>${esc(r.player)}</b> · ${esc(r.team)}<br>${r.mpg.toFixed(1)} bench min/game · impact ${sg(r.rating)}<br>${Math.round(r.chance * 100)}% sure he helps${r.underused ? '<br>Flagged: underused' : ''}` }; }),
+    pre: note(n) + legend([[css('--help'), 'Underused (75%+ sure he helps, below-median minutes)'], [css('--ink'), `${S.team} bench players`], [css('--dim'), 'others']]),
+    post: yes && no ? `<p class="note" style="margin-top:6px">Next season, flagged players came in at ${sg(yes.next_impact)} per 100 vs. ${sg(no.next_impact)} for the rest (${yes.n} vs. ${no.n} player-seasons).</p>` : '' }); };
+R['21_garbage_time_share'] = (fig, d) => { const all = objs(d.data); const { s, note: n } = seasonOf(all); const se = all.filter(r => r.season === s), rows = se.filter(r => r.team === S.team).sort((a, b) => b.blowout_share - a.blowout_share);
+  if (!rows.length) return fig.innerHTML = empty(`No bench players for ${S.team} in ${s}.`); const med = median(se.map(r => r.blowout_share));
+  hbars(fig, { aria: 'Garbage time share', rh: 30, xd: [0, Math.max(30, ...rows.map(r => r.blowout_share))], xf: v => v + '%', ref: { v: med, t: `league median ${med.toFixed(0)}%` }, top: 22,
+    rows: rows.map(r => ({ label: sn(r.player, fig.clientWidth), sel: isSelP(r.player), end: r.blowout_share.toFixed(0) + '%', segs: [{ v: r.blowout_share, c: isSelP(r.player) ? css('--ink') : css('--ink2'), tip: `<b>${esc(r.player)}</b><br>${r.blowout_share}% of his ${Math.round(r.min)} bench minutes came in blowouts` }] })),
+    pre: note(n) + `<p class="note">% of bench minutes in stints that started with the game already a blowout, ${esc(S.team)} ${s}</p>` }); };
+R['22_portability'] = (fig, d) => { const g = d.data.groups;
+  dotrows(fig, { aria: 'Portability', rh: 46, zero: 0, xf: v => sg(v, 1), xl: 'Next-season impact minus rating (per 100)', ra: 6, rows: g.map(r => ({ label: r.scenario.replace(' (baseline)', ''), a: r.next_season_impact_minus_rating, lo: r.ci90[0], hi: r.ci90[1], ca: css('--ink'), txt: '',
+    tip: `<b>${esc(r.scenario)}</b><br>${sg(r.next_season_impact_minus_rating, 2)} vs. rating next season (90% range ${sg(r.ci90[0], 2)} to ${sg(r.ci90[1], 2)})<br>${r.players} players` })),
+    pre: `<p class="note">Dot = average; line = 90% range. Left of zero = did worse than his rating.</p>` }); };
+R['23_playoff_minutes_kept'] = (fig, d) => { const all = objs(d.data.players); const { s, note: n } = seasonOf(all); const rows = all.filter(r => r.season === s), tiers = d.data.tiers;
+  scatter(fig, { aria: 'Playoff minutes kept', yd: [0, 200], xl: 'Coach trust: share of close late minutes (%)', yl: 'Playoff minutes kept (% of season, max 200%)', xf: v => v + '%', yf: v => v + '%', refs: [{ y: 100, t: 'kept all his minutes', dash: 1 }],
+    pts: rows.map(r => { const hi = r.team === S.team; return { x: r.coach_trust_crunch_share, y: Math.min(200, r.playoff_minutes_kept_pct), z: hi ? 2 : 0, r: hi ? 5.5 : 4, f: r.dropped_from_rotation ? css('--card') : hi ? css('--ink') : css('--ink2'), s: r.dropped_from_rotation ? css('--hurt') : css('--card'), sw: r.dropped_from_rotation ? 1.8 : 1, sel: hi && isSelP(r.player), label: hi ? r.player : null,
+      tip: `<b>${esc(r.player)}</b> · ${esc(r.team)} · ${r.season} playoffs<br>${r.rs_minutes_per_game} min/game in the season → ${r.playoff_minutes_per_game} in the playoffs${r.dropped_from_rotation ? '<br>Dropped out of the rotation' : ''}<br>Coach trust ${r.coach_trust_crunch_share}%` }; }),
+    pre: note(n) + legend([[css('--ink2'), 'Stayed in the rotation'], [css('--hurt'), 'Dropped out (under 5 min/game)', 'ring']]),
+    post: `<div class="chipstat">${tiers.map(t => `<div><b>${Math.round(t.dropped_pct)}%</b>${esc(t.trust_tier)}-trust players dropped</div>`).join('')}</div>` }); fig.querySelectorAll('.legend .ring')[0] && (fig.querySelector('.legend .ring').style.borderColor = css('--hurt')); };
+R['29_biggest_bench_runs'] = (fig, d) => { const all = objs(d.data); const { s, note: n } = seasonOf(all); const rows = all.filter(r => r.season === s).sort((a, b) => b.run_margin - a.run_margin), mx = Math.max(...rows.map(r => Math.abs(r.run_margin)));
+  fig.innerHTML = note(n) + `<div class="tbl"><table><thead><tr><th>Date · game</th><th>When</th><th class="r">Run</th><th class="r">Final</th></tr></thead><tbody>${rows.map(r => `<tr${r.team === S.team || r.opp === S.team ? ' class="on"' : ''} data-tip="${esc(`<b>${esc(r.team)} bench unit</b><br>${esc(r.bench_players.join(', '))}<br>Score at start: ${sg(r.start_margin, 0)} · ${r.minutes} min`)}"><td><b>${esc(r.team)}</b> vs ${esc(r.opp)}<div class="small">${esc(r.date)}</div></td><td class="small">Q${r.period} ${esc(r.start_clock)}<br>score ${sg(r.start_margin, 0)}</td><td class="r"><span class="pcell">${sg(r.run_margin, 0)}<i class="pbar" style="width:${Math.abs(r.run_margin) / mx * 60}px;background:${r.run_margin >= 0 ? css('--help') : css('--hurt')}"></i></span></td><td class="r">${sg(r.final_margin, 0)}</td></tr>`).join('')}</tbody></table></div>`; };
+R['30_game_story_line'] = (fig, d) => { const games = d.data; const g = games.find(x => x.season === S.season) || games.slice().sort((a, b) => a.season < b.season ? 1 : -1)[0]; const p = objs(g.points);
+  const sh = [], sho = []; for (let i = 0; i < p.length - 1; i++) { if (p[i].nb >= 3) sh.push([p[i].t, p[i + 1].t, css('--sel')]); }
+  lines(fig, { aria: 'Game story line', yd: [0, 100], yl: `${g.team} win probability`, yf: v => v + '%', xl: 'Game minute', xticks: [0, 12, 24, 36, 48].concat(p[p.length - 1].t > 50 ? [53] : []), xd: [0, Math.max(48, p[p.length - 1].t)], r: 12,
+    refs: [{ y: 50, dash: 1 }], shade: sh, series: [{ name: g.team, c: css('--ink'), dots: false, end: false, pts: p.map(r => [r.t, r.wp * 100]), tip: q => { const r = p.find(x => x.t === q[0]); return `<b>Minute ${q[0].toFixed(1)}</b><br>${esc(g.team)} win chance ${Math.round(r.wp * 100)}% · margin ${sg(r.margin, 0)}<br>${r.nb} ${esc(g.team)} bench players on`; } }],
+    pre: (g.season !== S.season ? note(`No featured game for ${S.season}; showing ${g.season}.`) : '') + `<p class="note"><b style="color:var(--ink)">${esc(g.team)} vs ${esc(g.opp)}, ${esc(g.date)}</b>, won by ${g.final_margin}. Bench run: ${esc(g.run)}.</p>` + legend([[css('--sel'), `3+ ${g.team} bench players on the floor`, 'sq']]),
+    post: `<p class="note" style="margin-top:4px">Bench unit: ${esc(g.bench_players.join(', '))}. The line ends at the last tracked play.</p>` }); };
+R['31_shot_diet'] = (fig, d) => { const all = objs(d.data); const { s, note: n } = seasonOf(all); const se = all.filter(r => r.season === s), rows = se.filter(r => r.team === S.team).sort((a, b) => b.three_pct_of_fga - a.three_pct_of_fga);
+  if (!rows.length) return fig.innerHTML = empty(`No bench players for ${S.team} in ${s}.`); const [c1, c2, c3] = SC();
+  const wt = se.map(r => r.fga36 * r.min), W = wt.reduce((a, b) => a + b, 0), lg = k => se.reduce((a, r, i) => a + r[k] * wt[i], 0) / W;
+  const seg = (r, nm) => [['rim_pct_of_fga', 'at the rim', c1], ['mid_pct_of_fga', 'midrange', c2], ['three_pct_of_fga', 'three', c3]].map(([k, t, c]) => ({ v: r[k], c, txt: Math.round(r[k]) + '%', tip: `<b>${esc(nm)}</b><br>${Math.round(r[k])}% of shots ${t}` }));
+  hbars(fig, { aria: 'Shot diet', xd: [0, 100], xf: v => v + '%', endW: 44, rows: [{ label: 'League bench', bold: 1, segs: seg({ rim_pct_of_fga: lg('rim_pct_of_fga'), mid_pct_of_fga: lg('mid_pct_of_fga'), three_pct_of_fga: lg('three_pct_of_fga') }, 'League bench'), end: lg('ft_rate').toFixed(0) }]
+    .concat(rows.map(r => ({ label: sn(r.player, fig.clientWidth), sel: isSelP(r.player), segs: seg(r, r.player), end: r.ft_rate.toFixed(0) }))),
+    pre: note(n) + legend([[c1, 'Rim (4 ft or closer)', 'sq'], [c2, 'Midrange', 'sq'], [c3, 'Three', 'sq']]) + `<p class="note">Number at right = free-throw trips per 100 shots</p>` }); };
+R['32_self_created'] = (fig, d) => teamScatter(fig, objs(d.data), r => r.pts36, r => r.self_created_pct, { aria: 'Self-created scoring', xl: 'Points per 36 bench minutes', yl: 'Baskets not assisted (%)', yf: v => v + '%',
+  refs: rows => [{ x: median(rows.map(r => r.pts36)), dash: 1 }, { y: median(rows.map(r => r.self_created_pct)), dash: 1, t: 'bench median' }],
+  tip: r => `<b>${esc(r.player)}</b> · ${esc(r.team)}<br>${r.pts36} points per 36 · ${r.self_created_pct}% of makes unassisted<br>${r.ast36} assists per 36` });
+R['33_scoring_efficiency'] = (fig, d) => teamScatter(fig, objs(d.data), r => r.pts36, r => r.ts, { aria: 'Scoring efficiency', xl: 'Points per 36 bench minutes', yl: 'True shooting %', yf: v => v + '%',
+  refs: rows => [{ x: median(rows.map(r => r.pts36)), dash: 1 }, { y: median(rows.map(r => r.ts)), dash: 1, t: 'bench median' }],
+  tip: r => `<b>${esc(r.player)}</b> · ${esc(r.team)}<br>${r.pts36} points per 36 · ${r.ts}% true shooting<br>${r.fga36} shots per 36` });
+R['34_turnovers_fouls_drawn'] = (fig, d) => { const all = objs(d.data);
+  teamScatter(fig, all, r => r.tov36, r => r.fd36, { aria: 'Turnovers vs fouls drawn', xl: 'Turnovers per 36', yl: 'Fouls drawn per 36', refs: [{ line: [0, 1], t: 'fouls drawn = turnovers' }],
+    tip: r => `<b>${esc(r.player)}</b> · ${esc(r.team)}<br>${r.tov36} turnovers · ${r.fd36} fouls drawn per 36<br>${r.ast36} assists per 36` }); };
+const STATS35 = [['rating', 'Impact (per 100)', v => sg(v)], ['crunch_share', 'Coach trust (close late min.)', v => pc(v)], ['pts36', 'Points per 36', v => fx(v)], ['ts', 'True shooting', v => pc(v, 1)], ['three_pct_of_fga', 'Shots from three', v => pc(v)], ['rim_pct_of_fga', 'Shots at the rim', v => pc(v)], ['self_created_pct', 'Self-created makes', v => pc(v)], ['ast36', 'Assists per 36', v => fx(v)], ['tov36', 'Turnovers per 36', v => fx(v)], ['fd36', 'Fouls drawn per 36', v => fx(v)]];
+R['35_player_compare'] = (fig, d) => { const all = objs(d.data); addPlayers(all.map(r => r.player));
+  const pickRow = p => { const rs = all.filter(r => r.player === p); if (!rs.length) return null; return rs.find(r => r.season === S.season) || rs.filter(r => r.season <= S.season).pop() || rs[0]; };
+  const ps = [S.player, S.p2, S.p3].filter((p, i, a) => p && a.indexOf(p) === i).map(p => ({ p, r: pickRow(p) }));
+  const ctl = `<div class="pick"><label>Compare with<input id="cmp2" list="players" autocomplete="off" value="${esc(S.p2)}"></label><label>and<input id="cmp3" list="players" autocomplete="off" value="${esc(S.p3)}"></label></div>`;
+  const ok = ps.filter(x => x.r);
+  fig.innerHTML = ctl + (ok.length ? `<div class="tbl" style="max-height:none"><table><thead><tr><th>Stat</th>${ok.map(x => `<th class="r">${esc(sn(x.p, fig.clientWidth))}<div class="small" style="text-transform:none;letter-spacing:0">${x.r.season} · ${esc(x.r.team)}</div></th>`).join('')}</tr></thead><tbody>
+    ${STATS35.map(([k, t, f]) => `<tr><td>${t}</td>${ok.map(x => `<td class="r" data-tip="${esc(`<b>${esc(x.p)}</b>: ${t} ${f(x.r[k])}<br>${x.r[k + '_p']}th percentile among bench players, ${x.r.season}`)}"><span class="pcell">${f(x.r[k])}<i class="pbar" style="width:${x.r[k + '_p'] * (fig.clientWidth < 420 ? .22 : .4)}px"></i><span class="pp">${x.r[k + '_p']}</span></span></td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note" style="margin-top:6px">Small number (and bar) = percentile among that season's bench players (higher = more of it).${ps.filter(x => !x.r).map(x => ` No data for ${esc(x.p)}.`).join('')}${ok.some(x => x.r.season !== S.season) ? ' Players without a row for ' + S.season + ' show their nearest season.' : ''}</p>` : empty('None of these players are in this data.'));
+  const on = (id, key) => { const el = fig.querySelector('#' + id); el.onchange = () => { const v = el.value.trim(); if (all.some(r => r.player === v)) { S[key] = v; rerender(['cmp']); } else el.setCustomValidity && (el.title = 'Unknown player'); }; };
+  on('cmp2', 'p2'); on('cmp3', 'p3'); };
+R['36_similar_players'] = (fig, d) => { const rows = d.data.rows, mine = rows.filter(r => r[2] === S.player).sort((a, b) => a[0] < b[0] ? -1 : 1); addPlayers(rows.map(r => r[2]));
+  if (!mine.length) return fig.innerHTML = empty(`${S.player} is not a bench player in the last three seasons (2023-24 to 2025-26).`);
+  const r = mine.find(x => x[0] === S.season) || mine[mine.length - 1], comps = r[3];
+  fig.innerHTML = (r[0] !== S.season ? note(`Comparisons cover 2023-24 to 2025-26; showing ${r[0]}.`) : '') + `<p class="note">Bench player-seasons most like <b style="color:var(--ink)">${esc(S.player)}</b> (${r[0]}, ${esc(r[1])}), and how they rated</p><div class="tbl"><table><thead><tr><th>Most similar</th><th class="r">Distance</th><th class="r">Their impact</th></tr></thead><tbody>${comps.map(c => `<tr data-tip="${esc(`<b>${esc(c[0])}</b> · ${c[1]}<br>Distance ${c[2]} (lower = more similar)<br>Impact ${sg(c[3])} per 100`)}"><td><b>${esc(c[0])}</b> <span class="small">${c[1]}</span></td><td class="r">${(+c[2]).toFixed(2)}</td><td class="r"><span class="pcell" style="color:${c[3] >= 0 ? css('--help') : css('--hurt')}">${sg(c[3])}</span></td></tr>`).join('')}</tbody></table></div><p class="note" style="margin-top:6px">Matched on impact, coach trust, scoring, efficiency, shot diet, creation and ball security. Lower distance = more similar.</p>`; };
+R['37_role_stats_vs_impact'] = (fig, d) => { const NM = { pts36: 'Points per 36', fga36: 'Shots per 36', three_pct_of_fga: 'Shots from three', rim_pct_of_fga: 'Shots at the rim', mid_pct_of_fga: 'Midrange shots', ft_rate: 'Free-throw rate', ts: 'True shooting', self_created_pct: 'Self-created makes', ast36: 'Assists per 36', tov36: 'Turnovers per 36', fd36: 'Fouls drawn per 36', three_made_pct: '3-point %' };
+  const rows = objs(d.data).sort((a, b) => b.repeat_r - a.repeat_r);
+  dotrows(fig, { aria: 'Role stats: stability vs link to impact', rh: 22, zero: 0, xd: [-.2, 1], xf: v => v.toFixed(1), xl: 'Correlation', cb: css('--c3'), rb: 4.5,
+    rows: rows.map(r => ({ label: NM[r.stat] || r.stat, a: r.repeat_r, b: r.r_with_impact_same_season, ca: css('--c1'), tip: `<b>${esc(NM[r.stat] || r.stat)}</b><br>Repeats year to year: r = ${r.repeat_r}<br>Link to impact: r = ${r.r_with_impact_same_season} (next season ${r.r_with_next_season_impact})` })),
+    pre: legend([[css('--c1'), 'Repeats year to year'], [css('--card'), 'Tracks impact', 'ring']]) }); fig.querySelector('.legend .ring').style.borderColor = css('--c3'); };
+R['38_league_bench_style_trend'] = (fig, d) => { const rows = objs(d.data), x = r => SEASONS.indexOf(r.season), [c1, c2, c3] = SC();
+  const mk = (name, k, c) => ({ name, c, pts: rows.map(r => [x(r), r[k]]), tip: p => `<b>${esc(name)}</b><br>${SEASONS[p[0]]}: ${p[1].toFixed(1)}%` });
+  const W = fig.clientWidth, two = W >= 520; fig.innerHTML = `<div style="display:grid;grid-template-columns:${two ? '1fr 1fr' : '1fr'};gap:8px"><div><p class="note">Where bench shots come from</p><div class="sub"></div></div><div><p class="note">Efficiency and creation</p><div class="sub"></div></div></div>`;
+  const [a, b] = fig.querySelectorAll('.sub'), o = { noLegend: 1, yf: v => v + '%', xticks: [0, 4, 8, 11], xf: i => SEASONS[i] ? SEASONS[i].slice(2) : '', H: 240, r: 14 };
+  lines(a, { ...o, aria: 'Shot mix trend', series: [mk('Three', 'three_pct_of_fga', c3), mk('Midrange', 'mid_pct_of_fga', c2), mk('Rim', 'rim_pct_of_fga', c1)].map(x => ({ ...x, end: false })) });
+  lines(b, { ...o, aria: 'True shooting and self-created trend', series: [mk('TS%', 'ts', css('--ink')), mk('Self-created', 'self_created_pct', css('--ink2'))].map((s, i) => ({ ...s, end: false, ...(i ? { dash: '5 4' } : {}) })) });
+  a.insertAdjacentHTML('afterbegin', legend([[c3, 'Three'], [c2, 'Midrange'], [c1, 'Rim']])); b.insertAdjacentHTML('afterbegin', legend([[css('--ink'), 'True shooting %'], [css('--ink2'), 'Self-created (dashed)']])); };
+
+// which global selectors each card listens to
+const USES = { '01': 'season team player', '02': 'season team', '03': 'season team player', '05': 'season team player', '06': 'season team', '08': 'season team player', '09': 'season team player', '10': '', '11': 'team', '12': 'season team', '13': 'season team', '14': 'season team', '15': '', '16': 'player', '18': 'season player', '19': 'season player', '20': 'season team player', '21': 'season team player', '22': '', '23': 'season team player', '29': 'season team', '30': 'season', '31': 'season team player', '32': 'season team player', '33': 'season team player', '34': 'season team player', '35': 'season player cmp', '36': 'season player', '37': '', '38': '' };
+const usesOf = id => (USES[id.slice(0, 2)] || '').split(' ').filter(Boolean);
+
+// ---------- cards
+const CARDS = {}; // id -> {el, fig, meta, loaded, data}
+function cardHTML(meta, reason) {
+  const u = usesOf(meta.id).filter(x => x !== 'cmp');
+  return `<article class="card idea" id="c-${esc(meta.id)}" data-persp="${esc(meta.perspective)}" data-label="${esc(meta.label)}" aria-labelledby="t-${esc(meta.id)}">
+  <div class="ihead"><span class="iid">${esc(meta.id.slice(0, 2))}</span><h3 id="t-${esc(meta.id)}">${esc(meta.title)}</h3></div>
+  <div class="badges"><span class="b">${esc(PERSP[meta.perspective] || meta.perspective)}</span><span class="b ${meta.label === 'holds up' ? 'holds' : ''}">${esc(LABEL[meta.label] || meta.label)}</span><span class="uses">${u.length ? 'Uses: ' + u.join(', ') : 'Uses: no selectors'}${meta.id.startsWith('35') ? ' + 2 more players' : ''}</span></div>
+  ${reason ? `<p class="reason"><b>Why it's recommended:</b> ${esc(reason)}</p>` : ''}
+  <p class="q"></p>
+  <div class="fig"><div class="empty">Loading…</div></div>
+  <p class="take">${esc(meta.one_sentence)}</p>
+  <details><summary>Why we trust it / caveats</summary><div class="why"></div></details>
+  </article>`;
+}
+function draw(id) { const c = CARDS[id]; if (!c || !c.data || c.el.hidden) return;
+  try { R[id](c.fig, c.data); } catch (e) { console.warn('chart failed', id, e); c.fig.innerHTML = empty('This chart could not be drawn for this selection.'); } }
+function rerender(changed) { Object.keys(CARDS).forEach(id => { const u = usesOf(id); if (changed === 'all' || changed.some(k => u.includes(k))) draw(id); }); }
+const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; const id = e.target.dataset.id; io.unobserve(e.target); const c = CARDS[id];
+  load(id).then(d => { c.data = d; c.el.querySelector('.q').textContent = d.audience_question || '';
+    c.el.querySelector('.why').innerHTML = `<p><b style="color:var(--ink)">${esc(LABEL[d.label] || d.label)}:</b> ${esc(d.why_label || '')}</p><p><b style="color:var(--ink)">Caveats:</b> ${esc(Array.isArray(d.caveats) ? d.caveats.join(' ') : d.caveats || '—')}</p>`;
+    draw(id); refreshList(); }).catch(() => { c.fig.innerHTML = empty('Could not load this idea file.'); }); }), { rootMargin: '600px 0px' });
+
+function applyFilters() { let n = 0, tot = 0;
+  Object.values(CARDS).forEach(c => { const show = (S.persp === 'all' || c.meta.perspective === S.persp) && (S.label === 'all' || c.meta.label === S.label); c.el.hidden = !show; tot++; if (show) n++; });
+  $('#count').textContent = `Showing ${n} of ${tot} charts`; }
+function chips(el, opts, key) { el.insertAdjacentHTML('beforeend', opts.map(([k, t]) => `<button type="button" class="chip" data-k="${esc(k)}" aria-pressed="${S[key] === k}">${esc(t)}</button>`).join(''));
+  el.querySelectorAll('.chip').forEach(b => b.onclick = () => { S[key] = b.dataset.k; el.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x.dataset.k === S[key])); applyFilters(); rerender('all'); }); }
+let listN = 0; function refreshList() { if (PLAYERS.size === listN) return; listN = PLAYERS.size; $('#players').innerHTML = [...PLAYERS].sort().map(p => `<option value="${esc(p)}">`).join(''); }
+
+// ---------- tooltip (nearest point within 16px in SVG charts, or any [data-tip])
+const tip = $('#tip');
+function showTip(html, x, y) { if (!html) return hideTip(); tip.innerHTML = html; tip.hidden = false; const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.max(6, Math.min(innerWidth - w - 6, x + 14 + w > innerWidth ? x - w - 14 : x + 14)) + 'px'; tip.style.top = Math.max(6, y - h - 12 < 0 ? y + 16 : y - h - 12) + 'px'; }
+const hideTip = () => tip.hidden = true;
+function onPoint(e) { const svg = e.target.closest && e.target.closest('svg'); if (svg && svg._pts) { const b = svg.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let best = null, bd = 16 * 16;
+    svg._pts.forEach(p => { const dx = Math.max(0, Math.abs(p.x - x) - (p.w || 0)), dy = Math.max(0, Math.abs(p.y - y) - (p.h || 0)), d = dx * dx + dy * dy; if (d < bd) { bd = d; best = p; } });
+    return best && best.tip ? showTip(best.tip, e.clientX, e.clientY) : hideTip(); }
+  const t = e.target.closest && e.target.closest('[data-tip]'); t ? showTip(t.dataset.tip, e.clientX, e.clientY) : hideTip(); }
+document.addEventListener('pointermove', onPoint); document.addEventListener('pointerdown', onPoint); addEventListener('scroll', hideTip, { passive: true });
+
+// ---------- boot
+fetch('ideas_index.json').then(r => r.json()).then(ix => {
+  const top = ix.top5.map(t => t.id), why = Object.fromEntries(ix.top5.map(t => [t.id, t.why]));
+  const usable = ix.ideas.filter(i => i.label !== "don't use"), rej = ix.ideas.filter(i => i.label === "don't use");
+  const byId = Object.fromEntries(ix.ideas.map(i => [i.id, i]));
+  $('#g-rec').innerHTML = top.filter(id => byId[id]).map(id => cardHTML(byId[id], why[id])).join('');
+  $('#g-all').innerHTML = usable.filter(i => !top.includes(i.id)).map(i => cardHTML(i)).join('');
+  usable.forEach(i => { const el = document.getElementById('c-' + i.id); if (!R[i.id]) { el.querySelector('.fig').innerHTML = empty('No chart built for this idea yet.'); return; }
+    CARDS[i.id] = { el, fig: el.querySelector('.fig'), meta: i }; el.dataset.id = i.id; io.observe(el); });
+  $('#rej').innerHTML = rej.map(i => `<li><b>${esc(i.id.slice(0, 2))} · ${esc(i.title)}</b><span>${esc(i.one_sentence)}</span><span class="small" data-rej="${esc(i.id)}"></span></li>`).join('');
+  // the evidence line for rejected ideas lives in their (small) files
+  rej.forEach(i => load(i.id).then(d => { const el = document.querySelector(`[data-rej="${CSS.escape(i.id)}"]`); if (el) el.textContent = 'Evidence: ' + (d.why_label || ''); }).catch(() => {}));
+  $('#f-season').innerHTML = SEASONS.map(s => `<option${s === S.season ? ' selected' : ''}>${s}</option>`).join('');
+  $('#f-team').innerHTML = TEAMS.map(t => `<option${t === S.team ? ' selected' : ''}>${t}</option>`).join('');
+  $('#f-season').onchange = e => { S.season = e.target.value; rerender(['season']); };
+  $('#f-team').onchange = e => { S.team = e.target.value; rerender(['team']); };
+  const pin = $('#f-player'); pin.addEventListener('focus', () => load('16_career_arc').then(d => { addPlayers(objs(d.data.players).map(r => r.player)); refreshList(); }), { once: true });
+  pin.onchange = () => { const v = pin.value.trim(); if (!PLAYERS.size || PLAYERS.has(v)) { S.player = v; $('#p-msg').textContent = ''; rerender(['player']); } else $('#p-msg').textContent = `No bench player named "${v}" — pick one from the list.`; };
+  chips($('#ch-persp'), [['all', 'All'], ...Object.entries(PERSP)], 'persp'); chips($('#ch-label'), [['all', 'All'], ...Object.entries(LABEL)], 'label');
+  applyFilters();
+  let lastW = 0, rz = 0; new ResizeObserver(() => { const w = $('#g-all').clientWidth; if (w === lastW) return; lastW = w; clearTimeout(rz); rz = setTimeout(() => rerender('all'), 120); }).observe($('#g-all'));
+  const redraw = () => { for (const x in CC) delete CC[x]; rerender('all'); };
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
+  new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+}).catch(() => $('.wrap').insertAdjacentHTML('beforeend', '<p class="card">Could not load ideas_index.json.</p>'));
+}
+</script>
+</body>
+</html>

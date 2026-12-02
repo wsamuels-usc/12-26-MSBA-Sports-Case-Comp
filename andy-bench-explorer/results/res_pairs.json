@@ -1,0 +1,10 @@
+{
+ "pairs_300": 9703,
+ "yoy_pairs": 1890,
+ "fit_yoy_r": 0.005,
+ "split_half_r": 0.086,
+ "split_half_pairs": 7720,
+ "fit_relative_to_bench_avg_yoy_r": 0.071,
+ "fit_sd": 8.19,
+ "median_poss": 522
+}

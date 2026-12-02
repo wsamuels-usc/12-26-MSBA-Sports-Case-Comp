@@ -1,0 +1,17 @@
+metric,year_over_year_r,predicts_next_on_court_net_r,pairs
+rapm_plain,0.27,0.3,1053
+on_net,0.39,0.39,1053
+beyond_lineup,0.05,0.13,1053
+trail_net,0.3,0.34,1047
+trail_off,0.36,0.26,1047
+lead_net,0.28,0.31,1048
+stakes,0.3,0.07,1053
+clutch_share,0.44,0.09,1053
+crunch_share,0.53,0.06,1053
+close_share,0.19,0.09,1053
+blowout_share,0.33,-0.07,1053
+opp_starters,0.46,0.16,1053
+pace_diff,0.33,0.02,1053
+off_one_season,0.16,,1053
+def_one_season,0.27,,1053
+tilt_one_season,0.15,,1053

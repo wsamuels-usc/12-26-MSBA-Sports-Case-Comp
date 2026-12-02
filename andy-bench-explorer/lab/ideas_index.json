@@ -1,0 +1,391 @@
+{
+ "ideas": [
+  {
+   "id": "01_rotation_clock",
+   "file": "ideas/01_rotation_clock.json",
+   "title": "When each bench player is on the floor",
+   "perspective": "coach",
+   "label": "descriptive",
+   "one_sentence": "Each row is a bench player and each cell a 3-minute window of regulation: darker means he is on the floor in that window in more of his bench games.",
+   "kb": 187
+  },
+  {
+   "id": "02_team_bench_clock",
+   "file": "ideas/02_team_bench_clock.json",
+   "title": "Bench players on the floor, minute by minute",
+   "perspective": "coach",
+   "label": "descriptive",
+   "one_sentence": "Average number of bench players on the floor in each game minute: most teams go bench-heavy at the end of the 1st and 3rd quarters, and teams differ in how much.",
+   "kb": 95
+  },
+  {
+   "id": "03_stint_pattern",
+   "file": "ideas/03_stint_pattern.json",
+   "title": "How long his bench stints last",
+   "perspective": "coach",
+   "label": "holds up",
+   "one_sentence": "Each dot is a bench player: x = typical first check-in minute, y = average stint length; short-burst specialists sit low, long-run backups sit high.",
+   "kb": 108
+  },
+  {
+   "id": "04_fatigue_curve",
+   "file": "ideas/04_fatigue_curve.json",
+   "title": "Does the bench fade late in a stint?",
+   "perspective": "coach",
+   "label": "don't use",
+   "one_sentence": "League-wide there is no clear fade: bench players' adjusted margin per 100 possessions is -0.8 (0-3 min), +0.3 (3-6 min), -0.1 (6-9 min), -0.6 (9+ min); and long stints are ones the coach chose to extend, so this cannot rate individual stamina.",
+   "kb": 2
+  },
+  {
+   "id": "05_entry_score_mix",
+   "file": "ideas/05_entry_score_mix.json",
+   "title": "Score when he checks in",
+   "perspective": "coach",
+   "label": "descriptive",
+   "one_sentence": "Share of each bench player's minutes by the score when his stint started (up 6+, within 5, down 6+), next to the league mix.",
+   "kb": 126
+  },
+  {
+   "id": "06_second_unit_margin",
+   "file": "ideas/06_second_unit_margin.json",
+   "title": "How the second unit does (3+ starters sitting)",
+   "perspective": "coach",
+   "label": "descriptive",
+   "one_sentence": "Team point margin per 100 possessions while 3+ bench players are on the floor, raw and adjusted for the players' known quality, with minutes per game.",
+   "kb": 15
+  },
+  {
+   "id": "07_bench_trios",
+   "file": "ideas/07_bench_trios.json",
+   "title": "Best and worst bench trios",
+   "perspective": "coach",
+   "label": "don't use",
+   "one_sentence": "Three bench players who shared the floor 200+ possessions, ranked by adjusted margin shrunk toward zero for small samples.",
+   "kb": 21
+  },
+  {
+   "id": "08_opponent_starters_faced",
+   "file": "ideas/08_opponent_starters_faced.json",
+   "title": "Does he face starters or benches?",
+   "perspective": "coach",
+   "label": "holds up",
+   "one_sentence": "Average number of opposing starters on the floor during his bench minutes (0-5; league bench average about 2): high means he is tested against front-line players, low means his numbers come mostly against other benches.",
+   "kb": 109
+  },
+  {
+   "id": "09_rotation_availability",
+   "file": "ideas/09_rotation_availability.json",
+   "title": "How often he is actually in the rotation",
+   "perspective": "gm",
+   "label": "descriptive",
+   "one_sentence": "Share of his team's games (while he was on the roster) in which he got on the floor; low values mean injuries, DNPs, or a coach who uses him only for certain matchups.",
+   "kb": 87
+  },
+  {
+   "id": "10_league_bench_trend",
+   "file": "ideas/10_league_bench_trend.json",
+   "title": "The bench's share of the game, 2014-2026",
+   "perspective": "exec",
+   "label": "descriptive",
+   "one_sentence": "Coaches have pulled the bench out of close fourth quarters: bench share of late close-game minutes fell from 43.8% to 36.8% while its share of all minutes stayed near 38% (points: 33.6% to 32.7%). Detail: bench share of all minutes went from 37.3% to 38.4%, of late close-game minutes from 43.8% to 36.8%, and of points from 33.6% to 32.7% (2014-15 to 2025-26).",
+   "kb": 2
+  },
+  {
+   "id": "11_team_bench_heatmap",
+   "file": "ideas/11_team_bench_heatmap.json",
+   "title": "Bench strength by team and season",
+   "perspective": "exec",
+   "label": "holds up",
+   "one_sentence": "Points per game a team's bench adds compared with an average bench (minutes x player ratings), for every team and season.",
+   "kb": 11
+  },
+  {
+   "id": "12_bench_vs_wins",
+   "file": "ideas/12_bench_vs_wins.json",
+   "title": "Better benches win more, beyond starters",
+   "perspective": "exec",
+   "label": "holds up",
+   "one_sentence": "Each dot is a team-season: x = bench points per game vs average, y = wins above what its starters alone predict. The link is clear (r=0.58).",
+   "kb": 15
+  },
+  {
+   "id": "13_team_late_trust",
+   "file": "ideas/13_team_late_trust.json",
+   "title": "Which teams trust their bench late",
+   "perspective": "exec",
+   "label": "holds up",
+   "one_sentence": "Bench share of each team's 4th-quarter/OT minutes with the margin within 10, next to its bench share of all minutes.",
+   "kb": 12
+  },
+  {
+   "id": "14_bench_minutes_vs_wins",
+   "file": "ideas/14_bench_minutes_vs_wins.json",
+   "title": "Do deep rotations win?",
+   "perspective": "exec",
+   "label": "descriptive",
+   "one_sentence": "Teams that play their bench more tend to win less (r=-0.22): heavy bench minutes are usually a symptom of injuries or weak starters, not a strategy that wins.",
+   "kb": 12
+  },
+  {
+   "id": "15_how_long_to_know",
+   "file": "ideas/15_how_long_to_know.json",
+   "title": "How many minutes before we know",
+   "perspective": "gm",
+   "label": "holds up",
+   "one_sentence": "The share of players we can confidently call above or below average climbs as possessions pile up; with under about 2,500 career possessions (about 1.5 bench seasons) fewer than 4 in 10 players can be called either way; past 20,000 about 3 in 4 can.",
+   "kb": 1
+  },
+  {
+   "id": "16_career_arc",
+   "file": "ideas/16_career_arc.json",
+   "title": "The typical bench player's career arc",
+   "perspective": "gm",
+   "label": "descriptive",
+   "one_sentence": "Average year-to-year change in one-season impact by years in the league: the big jump is from year 1 to year 2 (about +0.5 per 100), small gains continue to about year 6, and after year 7-9 the change turns negative.",
+   "kb": 106
+  },
+  {
+   "id": "17_consistency",
+   "file": "ideas/17_consistency.json",
+   "title": "Game-to-game consistency",
+   "perspective": "gm",
+   "label": "don't use",
+   "one_sentence": "Spread of a bench player's game-by-game plus-minus per 100 possessions, minus the spread expected from his minutes alone.",
+   "kb": 1
+  },
+  {
+   "id": "18_role_path",
+   "file": "ideas/18_role_path.json",
+   "title": "Bench, starter, or both: his role path",
+   "perspective": "gm",
+   "label": "descriptive",
+   "one_sentence": "Share of games started in each season for a player. League-wide, a bench player stays on the bench next year 70% of the time and becomes a regular starter 7% of the time.",
+   "kb": 194
+  },
+  {
+   "id": "19_points_added_per_game",
+   "file": "ideas/19_points_added_per_game.json",
+   "title": "Points he adds per game off the bench",
+   "perspective": "gm",
+   "label": "holds up",
+   "one_sentence": "Impact rating times his bench possessions per game: turns 'per 100 possessions' into points per game, so a great 8-minute player and a decent 25-minute player can be compared.",
+   "kb": 14
+  },
+  {
+   "id": "20_impact_vs_minutes",
+   "file": "ideas/20_impact_vs_minutes.json",
+   "title": "Underused: good impact, few minutes",
+   "perspective": "gm",
+   "label": "descriptive",
+   "one_sentence": "Each dot is a bench player: x = bench minutes per game, y = impact. Dots high and left are 'underused'; next season those players beat other bench players (-0.1 vs -0.8 per 100), but by only about a third of the rating gap.",
+   "kb": 119
+  },
+  {
+   "id": "21_garbage_time_share",
+   "file": "ideas/21_garbage_time_share.json",
+   "title": "How much of his time is garbage time",
+   "perspective": "gm",
+   "label": "descriptive",
+   "one_sentence": "Share of a bench player's minutes in stints that started with the game already a blowout (20+, or 16+ after halftime); high values mean his raw numbers come from games already decided.",
+   "kb": 96
+  },
+  {
+   "id": "22_portability",
+   "file": "ideas/22_portability.json",
+   "title": "Does his number travel to a new role?",
+   "perspective": "gm",
+   "label": "holds up",
+   "one_sentence": "A bench player's rating holds up when he is promoted to starter, but players who switch teams do about 0.8 points per 100 possessions worse than their rating the next year.",
+   "kb": 2
+  },
+  {
+   "id": "23_playoff_minutes_kept",
+   "file": "ideas/23_playoff_minutes_kept.json",
+   "title": "Who keeps his minutes in the playoffs",
+   "perspective": "gm",
+   "label": "holds up",
+   "one_sentence": "Bench players their coach rarely uses in close fourth quarters lose most of their minutes in the playoffs, while trusted ones keep them.",
+   "kb": 19
+  },
+  {
+   "id": "24_foul_trouble_ready",
+   "file": "ideas/24_foul_trouble_ready.json",
+   "title": "Ready when a starter is in foul trouble",
+   "perspective": "coach",
+   "label": "don't use",
+   "one_sentence": "Foul-trouble stints are fine league-wide (+0.0 vs -0.6 per 100 in other bench minutes), but no player is reliably better or worse in them.",
+   "kb": 1
+  },
+  {
+   "id": "25_vs_starters_split",
+   "file": "ideas/25_vs_starters_split.json",
+   "title": "Does he hold up against starters?",
+   "perspective": "gm",
+   "label": "don't use",
+   "one_sentence": "Every bench player does a bit worse against 3+ opposing starters (-1.6 vs +0.1 per 100), but the size of that drop is not a player trait.",
+   "kb": 1
+  },
+  {
+   "id": "26_minutes_elasticity",
+   "file": "ideas/26_minutes_elasticity.json",
+   "title": "Does he hold up with more minutes?",
+   "perspective": "coach",
+   "label": "don't use",
+   "one_sentence": "When a usual starter is out, bench players play about 1 minute more and the league dips slightly, but individual players' response is not repeatable.",
+   "kb": 1
+  },
+  {
+   "id": "27_playoff_riser",
+   "file": "ideas/27_playoff_riser.json",
+   "title": "Playoff riser or shrinker",
+   "perspective": "gm",
+   "label": "don't use",
+   "one_sentence": "Playoff impact above or below the regular-season rating is noise; the rating itself carries into the playoffs about as well as into next season.",
+   "kb": 1
+  },
+  {
+   "id": "28_pair_chemistry",
+   "file": "ideas/28_pair_chemistry.json",
+   "title": "Bench-starter chemistry pairs",
+   "perspective": "coach",
+   "label": "don't use",
+   "one_sentence": "How a bench-starter pair does together beyond their individual ratings does not carry from one season to the next.",
+   "kb": 1
+  },
+  {
+   "id": "29_biggest_bench_runs",
+   "file": "ideas/29_biggest_bench_runs.json",
+   "title": "Biggest bench-unit runs each season",
+   "perspective": "game",
+   "label": "descriptive",
+   "one_sentence": "The largest scoring runs by lineups with 3+ bench players that started with the game within 5 points, each season (top 10 runs and worst 5 collapses).",
+   "kb": 25
+  },
+  {
+   "id": "30_game_story_line",
+   "file": "ideas/30_game_story_line.json",
+   "title": "Game story: where the bench swung it",
+   "perspective": "game",
+   "label": "descriptive",
+   "one_sentence": "Win probability through the game for the team, with stretches where 3+ of its bench players were on the floor shaded; one featured close game per season.",
+   "kb": 19
+  },
+  {
+   "id": "31_shot_diet",
+   "file": "ideas/31_shot_diet.json",
+   "title": "Where his shots come from",
+   "perspective": "role",
+   "label": "holds up",
+   "one_sentence": "Each bench player's shot attempts split into at the rim (4 ft or closer), midrange, and three, plus free-throw trips per shot.",
+   "kb": 137
+  },
+  {
+   "id": "32_self_created",
+   "file": "ideas/32_self_created.json",
+   "title": "Creates his own shot or finishes others'",
+   "perspective": "role",
+   "label": "holds up",
+   "one_sentence": "Share of his made baskets that were NOT assisted, against his scoring volume: top-right are bench creators, bottom-left are finishers and spot-up players.",
+   "kb": 115
+  },
+  {
+   "id": "33_scoring_efficiency",
+   "file": "ideas/33_scoring_efficiency.json",
+   "title": "Scoring volume vs efficiency",
+   "perspective": "role",
+   "label": "holds up",
+   "one_sentence": "True shooting % (points per shot, counting threes and free throws) against points per 36 bench minutes; league bench average lines split the four quadrants.",
+   "kb": 116
+  },
+  {
+   "id": "34_turnovers_fouls_drawn",
+   "file": "ideas/34_turnovers_fouls_drawn.json",
+   "title": "Ball security and pressure on the rim",
+   "perspective": "role",
+   "label": "holds up",
+   "one_sentence": "Turnovers per 36 bench minutes against fouls drawn per 36; the best bench guards draw more fouls than they commit turnovers.",
+   "kb": 111
+  },
+  {
+   "id": "35_player_compare",
+   "file": "ideas/35_player_compare.json",
+   "title": "Compare bench players side by side",
+   "perspective": "role",
+   "label": "holds up",
+   "one_sentence": "Side-by-side profile of 2-3 bench players: impact, coach trust, and role stats, each with its percentile among that season's bench players.",
+   "kb": 244
+  },
+  {
+   "id": "36_similar_players",
+   "file": "ideas/36_similar_players.json",
+   "title": "Bench players most like him",
+   "perspective": "gm",
+   "label": "descriptive",
+   "one_sentence": "For each recent bench player, the five most similar bench player-seasons since 2014 on impact, coach trust, scoring, efficiency, shot diet, creation, and ball security.",
+   "kb": 121
+  },
+  {
+   "id": "37_role_stats_vs_impact",
+   "file": "ideas/37_role_stats_vs_impact.json",
+   "title": "Which box-score habits track impact",
+   "perspective": "exec",
+   "label": "descriptive",
+   "one_sentence": "Role stats are very stable year to year (most r=0.7-0.9) but almost unrelated to impact (every |r| <= 0.18; true shooting is the strongest): a bench player's box-score style tells you how he plays, not whether he helps.",
+   "kb": 1
+  },
+  {
+   "id": "38_league_bench_style_trend",
+   "file": "ideas/38_league_bench_style_trend.json",
+   "title": "How bench scoring has changed since 2014",
+   "perspective": "exec",
+   "label": "descriptive",
+   "one_sentence": "Bench players took 32% of their shots from three in 2014-15 and 46% in 2025-26; midrange fell from 37% to 25%, true shooting rose from 52.6% to 57.3%, and fewer baskets are self-created (38% to 31%).",
+   "kb": 1
+  }
+ ],
+ "top5": [
+  {
+   "id": "19_points_added_per_game",
+   "why": "Turns the per-100 rating into points per game at his actual minutes, so GMs compare an 8-minute specialist with a 25-minute backup; repeats r=0.80; one lollipop per season."
+  },
+  {
+   "id": "22_portability",
+   "why": "Answers the promote-or-acquire question with an out-of-sample rule: ratings hold on promotion, team changers come in ~0.8/100 below; tiny chart, big decision."
+  },
+  {
+   "id": "35_player_compare",
+   "why": "Side-by-side card of 2-3 bench options with percentiles; every row is a stable stat, so it gives coaches the 'how he plays' context the rating lacks."
+  },
+  {
+   "id": "01_rotation_clock",
+   "why": "The coach's view the explorer lacks: when each bench player is actually on the floor (deployment habit repeats r=0.38-0.49); instantly readable heat strip."
+  },
+  {
+   "id": "13_team_late_trust",
+   "why": "Team habit that repeats (r=0.61) and pairs naturally with the existing Teams starters-vs-bench view; shows which coaches close games with their bench."
+  }
+ ],
+ "summary": {
+  "by_label": {
+   "descriptive": 16,
+   "holds up": 14,
+   "don't use": 8
+  },
+  "by_perspective": {
+   "coach": 11,
+   "gm": 13,
+   "exec": 7,
+   "game": 2,
+   "role": 5
+  },
+  "total_kb": 2249
+ },
+ "notes_for_designer": [
+  "Every file's data is either {cols, rows} (rows = arrays in cols order) or a dict of such tables; 30_game_story_line.data is a list of games each with points{cols,rows}.",
+  "Season selector needed: 01,02,03,05,06,07,08,09,11(team),12,13,14,19,20,21,29,30,31-35; team selector: 01,03,05,08,09,21,31-34; player selector: 16 (overlay), 18, 35 (2-3 players), 36 (last 3 seasons only).",
+  "Bench = not in that game's first five; all regular season except 23 and 27 (playoffs). Score states use the state when a stint starts.",
+  "Impact/rating = the dashboard's recent-level rating (points per 100 possessions vs an average player); 'adjusted' margins subtract what the 10 players' prior-season ratings predict.",
+  "2025-26 role stats parse a different description format (handled); shot distance in 2025-26 is decimal feet.",
+  "Ideas labelled \"don't use\" (04,07,17,24-28) carry evidence only; show them, if at all, as 'tested and rejected' cards."
+ ]
+}
