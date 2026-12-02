@@ -235,3 +235,70 @@ def filter_table_checks(season: str) -> list[Check]:
     out.append(Check("on-court seconds = 5 x team game time", sec_ok, f"{on['seconds'].sum() / 60:,.0f} player-minutes"))
     out.append(Check("filter table size", len(ft) > 0, f"{len(ft):,} rows, {(d / 'filter_table.parquet').stat().st_size / 1e6:.1f} MB"))
     return out
+
+
+# ----------------------------------------------------------------------------------------------- Phase 3
+def phase3_checks(season: str) -> list[Check]:
+    """Phase 3 checks: WP model quality and sanity, leverage scaling, and the situation tags."""
+    from src.wp_model import WPModel
+
+    d = config.season_dir(season)
+    model = WPModel.load()
+    rep = model.meta["report"]
+    poss = pd.read_parquet(d / "possessions.parquet")
+    c = pd.read_parquet(d / "possession_context.parquet").merge(
+        poss[["poss_id", "phase", "period", "offense", "defense", "home_team"]], on="poss_id")
+    rs = c[c["phase"] == "regular"]
+    out: list[Check] = []
+
+    # 1. Held-out accuracy: beats a margin-only model and is well calibrated.
+    out.append(Check("WP model: held-out Brier beats margin-only model; calibration gap <= 3 pts",
+                     rep["brier_test"] < rep["brier_margin_only"] and rep["max_calibration_gap"] <= 0.03,
+                     f"Brier {rep['brier_test']:.3f} vs margin-only {rep['brier_margin_only']:.3f} (coin flip 0.250); "
+                     f"last 5 min {rep['brier_test_last5']:.3f} vs {rep['brier_margin_only_last5']:.3f}; "
+                     f"largest bin gap {100 * rep['max_calibration_gap']:.1f} pts on {rep['test_games']} held-out games"))
+
+    # 2. Basketball sanity: WP rises with the lead and as time runs out with a lead.
+    m = np.arange(-15, 16)
+    mono = all((np.diff(model.wp(m, np.full(len(m), s), np.ones(len(m)))) > 0).all() for s in [2880, 720, 60])
+    tip = float(model.wp(0, 2880, 1)[0])
+    late = float(model.wp(3, 30, 1)[0])
+    early = float(model.wp(3, 2400, 1)[0])
+    out.append(Check("WP sanity: rises with lead; a lead is safer late", mono and 0.5 < tip < 0.6 and late > 0.85 > early,
+                     f"home with ball at tip {tip:.3f}; up 3 with ball: 0:30 left {late:.3f} vs 40:00 left {early:.3f}"))
+
+    # 3. Leverage: averages 1, clutch far above, garbage near 0.
+    lev = rs.groupby("clutch")["leverage"].mean()
+    gar = rs.loc[rs["garbage"], "leverage"].mean()
+    out.append(Check("leverage: mean 1; clutch >= 2x other; garbage < 0.2",
+                     abs(rs["leverage"].mean() - 1) < 1e-4 and lev[True] >= 2 * lev[False] and gar < 0.2,
+                     f"mean {rs['leverage'].mean():.2f}; clutch {lev[True]:.2f} vs other {lev[False]:.2f}; garbage {gar:.2f}"))
+
+    # 4. Every possession tagged, nothing missing.
+    out.append(Check("every possession tagged", len(c) == len(poss) and not c.isna().any().any(),
+                     f"{len(c):,} of {len(poss):,} possessions"))
+
+    # 5. Shares of each situation are plausible.
+    share = {k: 100 * rs[k].mean() for k in ["garbage", "clutch", "high_lev", "bench_stretch"]}
+    ok = 2 <= share["garbage"] <= 15 and 2 <= share["clutch"] <= 8 and 19 <= share["high_lev"] <= 21
+    out.append(Check("situation shares plausible", ok, "; ".join(f"{k} {v:.1f}%" for k, v in share.items())))
+
+    # 6. Team flags are consistent between the two sides.
+    cons = ((c["off_home"] ^ c["def_home"]).all()
+            and ((c["off_clutch_lead"] | c["off_clutch_trail"]) == c["clutch"]).all()
+            and (~c["off_clutch_trail"] | c["def_clutch_lead"]).all()
+            and (c["off_home"] == c["offense"].eq(c["home_team"])).all()
+            and not (c["off_after_run"] & c["def_after_run"]).any())
+    out.append(Check("team flags consistent between offense and defense", bool(cons), "home/away, clutch lead/trail, runs"))
+
+    # 7. Back-to-backs and runs: plausible counts.
+    games = poss[poss["phase"] == "regular"].drop_duplicates("game_id")[["game_id", "away_team", "home_team"]]
+    first = c[c["phase"] == "regular"].merge(poss[["poss_id", "game_id"]], on="poss_id").drop_duplicates("game_id")
+    b2b = pd.concat([first.loc[first["off_b2b"], "offense"], first.loc[first["def_b2b"], "defense"]]).value_counts()
+    b2b = b2b.reindex(sorted(set(games["away_team"])), fill_value=0)
+    runs = (rs["off_after_run"] | rs["def_after_run"]).sum() / config.RUN_WINDOW / len(games)
+    out.append(Check("back-to-backs per team 8-22; runs per game plausible",
+                     bool(b2b.between(8, 22).all()) and 0.5 <= runs <= 6,
+                     f"back-to-back 2nd games per team {b2b.min()}-{b2b.max()} (mean {b2b.mean():.1f}); "
+                     f"{runs:.1f} opponent runs of {config.RUN_POINTS}+ per game"))
+    return out

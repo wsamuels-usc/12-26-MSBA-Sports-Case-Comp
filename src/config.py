@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = ROOT / "data" / "raw"
 PROCESSED_DIR = ROOT / "data" / "processed"
 ALIAS_FILE = ROOT / "src" / "player_aliases.csv"
+FIGURES_DIR = ROOT / "docs" / "figures"
 
 
 def raw_path(season: str) -> Path:
@@ -50,3 +51,24 @@ MIN_MPG = 15.0            # minimum minutes per game for that team
 
 # --------------------------------------------------------------------------- small samples (SPEC 6.5)
 MIN_POSSESSIONS = 50      # grey out splits below this
+
+# --------------------------------------------------------------------------- Phase 3: context model (SPEC 3, 6.1)
+WP_MODEL_FILE = PROCESSED_DIR / "wp_model.json"   # one model pooled over the working seasons
+WP_TIME_OFFSET_MIN = 0.25  # minutes added under the square root in the time terms, so t = 0 stays finite
+WP_TEST_SHARE = 0.20       # share of games held out to measure the model (Brier score, calibration)
+GARBAGE_WP = 0.03          # garbage time: 4th quarter/OT with WP < 3% or > 97%
+HIGH_LEVERAGE_Q = 0.80     # "high leverage" = top 20% of the season's possessions by leverage
+CLUTCH_SECONDS = 300       # clutch: last 5:00 of the 4th or OT ...
+CLUTCH_MARGIN = 5          # ... with the margin within 5
+BENCH_STRETCH_SECONDS = 360  # bench-unit stretch: first 6:00 of the 2nd and 4th quarters
+MIDGAME_MARGIN = 10        # trailing / leading 10+ in periods 2-3
+RUN_POINTS = 8             # an opponent run = 8+ unanswered points ...
+RUN_WINDOW = 3             # ... tags the next 3 possessions
+
+
+def wp_training_excluded(season: str, date) -> bool:
+    """Games left out of the WP model's training set only (SPEC 6.6): the 2019-20 bubble restart (July 2020 on,
+    neutral court) and all of 2020-21 (mostly empty arenas). The model is still applied to these games."""
+    if season == "2020-21":
+        return True
+    return season == "2019-20" and str(date)[:7] >= "2020-07"

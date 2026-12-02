@@ -26,6 +26,8 @@ from src.clean import game_length_seconds
 from src.stints import build_stints
 from src.filter_table import build_filter_table
 from src.roles import build_player_games, build_player_roles
+from src.situations import tag_context
+from src.wp_model import WPModel, calibration_figure, fit_wp_model, training_rows
 
 PIPELINE_VERSION = "phase2-v1"  # bump when a code change should force every season to rebuild
 
@@ -87,6 +89,29 @@ def run_phase2(season: str) -> bool:
     return validate.print_checks(season, "Filter table", validate.filter_table_checks(season))
 
 
+def fit_wp(seasons: list[str]) -> WPModel:
+    """Phase 3a: fit one WP model on the regular-season possessions of every season given (SPEC 6.6 exclusions
+    apply), save it with its held-out report, and draw the calibration figure for docs/methodology.md."""
+    t0 = time.time()
+    poss = pd.concat([pd.read_parquet(config.season_dir(s) / "possessions.parquet") for s in seasons])
+    tg = pd.concat([pd.read_parquet(config.season_dir(s) / "team_games.parquet") for s in seasons])
+    model, report = fit_wp_model(training_rows(poss, tg))
+    model.save()
+    config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    calibration_figure(report, model, config.FIGURES_DIR / "wp_calibration.png")
+    print(f"WP model fit on {model.meta['games']:,} games / {model.meta['possessions']:,} possessions "
+          f"({', '.join(model.meta['seasons'])}) in {time.time() - t0:.0f}s; held-out Brier {report['brier_test']:.3f}")
+    return model
+
+
+def run_phase3(season: str, model: WPModel) -> bool:
+    """Phase 3b: tag every possession of the season with WP, leverage and game situations; write and validate."""
+    out = config.season_dir(season)
+    poss = pd.read_parquet(out / "possessions.parquet")
+    tag_context(poss, model).to_parquet(out / "possession_context.parquet", index=False)
+    return validate.print_checks(season, "Phase 3", validate.phase3_checks(season))
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run every phase built so far for the chosen seasons; non-zero exit if any validation fails."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -95,6 +120,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     all_ok = True
+    # Phases 1-2, one season at a time (skipped when the raw file is unchanged).
     for season in args.seasons:
         manifest = config.season_dir(season) / "_manifest.json"
         fp = _fingerprint(season)
@@ -105,6 +131,13 @@ def main(argv: list[str] | None = None) -> int:
         if ok:
             manifest.write_text(json.dumps(fp, indent=2))
         all_ok &= ok
+    if not all_ok:
+        return 1
+
+    # Phase 3: one WP model across all seasons, then tag each season. Always runs (about a minute per season).
+    model = fit_wp(args.seasons)
+    for season in args.seasons:
+        all_ok &= run_phase3(season, model)
     return 0 if all_ok else 1
 
 

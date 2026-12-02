@@ -4,10 +4,10 @@ An interactive tool for NBA GMs and coaches to judge the true value of bench pla
 on the floor, in which situations, against which kinds of lineups, and how they produce. Built only from the
 organizers' play-by-play files. USC MSBA Sports Analytics Case Competition.
 
-**Status:** demo after Phase 2 (one season, 2023-24): raw on/off, play-by-play production metrics, and the
-opponent and lineup filters. The win-probability model (Phase 3), lineup-adjusted impact (RAPM) and the headline
-ranking LBV (Phase 4) are still to come; the dashboard marks those views as placeholders.
-Plan: [`SPEC.md`](SPEC.md) · project rules: [`CLAUDE.md`](CLAUDE.md) · data notes: [`docs/data_profile.md`](docs/data_profile.md).
+**Status:** demo on one season (2023-24). Phases 1-3 are done: cleaning, possessions, raw on/off and production metrics,
+plus our own win-probability model with leverage and game-situation tags. Lineup-adjusted impact (RAPM) and the
+headline ranking LBV (Phase 4) are still to come; the dashboard marks those views as placeholders.
+Methods: [`docs/methodology.md`](docs/methodology.md) · plan: [`SPEC.md`](SPEC.md) · project rules: [`CLAUDE.md`](CLAUDE.md) · data notes: [`docs/data_profile.md`](docs/data_profile.md).
 
 ## Run the dashboard (no raw data needed)
 The processed tables the app reads are committed in `data/processed/`.
@@ -35,6 +35,7 @@ streamlit run app/app.py
 |---|---|---|
 | Phase 1: clean, player ids, roles | `src/clean.py`, `src/identity.py`, `src/roles.py` | `events_clean` (ignored), `players`, `player_games`, `player_roles`, `identity_report.csv` |
 | Phase 2: possessions, stints, ratings | `src/possessions.py`, `src/stints.py`, `src/ratings.py` | `possessions`, `stints`, `team_games`, `team_ratings`, `opponent_tiers` |
+| Phase 3: WP model, leverage, game situations | `src/wp_model.py`, `src/situations.py` | `possession_context`; `data/processed/wp_model.json`; `docs/figures/wp_calibration.png` |
 | App table (SPEC 6.0) | `src/filter_table.py` | `filter_table` |
 | Metric formulas | `src/rates.py` | used by the app |
 
