@@ -4,9 +4,10 @@ An interactive tool for NBA GMs and coaches to judge the true value of bench pla
 on the floor, in which situations, against which kinds of lineups, and how they produce. Built only from the
 organizers' play-by-play files. USC MSBA Sports Analytics Case Competition.
 
-**Status:** demo on one season (2023-24). Phases 1-4 are done: cleaning, possessions, our own win-probability
-model with leverage and game situations, lineup-adjusted impact (RAPM), the headline ranking LBV, situational
-splits and a stability check.
+**Status:** demo on one season (2023-24). Phases 1-4 are done and the dashboard shows their results: the LBV
+ranking with ranges and one-line verdicts, lineup-adjusted impact (RAPM) next to raw on/off, game-situation filters
+from our own win-probability model, shrunk situational splits, and a stability check. Multi-season features are
+listed in [`docs/multi_season_features.md`](docs/multi_season_features.md).
 Methods: [`docs/methodology.md`](docs/methodology.md) · plan: [`SPEC.md`](SPEC.md) · project rules: [`CLAUDE.md`](CLAUDE.md) · data notes: [`docs/data_profile.md`](docs/data_profile.md).
 
 ## Run the dashboard (no raw data needed)

@@ -16,7 +16,7 @@ def _run(at: AppTest) -> AppTest:
 def test_default_view_renders():
     at = _run(AppTest.from_file(APP))
     assert len(at.tabs) >= 5
-    assert any("Preliminary: raw on/off" in s.value for s in at.subheader)
+    assert any("Leverage-Weighted Bench Value" in s.value for s in at.subheader)
 
 
 def test_filters_and_roles_render():
@@ -27,6 +27,10 @@ def test_filters_and_roles_render():
             sb.set_value("Majority starters (3-5 on the floor)")
         if sb.label == "Own lineup":
             sb.set_value("All-bench lineup")
+        if sb.label == "Game situation":
+            sb.set_value("Clutch: trailing")
+        if sb.label == "Opponent defense":
+            sb.set_value("Strong defenders on the floor")
     _run(at)
     at.sidebar.radio[0].set_value("All players")
     _run(at)

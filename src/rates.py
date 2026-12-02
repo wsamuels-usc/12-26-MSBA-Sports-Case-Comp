@@ -25,6 +25,12 @@ class Metric:
 
 
 METRICS: dict[str, Metric] = {
+    # Headline and lineup-adjusted impact (Phase 4; from player_metrics, not from the filter table)
+    "lbv": Metric("LBV (points over replacement)", "Leverage-Weighted Bench Value: (RAPM - replacement level) x his possessions weighted by leverage, over the games he is judged on (bench games for bench players). Season points added vs. a replacement player; close late-game possessions count more, garbage time ~0.", "{:+.0f}"),
+    "over_repl_100": Metric("Impact over replacement, per 100", "Net RAPM minus replacement level (players outside each team's top 9 by minutes), per 100 possessions.", "{:+.1f}"),
+    "rapm_net": Metric("Lineup-adjusted impact (RAPM net)", "Points per 100 possessions he adds over an average player, adjusted for the 9 other players on the floor (ridge regression on every possession).", "{:+.1f}"),
+    "rapm_o": Metric("Lineup-adjusted offense (RAPM)", "Offensive part of RAPM: points per 100 his team scores above average because of him.", "{:+.1f}"),
+    "rapm_d": Metric("Lineup-adjusted defense (RAPM)", "Defensive part of RAPM: points per 100 his team allows below average because of him (positive = good).", "{:+.1f}"),
     # On/off (team results with him on the floor vs. on the bench, same games)
     "net_on": Metric("Team net rating with him on", "Team points scored minus allowed per 100 possessions while he is on the floor.", "{:+.1f}"),
     "net_onoff": Metric("Net on/off", "Team net rating with him on minus with him off (same games). Raw: not adjusted for teammates or opponents.", "{:+.1f}"),
@@ -47,8 +53,11 @@ METRICS: dict[str, Metric] = {
     "tov_pct": Metric("Turnover rate", "Turnovers per play used (FGA + 0.44 x FTA + TOV).", "{:.1%}", False),
     "ast_tov": Metric("Assists per turnover", "Assists divided by turnovers.", "{:.2f}"),
     "unassisted_share": Metric("Self-created makes", "Share of his made shots that were not assisted.", "{:.0%}"),
+    "fga75": Metric("Shots per 75 possessions", "Field-goal attempts per 75 possessions he is on the floor.", "{:.1f}"),
+    "rim_ast75": Metric("Rim assists per 75", "Assists on made shots at the rim (0-4 ft) per 75 possessions.", "{:.2f}"),
     # Rebounding and defense
     "orb_pct": Metric("Offensive rebound rate", "Share of available offensive rebounds he grabs while on the floor.", "{:.1%}"),
+    "oreb_own_share": Metric("Own-miss offensive rebounds", "Share of his offensive rebounds that came off his own missed shot (vs. a teammate's miss).", "{:.0%}"),
     "drb_pct": Metric("Defensive rebound rate", "Share of available defensive rebounds he grabs while on the floor.", "{:.1%}"),
     "stl_pct": Metric("Steal rate", "Steals per opponent possession while he is on the floor.", "{:.1%}"),
     "blk_pct": Metric("Block rate", "Share of opponent 2-point attempts he blocks while on the floor.", "{:.1%}"),
@@ -106,6 +115,10 @@ def compute_rates(on: pd.DataFrame, off: pd.DataFrame | None = None, league_ts: 
     r["tov_pct"] = _div(on["tov"], shots + on["tov"])
     r["ast_tov"] = _div(on["ast"], on["tov"])
     r["unassisted_share"] = 1 - _div(on["assisted_fgm"], on["fgm"])
+    r["fga75"] = _div(on["fga"], poss75)
+    if "rim_ast" in on:
+        r["rim_ast75"] = _div(on["rim_ast"], poss75)
+        r["oreb_own_share"] = _div(on["oreb_own"], on["oreb"])
     r["orb_pct"] = _div(on["oreb"], on["t_oreb"] + on["o_dreb"])
     r["drb_pct"] = _div(on["dreb"], on["t_dreb"] + on["o_oreb"])
     r["stl_pct"] = _div(on["stl"], on["poss_d"])

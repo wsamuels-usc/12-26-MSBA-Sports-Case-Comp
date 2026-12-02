@@ -1,10 +1,11 @@
-"""Sixth Man Advantage: bench-player evaluation dashboard (demo after Phase 2).
+"""Sixth Man Advantage: bench-player evaluation dashboard (demo after Phase 4, one season).
 
 Run: ``streamlit run app/app.py``
 
 Layout follows SPEC section 4: five tabs, one main table or chart each, and a shared sidebar whose filters carry over
-between tabs. Everything shown is computed from the pipeline's filter table. Views that need the win-probability
-model (Phase 3) or RAPM/LBV (Phase 4) show a clear placeholder instead of a guess.
+between tabs. Raw on/off and production come from the pipeline's filter table and follow every sidebar filter.
+Lineup-adjusted impact (RAPM), the headline ranking (LBV) and the shrunk situational splits are season numbers
+from Phase 4; they follow the role and bench-% settings, not the game-context filters.
 """
 from __future__ import annotations
 
@@ -22,10 +23,13 @@ import streamlit as st  # noqa: E402
 from app import data  # noqa: E402
 from src import config  # noqa: E402
 from src.rates import METRICS, ZONES, percentile  # noqa: E402
+from src.situations import SITUATIONS  # noqa: E402
+from src.wp_model import WPModel  # noqa: E402
 
 st.set_page_config(page_title="Sixth Man Advantage", page_icon="🏀", layout="wide")
 
 ACCENT = "#2f6fdb"  # one accent color everywhere; meaning never relies on red/green
+MUTED = "#9ca3af"
 st.markdown(f"""
 <style>
   .filters-line {{ color: #6b7280; font-size: 0.9rem; margin: -0.4rem 0 0.8rem 0; }}
@@ -37,7 +41,10 @@ st.markdown(f"""
   .pbar .val {{ text-align: right; font-variant-numeric: tabular-nums; }}
   .pbar .pct {{ color: #6b7280; font-variant-numeric: tabular-nums; }}
   .pbar.small {{ opacity: 0.45; }}
+  .pbar .noisy {{ color: #6b7280; font-size: 0.75rem; }}
   .card-h {{ font-weight: 600; margin: 0.6rem 0 0.2rem 0; }}
+  .headline {{ font-size: 1.6rem; font-weight: 600; font-variant-numeric: tabular-nums; }}
+  .verdict {{ font-size: 1.0rem; margin: 0.1rem 0 0.6rem 0; }}
 </style>""", unsafe_allow_html=True)
 
 
@@ -53,11 +60,6 @@ def label_of(key: str) -> str:
     return METRICS[key].label
 
 
-def placeholder(phase: str, what: str) -> None:
-    """Uniform 'coming later' box so unfinished views are obvious and never look like real numbers."""
-    st.info(f"**Coming in {phase}.** {what}", icon="🛠️")
-
-
 def filters_line(f: data.Filters) -> str:
     """Short line describing the active filters (SPEC 4: shown at the top of every tab)."""
     inv = lambda d, v: next(k for k, x in d.items() if x == v)  # noqa: E731
@@ -67,7 +69,7 @@ def filters_line(f: data.Filters) -> str:
                      f"{config.MIN_MPG:.0f}+ MPG; bench games only)")
     else:
         parts.append(f.role)
-    parts.append("All game situations (garbage time not yet excluded)")
+    parts.append(SITUATIONS[f.situation])
     for d, v, name in [(data.OPP_LINEUP, f.opp_lineup, "Opponent"), (data.OPP_DEF, f.opp_def, "Opp. defense"),
                        (data.OWN_LINEUP, f.own_lineup, "Own lineup")]:
         if v is not None:
@@ -80,8 +82,10 @@ def show_filters(f: data.Filters) -> None:
     st.markdown(f"<div class='filters-line'>{filters_line(f)}</div>", unsafe_allow_html=True)
 
 
-def pct_bars(row: pd.Series, keys: list[str], peer_pool: pd.DataFrame, small: bool = False) -> str:
-    """HTML percentile bars: label · value · bar (percentile vs. peers, tick at the median) · percentile."""
+def pct_bars(row: pd.Series, keys: list[str], peer_pool: pd.DataFrame, small: bool = False,
+             noisy: set[str] = frozenset()) -> str:
+    """HTML percentile bars: label · value · bar (percentile vs. peers, tick at the median) · percentile.
+    Metrics the stability check flags as noisy get a small 'noisy' tag."""
     html = []
     for k in keys:
         m = METRICS[k]
@@ -89,8 +93,9 @@ def pct_bars(row: pd.Series, keys: list[str], peer_pool: pd.DataFrame, small: bo
         p = percentile(pd.Series([v]), peer_pool[k], m.higher_is_better).iloc[0] if k in peer_pool else float("nan")
         width = 0 if pd.isna(p) else max(p, 2)
         ptxt = "–" if pd.isna(p) else f"{p:.0f}th"
+        tag = " <span class='noisy'>(noisy)</span>" if k in noisy else ""
         html.append(f"<div class='pbar{' small' if small else ''}' title='{m.definition}'>"
-                    f"<div>{m.label}</div><div class='val'>{fmt(k, v)}</div>"
+                    f"<div>{m.label}{tag}</div><div class='val'>{fmt(k, v)}</div>"
                     f"<div class='track'><div class='fill' style='width:{width:.0f}%'></div><div class='mid'></div></div>"
                     f"<div class='pct'>{ptxt}</div></div>")
     return "".join(html)
@@ -100,6 +105,14 @@ def player_options(t: pd.DataFrame) -> dict[str, tuple[str, str]]:
     """'Name (TEAM)' -> (player_id, team), sorted by name."""
     s = t.sort_values("label")
     return {lab: idx for lab, idx in zip(s["label"], s.index)}
+
+
+def lbv_text(row: pd.Series) -> str:
+    """'LBV +66 (range +5 to +118)'."""
+    if pd.isna(row.get("lbv")):
+        return "LBV –"
+    return f"LBV {row['lbv']:+.0f} <span style='font-size:0.9rem;color:#6b7280'>(range {row['lbv_lo']:+.0f} to " \
+           f"{row['lbv_hi']:+.0f})</span>"
 
 
 # ------------------------------------------------------------------------------------------------ sidebar
@@ -120,60 +133,89 @@ def sidebar() -> data.Filters:
                        help="Share of games off the bench needed to count as a bench player.") / 100
     min_min = sb.number_input("Minimum minutes (in the selected context)", 0, 3000, 200, 50)
     with sb.expander("Game context", expanded=False):
-        st.selectbox("Game situation", ["All (garbage time not yet excluded)"], disabled=True,
-                     help="Clutch, high-leverage, bench-unit stretch, score-state, home/away and back-to-back "
-                          "situations come with the win-probability model (Phase 3).")
-        st.caption("Game situations arrive in Phase 3.")
+        sit = st.selectbox("Game situation", list(data.SITUATION),
+                           help="From our win-probability model. Garbage time (4th quarter/OT with win probability "
+                                "under 3% or over 97%) is excluded from every option except 'All, including garbage "
+                                "time'. Options overlap, so pick one at a time.")
         opp = st.selectbox("Opponent lineup", list(data.OPP_LINEUP),
                            help="How many of the opponent's starters (that game) are on the floor.")
         opp_def = st.selectbox("Opponent defense", list(data.OPP_DEF),
-                               help="Opponent's season defensive rating, leaving out its games against the "
-                                    "player's own team. 'Strong / weak defenders on the floor' needs RAPM (Phase 4).")
+                               help="Top/middle/bottom-10: opponent's season defensive rating, leaving out its games "
+                                    "against the player's own team. Strong/weak defenders: the five opponents on the "
+                                    "floor average a top/bottom-quartile defensive RAPM.")
         own = st.selectbox("Own lineup", list(data.OWN_LINEUP),
                            help="How many of his own team's starters are on the floor with him (not counting him).")
-    sb.caption("Raw on/off and production only. Lineup-adjusted impact (RAPM) and the LBV ranking come in Phase 4.")
+        st.caption("Context filters change raw on/off and production. LBV and RAPM are season numbers.")
     return data.Filters(season=season, team=team, role=role, bench_cutoff=cutoff, min_minutes=int(min_min),
-                        opp_lineup=data.OPP_LINEUP[opp], opp_def=data.OPP_DEF[opp_def], own_lineup=data.OWN_LINEUP[own])
+                        situation=data.SITUATION[sit], opp_lineup=data.OPP_LINEUP[opp],
+                        opp_def=data.OPP_DEF[opp_def], own_lineup=data.OWN_LINEUP[own])
 
 
 # ------------------------------------------------------------------------------------------------ tabs
+def _select_player(key: tuple[str, str], lab: str) -> None:
+    """Remember a clicked player so Profile, Situations and Compare open on him."""
+    if st.session_state.get("_last_rank_pick") != key:  # apply a click once, so the pickers stay changeable
+        st.session_state["_last_rank_pick"] = key
+        st.session_state["player_key"] = key
+        st.session_state["profile_player"] = lab
+        st.session_state["situations_player"] = lab
+
+
 def tab_rankings(f: data.Filters, t_all: pd.DataFrame) -> None:
-    st.subheader("Preliminary: raw on/off, not adjusted for opponents")
+    st.subheader("Bench Rankings: Leverage-Weighted Bench Value (LBV)")
     show_filters(f)
-    placeholder("Phase 4", "The headline ranking, Leverage-Weighted Bench Value (LBV), replaces this table once "
-                           "RAPM and the win-probability model exist.")
-    t = data.filter_players(t_all, f).sort_values("net_onoff", ascending=False)
+    t = data.filter_players(t_all, f).sort_values("lbv", ascending=False)
     if t.empty:
         st.warning("No players match these filters. Lower the minimum minutes or widen the context.")
         return
-    cols = ["net_onoff", "off_onoff", "def_onoff", "share_vs_starters", "minutes", "poss_on"]
+    st.caption("**LBV = points a player added over a replacement-level player this season**, from lineup-adjusted "
+               "impact (RAPM), counting close late-game possessions more and garbage time ~0. Bars show LBV; the "
+               "line is its 80% range. Bench players are judged on their bench games only.")
+    top = t.head(25).reset_index()
+    top["Range"] = top["lbv_lo"].map("{:+.0f}".format) + " to " + top["lbv_hi"].map("{:+.0f}".format)
+    base = alt.Chart(top).encode(y=alt.Y("label:N", sort=None, title=None))
+    tooltip = [alt.Tooltip("label:N", title="Player"), alt.Tooltip("lbv:Q", format="+.0f", title="LBV"),
+               alt.Tooltip("Range:N"), alt.Tooltip("verdict:N", title="Verdict"),
+               alt.Tooltip("rapm_net:Q", format="+.1f", title="RAPM net /100")]
+    bars = base.mark_bar(color=ACCENT, opacity=0.85).encode(
+        x=alt.X("lbv:Q", title="LBV (points over replacement, season)"), tooltip=tooltip)
+    rng = base.mark_rule(color="#374151").encode(x="lbv_lo:Q", x2="lbv_hi:Q", tooltip=tooltip)
+    title = f"Top {len(top)} by LBV" + (" (bench-eligible)" if f.role == "Bench-eligible" else "")
+    st.altair_chart((bars + rng).properties(height=18 * len(top) + 30, title=title), use_container_width=True)
+
+    cols = ["net_onoff", "share_vs_starters"]
     view = pd.DataFrame({
         "Player": t["display_name"], "Team": t.index.get_level_values("team"),
-        "Bench %": 100 * t["bench_pct"], "MPG": t["MPG"],
-        **{label_of(k): t[k] * (100 if k == "share_vs_starters" else 1) for k in cols},
+        "LBV": t["lbv"], "LBV range": t["lbv_lo"].map("{:+.0f}".format) + " to " + t["lbv_hi"].map("{:+.0f}".format),
+        "Verdict": t["verdict"], label_of("rapm_net"): t["rapm_net"],
+        "Raw net on/off (context)": t["net_onoff"], label_of("share_vs_starters"): 100 * t["share_vs_starters"],
+        "Minutes (context)": t["minutes"], "Bench %": 100 * t["bench_pct"],
     }).reset_index(drop=True)
     small = (t["poss_on"] < config.MIN_POSSESSIONS).to_numpy()
-    styled = view.style.apply(lambda r: ["color: #9ca3af" if small[r.name] else "" for _ in r], axis=1)
+    styled = view.style.apply(lambda r: [f"color: {MUTED}" if small[r.name] else "" for _ in r], axis=1)
     cfg = {
+        "LBV": st.column_config.NumberColumn(format="%+.0f", help=METRICS["lbv"].definition),
+        "LBV range": st.column_config.TextColumn(help="10th to 90th percentile of LBV over 100 bootstrap refits."),
+        "Verdict": st.column_config.TextColumn(width="large", help="Impact over replacement per 100, plus the game "
+                                               "situation where he stands out most (after shrinking small samples)."),
+        label_of("rapm_net"): st.column_config.NumberColumn(format="%+.1f", help=METRICS["rapm_net"].definition),
+        "Raw net on/off (context)": st.column_config.NumberColumn(
+            format="%+.1f", help=METRICS["net_onoff"].definition + " Follows the game-context filters. Noisy: "
+                                                                   "split-half reliability 0.33."),
+        label_of("share_vs_starters"): st.column_config.NumberColumn(format="%.0f%%",
+                                                                     help=METRICS["share_vs_starters"].definition),
+        "Minutes (context)": st.column_config.NumberColumn(format="%d"),
         "Bench %": st.column_config.NumberColumn(format="%.0f%%", help="Share of his games (this team) off the bench."),
-        "MPG": st.column_config.NumberColumn(format="%.1f", help="Minutes per game, all games for this team."),
-        **{label_of(k): st.column_config.NumberColumn(
-            format={"share_vs_starters": "%.0f%%", "minutes": "%d", "poss_on": "%d"}.get(k, "%+.1f"),
-            help=METRICS[k].definition) for k in cols},
     }
-    st.caption("Click a row to open that player in **Player Profile** and **Situations**. Sorted by net on/off. "
-               f"Grey rows have fewer than {config.MIN_POSSESSIONS} possessions in this context. Positive = better "
-               "for every on/off column. Watch the starters column: low shares usually inflate raw on/off.")
-    ev = st.dataframe(styled, column_config=cfg, hide_index=True, use_container_width=True, height=560,
+    st.markdown("**All players under these filters** · click a row to open him in Player Profile and Situations")
+    ev = st.dataframe(styled, column_config=cfg, hide_index=True, use_container_width=True, height=460,
                       on_select="rerun", selection_mode="single-row", key="rank_table")
+    st.caption(f"Grey rows: fewer than {config.MIN_POSSESSIONS} possessions in this context. Compare RAPM with raw "
+               "on/off: a big raw number with a low share of minutes vs. starters is usually inflated.")
     sel = ev.selection.rows if ev and hasattr(ev, "selection") else []
     if sel:
         key, lab = t.index[sel[0]], t.iloc[sel[0]]["label"]
-        if st.session_state.get("_last_rank_pick") != key:  # apply a click once, so the pickers stay changeable
-            st.session_state["_last_rank_pick"] = key
-            st.session_state["player_key"] = key
-            st.session_state["profile_player"] = lab
-            st.session_state["situations_player"] = lab
+        _select_player(key, lab)
         st.success(f"Selected **{lab}**. Open the Player Profile or Situations tab.")
 
 
@@ -192,6 +234,30 @@ def _pick_player(t_all: pd.DataFrame, f: data.Filters, key: str) -> tuple[str, s
     return opts.get(choice)
 
 
+def _split_chart(sv: pd.DataFrame, dims: list[str], title: str) -> None:
+    """Shrunk on-court net per split (bars), raw value (dot) and his overall number (dashed line)."""
+    x = sv[sv["split"].isin(dims)].copy()
+    if x.empty:
+        st.caption("No possessions in these splits.")
+        return
+    x["row"] = x["label"] + "  (" + x["poss"].map("{:,.0f}".format) + " poss.)"
+    x["Sample"] = x["poss"].map(lambda p: "OK" if p >= config.MIN_POSSESSIONS else "small")
+    tooltip = [alt.Tooltip("label:N", title="Split"), alt.Tooltip("net_shrunk:Q", format="+.1f", title="Shrunk net"),
+               alt.Tooltip("net_raw:Q", format="+.1f", title="Raw net"), alt.Tooltip("poss:Q", format=",.0f",
+                                                                                      title="Possessions")]
+    base = alt.Chart(x).encode(y=alt.Y("row:N", sort=list(x["row"]), title=None))
+    bars = base.mark_bar(color=ACCENT).encode(
+        x=alt.X("net_shrunk:Q", title="Team net rating with him on (pts per 100)"),
+        opacity=alt.condition(alt.datum.Sample == "OK", alt.value(0.9), alt.value(0.35)), tooltip=tooltip)
+    dots = base.mark_point(color="#111827", filled=True, size=40, shape="diamond").encode(x="net_raw:Q",
+                                                                                         tooltip=tooltip)
+    overall = alt.Chart(x.head(1)).mark_rule(strokeDash=[4, 3], color="#6b7280").encode(x="overall:Q")
+    st.markdown(f"**{title}**")
+    st.altair_chart((bars + dots + overall).properties(height=26 * len(x) + 20), use_container_width=True)
+    st.caption("Bars: net rating shrunk toward his overall number (dashed line), so small samples can't mislead. "
+               "Diamonds: the raw number. Faded: under 50 possessions.")
+
+
 def tab_profile(f: data.Filters, t_all: pd.DataFrame) -> None:
     st.subheader("Player Profile")
     show_filters(f)
@@ -205,61 +271,60 @@ def tab_profile(f: data.Filters, t_all: pd.DataFrame) -> None:
         return
     row = t_all.loc[pk]
     group_peers = data.peers(t_all, f, "bench")
+    noisy = data.noisy_metrics(f.season)
     small = row["poss_on"] < config.MIN_POSSESSIONS
     role = {"bench": "bench-eligible", "starter": "starter", "other": "below the games/minutes minimums"}[row["group"]]
     st.markdown(f"### {row['display_name']} · {pk[1]}")
+    st.markdown(f"<div class='headline'>{lbv_text(row)}</div><div class='verdict'>{row.get('verdict') or ''}</div>",
+                unsafe_allow_html=True)
     st.caption(f"{row['GP']:.0f} games, {row['bench_pct']:.0%} off the bench, {row['MPG']:.1f} MPG · {role}"
                + (" · numbers use bench games only" if row["group"] == "bench" else "")
-               + f" · {row['minutes']:,.0f} minutes and {row['poss_on']:,.0f} possessions in this context")
-    st.caption("Season-by-season trend: appears once more than one season is processed (only 2023-24 so far).")
+               + f" · {row['minutes']:,.0f} minutes and {row['poss_on']:,.0f} possessions in this context"
+               + " · season-by-season trend appears once more seasons are processed")
     if small:
-        st.warning(f"Fewer than {config.MIN_POSSESSIONS} possessions in this context: treat every number as noise.")
+        st.warning(f"Fewer than {config.MIN_POSSESSIONS} possessions in this context: treat raw numbers as noise.")
 
     s_imp, s_press, s_opp, s_prod = st.tabs(["Impact", "Pressure moments", "Opponents", "Production"])
+    sv = data.player_split_view(f.season, f.bench_cutoff, *pk)
     with s_imp:
-        st.markdown("**Does the team win when he plays?** Raw on/off, percentiles vs. bench-eligible peers")
-        st.markdown(pct_bars(row, ["net_onoff", "off_onoff", "def_onoff", "net_on", "share_vs_starters"],
-                             group_peers, small), unsafe_allow_html=True)
-        placeholder("Phase 4", "Lineup-adjusted impact (RAPM: offense, defense, net), shown next to raw on/off so you "
-                               "can see when raw numbers are inflated by playing against benches.")
+        st.markdown("**Does the team win when he plays?** Percentiles vs. bench-eligible peers")
+        a, b = st.columns(2)
+        with a:
+            st.markdown("<div class='card-h'>Lineup-adjusted (RAPM, season)</div>", unsafe_allow_html=True)
+            st.markdown(pct_bars(row, ["rapm_net", "rapm_o", "rapm_d", "over_repl_100", "lbv"], group_peers,
+                                 noisy=noisy), unsafe_allow_html=True)
+        with b:
+            st.markdown("<div class='card-h'>Raw on/off (selected context)</div>", unsafe_allow_html=True)
+            st.markdown(pct_bars(row, ["net_onoff", "off_onoff", "def_onoff", "net_on", "share_vs_starters"],
+                                 group_peers, small, noisy), unsafe_allow_html=True)
+        ctx = data.rapm_contexts(f.season, pk[0])
+        names = {"overall": "Overall", "high_lev": "High leverage", "vs_starters": "vs. majority-starter lineups",
+                 "vs_bench": "vs. all-bench lineups"}
+        tbl = pd.DataFrame({"Context": [names[c] for c in ctx.index], "Offense": ctx["o"], "Defense": ctx["d"],
+                            "Net": ctx["net"], "Possessions (off / def)": ctx["poss_o"].map("{:,}".format)
+                            + " / " + ctx["poss_d"].map("{:,}".format)}).reset_index(drop=True)
+        with st.expander("RAPM by context"):
+            st.dataframe(tbl, hide_index=True, use_container_width=True, column_config={
+                c: st.column_config.NumberColumn(format="%+.2f") for c in ["Offense", "Defense", "Net"]})
+            st.caption("Each context is fit separately and shrunk toward his overall RAPM. With one season, "
+                       "cross-validation finds almost no signal beyond the overall number, so contexts barely move.")
     with s_press:
-        placeholder("Phase 3", "Clutch vs. non-clutch and high- vs. low-leverage splits need the win-probability "
-                               "model. Lineup-adjusted versions follow in Phase 4.")
+        if sv.empty:
+            st.caption("No possessions.")
+        else:
+            _split_chart(sv, ["clutch", "leverage", "score"], "Does he hold up when it matters?")
     with s_opp:
-        st.markdown("**Does he hold up against good teams and starters?** Team net rating with him on, by opponent")
-        sp = data.splits_for_player(f, *pk)
-        sp = sp[sp["Filter"].isin(["Opponent lineup", "Opponent defense"])]
-        _opponent_chart(sp)
+        if not sv.empty:
+            _split_chart(sv, ["opp_def", "opp_lineup"], "Does he hold up against good teams and starters?")
     with s_prod:
-        st.markdown("**How does he produce?** Percentiles vs. bench-eligible peers")
+        st.markdown("**How does he produce?** Percentiles vs. bench-eligible peers (selected context)")
         main = ["ts", "rts", "usg", "pts75", "unassisted_share", "ast_pct", "tov_pct", "drb_pct", "stl_pct", "blk_pct"]
-        st.markdown(pct_bars(row, main, group_peers, small), unsafe_allow_html=True)
+        st.markdown(pct_bars(row, main, group_peers, small, noisy), unsafe_allow_html=True)
         with st.expander("More: shooting detail, shot zones, rebounding and fouls"):
-            more = ["efg", "fg3a_rate", "ft_rate", "ast75", "ast_tov", "orb_pct", "pf75", "charges75"]
-            st.markdown(pct_bars(row, more, group_peers, small), unsafe_allow_html=True)
+            more = ["efg", "fg3a_rate", "ft_rate", "fga75", "ast75", "rim_ast75", "ast_tov", "orb_pct",
+                    "oreb_own_share", "pf75", "charges75"]
+            st.markdown(pct_bars(row, more, group_peers, small, noisy), unsafe_allow_html=True)
             _zone_chart(row)
-
-
-def _opponent_chart(sp: pd.DataFrame) -> None:
-    """Bar chart of on-court net rating by opponent option, with possession counts; small samples faded."""
-    sp = sp[sp["Option"] != "All"].copy()
-    if sp.empty:
-        st.caption("No possessions in these splits.")
-        return
-    sp["Sample"] = sp["poss_on"].map(lambda p: "OK" if p >= config.MIN_POSSESSIONS else f"<{config.MIN_POSSESSIONS} poss.")
-    sp["label"] = sp["Option"] + "  (" + sp["poss_on"].map("{:,.0f}".format) + " poss.)"
-    chart = alt.Chart(sp).mark_bar(color=ACCENT).encode(
-        y=alt.Y("label:N", sort=None, title=None),
-        x=alt.X("net_on:Q", title="Team net rating with him on (pts per 100)"),
-        opacity=alt.condition(alt.datum.Sample == "OK", alt.value(1.0), alt.value(0.35)),
-        row=alt.Row("Filter:N", title=None, header=alt.Header(labelAngle=0, labelAlign="left")),
-        tooltip=[alt.Tooltip("Option"), alt.Tooltip("net_on:Q", format="+.1f", title="Net with him on"),
-                 alt.Tooltip("net_onoff:Q", format="+.1f", title="Net on/off"),
-                 alt.Tooltip("poss_on:Q", format=",.0f", title="Possessions")],
-    ).properties(height=90).resolve_scale(y="independent")
-    st.altair_chart(chart, use_container_width=True)
-    st.caption(f"Faded bars: fewer than {config.MIN_POSSESSIONS} possessions. Raw numbers; opponent-adjusted "
-               "versions (RAPM vs. majority-starter and all-bench lineups) arrive in Phase 4.")
 
 
 def _zone_chart(row: pd.Series) -> None:
@@ -277,6 +342,14 @@ def _zone_chart(row: pd.Series) -> None:
     st.altair_chart((bars + text).properties(height=180), use_container_width=True)
 
 
+def _split_line(sv: pd.DataFrame, dim: str, value: str) -> str:
+    r = sv[(sv["split"] == dim) & (sv["value"] == value)]
+    if r.empty:
+        return "–"
+    r = r.iloc[0]
+    return f"{r['label']}: {r['net_shrunk']:+.1f} ({r['poss']:,.0f} poss.)"
+
+
 def tab_compare(f: data.Filters, t_all: pd.DataFrame) -> None:
     st.subheader("Compare")
     show_filters(f)
@@ -292,43 +365,47 @@ def tab_compare(f: data.Filters, t_all: pd.DataFrame) -> None:
     vs = st.radio("Percentiles against", ["Bench-eligible peers", "Starters"], horizontal=True,
                   help="Compare to starters to tell the starter-baseline story.")
     peer_pool = data.peers(t_all, f, "bench" if vs == "Bench-eligible peers" else "starter")
+    noisy = data.noisy_metrics(f.season)
     if len(picks) < 2:
         st.caption("Pick 2 or 3 players to compare side by side.")
         return
     cols = st.columns(len(picks))
     for col, lab in zip(cols, picks):
-        row = t_all.loc[opts[lab]]
+        pk = opts[lab]
+        row = t_all.loc[pk]
         small = row["poss_on"] < config.MIN_POSSESSIONS
+        sv = data.player_split_view(f.season, f.bench_cutoff, *pk)
         with col, st.container(border=True):
             st.markdown(f"#### {lab}")
-            st.markdown("<div class='card-h'>Headline</div>", unsafe_allow_html=True)
-            st.caption("LBV and the one-line verdict: coming in Phase 4.")
+            st.markdown(f"<div class='headline'>{lbv_text(row)}</div><div class='verdict'>{row.get('verdict') or ''}"
+                        "</div>", unsafe_allow_html=True)
             st.caption(f"{row['minutes']:,.0f} min in context · {row['bench_pct']:.0%} of games off the bench · "
                        f"{row['MPG']:.1f} MPG")
             st.markdown("<div class='card-h'>Does the team win when he plays?</div>", unsafe_allow_html=True)
-            st.markdown(pct_bars(row, ["net_onoff", "off_onoff", "def_onoff", "share_vs_starters"], peer_pool, small),
-                        unsafe_allow_html=True)
+            st.markdown(pct_bars(row, ["rapm_net", "rapm_o", "rapm_d", "net_onoff", "share_vs_starters"], peer_pool,
+                                 small, noisy), unsafe_allow_html=True)
             st.markdown("<div class='card-h'>Does he hold up when it matters?</div>", unsafe_allow_html=True)
-            st.caption("Clutch and leverage splits: coming in Phase 3.")
+            if not sv.empty:
+                st.caption(_split_line(sv, "clutch", "clutch") + "  \n" + _split_line(sv, "leverage", "high"))
+            st.markdown("<div class='card-h'>Against good teams and starters?</div>", unsafe_allow_html=True)
+            if not sv.empty:
+                st.caption(_split_line(sv, "opp_def", "top10") + "  \n" + _split_line(sv, "opp_lineup", "majority"))
             st.markdown("<div class='card-h'>How does he produce?</div>", unsafe_allow_html=True)
-            st.markdown(pct_bars(row, ["rts", "usg", "unassisted_share", "ast_pct", "stl_pct"], peer_pool, small),
+            st.markdown(pct_bars(row, ["rts", "usg", "unassisted_share", "ast_pct", "stl_pct"], peer_pool, small, noisy),
                         unsafe_allow_html=True)
             with st.expander("More"):
-                st.markdown(pct_bars(row, ["ts", "pts75", "tov_pct", "drb_pct", "blk_pct", "fg3a_rate", "pf75"],
-                                     peer_pool, small), unsafe_allow_html=True)
-                sp = data.splits_for_player(f, *opts[lab])
-                vs_good = sp[sp["Option"].isin(["Majority starters (3-5 on the floor)", "Top-10 team defense"])]
-                st.markdown("**vs. good teams and starters** (team net with him on)")
-                for _, r in vs_good.iterrows():
-                    st.caption(f"{r['Option']}: {fmt('net_on', r['net_on'])} over {r['poss_on']:,.0f} possessions")
-    st.caption("Bars show percentiles (tick = median). Hover a row for its definition. Faded cards have fewer than "
-               f"{config.MIN_POSSESSIONS} possessions in this context.")
+                st.markdown(pct_bars(row, ["ts", "pts75", "tov_pct", "drb_pct", "blk_pct", "fg3a_rate", "pf75",
+                                           "off_onoff", "def_onoff"], peer_pool, small, noisy), unsafe_allow_html=True)
+    st.caption("Bars show percentiles (tick = median); hover a row for its definition. Situational numbers are team "
+               "net rating with him on, shrunk toward his overall number. LBV and RAPM are season numbers; the rest "
+               "follow the sidebar context.")
 
 
 def tab_situations(f: data.Filters, t_all: pd.DataFrame) -> None:
     st.subheader("Situations")
     st.markdown(f"<div class='filters-line'>{f.season} · each row varies one filter, with the others set to All "
-                "(sidebar context filters don't apply here)</div>", unsafe_allow_html=True)
+                "(sidebar context filters don't apply here; garbage time excluded except in its own row)</div>",
+                unsafe_allow_html=True)
     pk = _pick_player(t_all, f, "situations_player")
     if pk is None:
         return
@@ -336,48 +413,67 @@ def tab_situations(f: data.Filters, t_all: pd.DataFrame) -> None:
     keys = ["net_on", "net_onoff", "ortg_on", "drtg_on", "ts", "usg", "poss_on"]
     view = sp[["Filter", "Option"] + keys].rename(columns={k: label_of(k) for k in keys})
     small = (sp["poss_on"] < config.MIN_POSSESSIONS).to_numpy()
-    styled = view.style.apply(lambda r: ["color: #9ca3af" if small[r.name] else "" for _ in r], axis=1)
+    styled = view.style.apply(lambda r: [f"color: {MUTED}" if small[r.name] else "" for _ in r], axis=1)
     cfg = {label_of(k): st.column_config.NumberColumn(
         format={"ts": "%.3f", "usg": "%.3f", "poss_on": "%d", "ortg_on": "%.1f", "drtg_on": "%.1f"}.get(k, "%+.1f"),
         help=METRICS[k].definition) for k in keys}
-    st.markdown("**Where does he hold up and where doesn't he?** Team results with him on, by filter option")
-    st.dataframe(styled, column_config=cfg, hide_index=True, use_container_width=True)
-    st.caption(f"Grey rows: fewer than {config.MIN_POSSESSIONS} possessions. TS% and usage shown as decimals "
-               "(0.580 = 58.0%).")
-    placeholder("Phase 3", "Game-situation rows (clutch leading/trailing, high leverage, bench-unit stretch, "
-                           "trailing/leading 10+ mid-game, after an opponent run, home/away, back-to-back) need the "
-                           "win-probability model and game-state tags. 'Strong / weak defenders on the floor' needs "
-                           "RAPM (Phase 4).")
+    st.markdown("**Where does he hold up and where doesn't he?** Raw team results with him on, by filter option")
+    st.dataframe(styled, column_config=cfg, hide_index=True, use_container_width=True, height=620)
+    st.caption(f"Grey rows: fewer than {config.MIN_POSSESSIONS} possessions. Raw numbers: for the shrunk versions "
+               "see Player Profile → Pressure moments / Opponents. TS% and usage shown as decimals (0.580 = 58.0%).")
 
 
-def tab_howto() -> None:
+def tab_howto(season: str) -> None:
     st.subheader("How to Read This")
-    st.markdown("""
-**What this demo shows.** Raw on/off and play-by-play production for every player in 2023-24, under the opponent
-and lineup filters in the sidebar. It is built only from the organizers' play-by-play file.
+    d = data.load_season(season)
+    log = d["log"]
+    repl = log["replacement"]["o"] + log["replacement"]["d"]
+    brier = WPModel.load().meta["report"]["brier_test"]
+    st.markdown(f"""
+**The headline: Leverage-Weighted Bench Value (LBV).** Points a player added over a replacement-level player this
+season. It multiplies his **lineup-adjusted impact** (RAPM, per 100 possessions, minus replacement level) by his
+possessions, **weighting each possession by how much it could swing the game** (leverage). A tied game in the last
+minute counts far more than the first quarter; garbage time counts almost nothing. Bench players are judged on the
+games they came off the bench. The range is an 80% interval from refitting on 100 resamples of games.
 
-**Why "preliminary".** Bench players mostly face other benches: in 2023-24 they faced 2.3 opposing starters on
-average vs. 3.7 for starters, and only 21% of their possessions came against 4+ starters (62% for starters).
-So raw on/off flatters many reserves. Every table shows *Minutes vs. opposing starters* so you can see that bias.
-The opponent-adjusted number (RAPM) and the headline ranking (LBV) arrive in Phase 4.
+**Lineup-adjusted impact (RAPM).** One regression over every possession separates each player's effect from the
+nine others on the floor, so a reserve who mostly faces other benches doesn't get credit for it. Offense and defense
+are fit together; λ = {log['overall']['lambda']:,} chosen by cross-validation. Replacement level
+({log['replacement_rule']}) is {repl:+.2f} per 100.
 
-**Bench-eligible** (per player and team): at least 50% of games off the bench (sidebar slider), 40+ games, 15+ minutes
-per game. Their numbers use **only the games they came off the bench**. Everyone else uses all their games.
+**Why raw on/off isn't enough.** Bench players faced 2.3 opposing starters on average in 2023-24 vs. 3.7 for
+starters. Raw on/off also turned out to be the **noisiest** number we measured (split-half reliability 0.33, vs.
+0.65 for RAPM). It is shown next to RAPM, marked *(noisy)*, with the share of minutes vs. opposing starters.
 
-**On/off.** Team points per 100 possessions with him on the floor vs. on the bench, **in the games he played**.
-Positive is better for all three (for defense: points allowed fell with him on).
+**Win probability and leverage.** Our own logistic model (lead, time left, possession, home court). On held-out
+games it is well calibrated (Brier score {brier:.3f}, vs. 0.25 for a coin flip). Leverage = expected swing in win probability
+on a possession, scaled so the average possession = 1. Clutch possessions average 3.6, garbage time 0.1.
 
-**Filters.**
-- *Opponent lineup*: how many of the opponent's starters (that game) are on the floor.
-- *Opponent defense*: opponent's season defensive rating, computed without its games against the player's own team,
-  split into top-10, middle-10 and bottom of the 29 possible opponents.
-- *Own lineup*: how many of his team's starters are on the floor with him (not counting him).
+**Situational splits** (Pressure moments, Opponents) are team net rating with him on, **shrunk toward his overall
+number** by {log['split_prior_poss']:,.0f} possessions (estimated from the data), so 100 clutch possessions can't
+produce a headline. The verdict names a situation only if he stands out by 1.5+ per 100 after shrinking.
 
-**Possessions** end on a made shot (unless an and-1 follows), a turnover, the last made free throw of a trip, a
-defensive rebound, or the end of a period. Free throws count for the lineup on the floor when the foul happened.
+**Bench-eligible** (per player and team): at least 50% of games off the bench (sidebar slider), 40+ games, 15+
+minutes per game. Their numbers use only the games they came off the bench. Everyone else uses all their games.
 
-**Small samples.** Rows with fewer than 50 possessions are grey or faded. Shrinkage and uncertainty ranges come in Phase 4.
+**Filters.** *Game situation*: clutch (last 5:00 of the 4th/OT within 5), high leverage (top 20%), bench-unit
+stretch (first 6:00 of Q2 and Q4), score state mid-game, after an opponent's 8-0 run, home/away, back-to-back.
+Garbage time (4th/OT, win probability under 3% or over 97%) is excluded except in "All, including garbage time".
+*Opponent lineup / own lineup*: starters on the floor. *Opponent defense*: team defense tier, or the five opponents'
+average defensive RAPM in the top/bottom quartile.
 """)
+    st.image(str(config.FIGURES_DIR / "wp_calibration.png"),
+             caption="Win-probability model: calibration on held-out games (left) and win probability by lead and time "
+                     "left (right).")
+    with st.expander("Which numbers are stable? (split-half reliability)"):
+        s = d["stability"].copy()
+        s["Metric"] = s["metric"].map(lambda m: METRICS[m].label if m in METRICS else m)
+        st.dataframe(s[["Metric", "players", "reliability_full_season", "noisy"]].rename(columns={
+            "players": "Players", "reliability_full_season": "Full-season reliability", "noisy": "Noisy"}),
+            hide_index=True, use_container_width=True,
+            column_config={"Full-season reliability": st.column_config.NumberColumn(format="%.2f")})
+        st.caption("Each metric recomputed on odd and even games; the halves' correlation is converted to a full-season "
+                   "reliability (Spearman-Brown). Below 0.5 = noisy. Season-to-season version once more seasons load.")
     with st.expander("Every metric, defined"):
         st.table(pd.DataFrame([{"Metric": m.label, "Definition": m.definition,
                                 "Better when": "higher" if m.higher_is_better else "lower"}
@@ -398,7 +494,7 @@ def main() -> None:
     with tabs[3]:
         tab_situations(f, t_all)
     with tabs[4]:
-        tab_howto()
+        tab_howto(f.season)
 
 
 main()
