@@ -204,3 +204,34 @@ def phase2_checks(season: str) -> list[Check]:
                      f"bench {by_role.loc[False, 'mean']:.2f} vs starters {by_role.loc[True, 'mean']:.2f} on average; "
                      f"share of possessions vs 4+ starters: bench {100 * by_role.iloc[0, 1]:.0f}% vs starters {100 * by_role.iloc[1, 1]:.0f}%"))
     return out
+
+
+# ----------------------------------------------------------------------------------------------- filter table
+def filter_table_checks(season: str) -> list[Check]:
+    """Conservation checks for the filter table: every count must add back up to the team and league totals."""
+    d = config.season_dir(season)
+    ft = pd.read_parquet(d / "filter_table.parquet")
+    tg = pd.read_parquet(d / "team_games.parquet")
+    pg = pd.read_parquet(d / "player_games.parquet")
+    rs = tg[tg["phase"] == "regular"]
+    on, off = ft[ft["onoff"] == "on"], ft[ft["onoff"] == "off"]
+    out: list[Check] = []
+
+    team_on = on.groupby("team")[["poss_o", "poss_d", "pts_for", "pts_against"]].sum()
+    team = rs.groupby("team")[["poss_off", "poss_def", "pts", "opp_pts"]].sum()
+    ok = (team_on["poss_o"] == 5 * team["poss_off"]).all() and (team_on["poss_d"] == 5 * team["poss_def"]).all() \
+        and (team_on["pts_for"] == 5 * team["pts"]).all() and (team_on["pts_against"] == 5 * team["opp_pts"]).all()
+    out.append(Check("on-court rows = 5 x team possessions and points", bool(ok), f"{len(team_on)} teams"))
+
+    played = pg[pg["phase"] == "regular"]  # same definition as the filter table: everyone in a lineup that game
+    exp = played.merge(rs[["game_id", "team", "poss_off"]], on=["game_id", "team"]).groupby(["player_id", "team"])["poss_off"].sum()
+    got = ft.groupby(["player_id", "team"])["poss_o"].sum()
+    bad = int((exp.reindex(got.index) != got).sum())
+    out.append(Check("on + off = team possessions in games played", bad == 0, f"{len(got) - bad}/{len(got)} player-teams exact"))
+
+    pts_ok = int(on["pts"].sum()) == int(rs["pts"].sum())
+    out.append(Check("individual points sum to league total", pts_ok, f"{int(on['pts'].sum())} vs {int(rs['pts'].sum())}"))
+    sec_ok = int(on["seconds"].sum()) == 5 * int(played.groupby(["game_id", "team"])["minutes"].sum().mul(60).round().sum() / 5)
+    out.append(Check("on-court seconds = 5 x team game time", sec_ok, f"{on['seconds'].sum() / 60:,.0f} player-minutes"))
+    out.append(Check("filter table size", len(ft) > 0, f"{len(ft):,} rows, {(d / 'filter_table.parquet').stat().st_size / 1e6:.1f} MB"))
+    return out

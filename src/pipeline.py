@@ -24,6 +24,7 @@ from src.possessions import build_possessions, formula_possessions, tag_possessi
 from src.ratings import opponent_defense_tiers, team_points, team_ratings
 from src.clean import game_length_seconds
 from src.stints import build_stints
+from src.filter_table import build_filter_table
 from src.roles import build_player_games, build_player_roles
 
 PIPELINE_VERSION = "phase2-v1"  # bump when a code change should force every season to rebuild
@@ -77,7 +78,13 @@ def run_phase2(season: str) -> bool:
     opponent_defense_tiers(tg).to_parquet(out / "opponent_tiers.parquet", index=False)
     formula_possessions(ev).to_parquet(out / "formula_possessions.parquet", index=False)
     print(f"{season}: phase 2 built in {time.time() - t0:.0f}s ({len(poss):,} possessions, {len(stints):,} stints)")
-    return validate.print_checks(season, "Phase 2", validate.phase2_checks(season))
+    if not validate.print_checks(season, "Phase 2", validate.phase2_checks(season)):
+        return False
+
+    # Filter table for the app (SPEC 6.0), built from the validated Phase 2 tables.
+    tiers = pd.read_parquet(out / "opponent_tiers.parquet")
+    build_filter_table(ev, poss, stints, pg, tiers, season).to_parquet(out / "filter_table.parquet", index=False)
+    return validate.print_checks(season, "Filter table", validate.filter_table_checks(season))
 
 
 def main(argv: list[str] | None = None) -> int:
