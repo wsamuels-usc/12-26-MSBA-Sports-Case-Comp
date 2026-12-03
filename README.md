@@ -5,6 +5,7 @@ Benjamin Cai, Will Samuels, Andy Chen, Alex Hsu, Eric Armstrong
 true effectiveness, situational impact and strategic value of NBA bench players.
 
 ### ▶ Live dashboard: **https://yongguan0702.github.io/bench-explorer/** (public, no login)
+### ▶ Streamlit app: **https://bench-explorer.streamlit.app/**
 
 ---
 
