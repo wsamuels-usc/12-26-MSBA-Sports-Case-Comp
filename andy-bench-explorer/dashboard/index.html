@@ -449,6 +449,7 @@ td.r{letter-spacing:.01em}
 <details class="whytags" style="margin-top:10px"><summary>More options</summary>
 <div class="cmp-tools co-tools" style="margin-top:8px">
 <div class="ctl">Who can come out<div class="seg" role="group" aria-label="Who can be subbed out" id="co-outmode"><button type="button" data-o="any" aria-pressed="true">Anyone</button><button type="button" data-o="pick" aria-pressed="false">Only players I pick</button></div></div>
+<div class="ctl">Lineup balance<div class="seg" role="group" aria-label="Lineup balance" id="co-bal"><button type="button" data-b="1" aria-pressed="true">Keep balanced</button><button type="button" data-b="0" aria-pressed="false">Ratings only</button></div></div>
 <div class="ctl">Bring in<div class="seg" role="group" aria-label="Who can come in" id="co-pool"><button type="button" data-o="bench" aria-pressed="true">Bench only</button><button type="button" data-o="all" aria-pressed="false">Anyone</button></div></div>
 <label title="Last 6:00 of the 4th quarter or overtime, score within 10">Crunch-time minimum<select id="co-cmin"><option value="0">No minimum</option><option value="10">10+ min a game</option><option value="15" selected>15+ min a game</option><option value="20">20+ min a game</option></select></label>
 </div>
@@ -473,7 +474,7 @@ td.r{letter-spacing:.01em}
 <div><dt>Playoff minutes</dt><dd id="n-po">Minutes per game in the regular season, then in the playoffs. Under 5 a game in the playoffs = out of the rotation.</dd></div>
 <div><dt>How he plays (Compare view)</dt><dd>Points, true shooting, shot mix, self-created makes, assists, turnovers and fouls drawn, per 36 bench minutes (300+ bench minutes). They describe style, not value.</dd></div>
 <div><dt>Role tags</dt><dd>What he brings and what to watch out for vs. that season's bench players (e.g. top 20% in steals per 36 = Disruptor). Defense-first, 3-and-D and Defense a concern use LBV's defense rating; Glue guy needs an LBV range above replacement. Players with 300–499 bench minutes are tagged against the 500+ group and marked "small sample"; players with no standout skill are tagged "Balanced". Three-point % and turnover rate are adjusted for sample size first. * = fewer than 45% of players keep that tag the next season.</dd></div>
-<div><dt>Coach tab</dt><dd>Adapted from Eric's Sub Advisor. A swap changes the expected score by (incoming − outgoing rating) × possessions in the next 4 minutes ÷ 100, which our win-probability model turns into a change in win chance. SUB NOW = +1.0 point of win chance and 80%+ sure; LEAN SUB = +0.5 and 70%+; otherwise HOLD. Players' ratings don't change by score or time (tested: no consistent difference), so the moment changes how much a swap is worth, not who is better. Fouls, fatigue, positions and matchups aren't modeled.</dd></div>
+<div><dt>Coach tab</dt><dd>Adapted from Eric's Sub Advisor. A swap changes the expected score by (incoming − outgoing rating) × possessions in the next 4 minutes ÷ 100, which our win-probability model turns into a change in win chance. SUB NOW = +1.0 point of win chance and 80%+ sure; LEAN SUB = +0.5 and 70%+; otherwise HOLD. Players' ratings don't change by score or time (tested: no consistent difference), so the moment changes how much a swap is worth, not who is better. Swaps must keep a balanced five (1+ ball handler, 1+ big, at most 3 bigs; positions derived from play-by-play), and a small chemistry adjustment uses how lineups with him and the other four did beyond their ratings (shrunk hard: pair chemistry doesn't repeat in our data). Fouls, fatigue and individual matchups aren't modeled.</dd></div>
 </dl>
 </details>
 </div>
@@ -593,7 +594,9 @@ function drawScatter() {
   order.forEach((r, i) => {
     const dim = (S.team !== 'ALL' && r.t !== S.team) || (sitOn() && r.thin), sel = r.p === S.player, c = grey(r) ? { f: css('--bar'), s: css('--card'), w: 1 } : paint(r);
     if (sel) h += `<circle cx="${X(xv(r))}" cy="${Y(yv(r))}" r="12.5" fill="${css('--ink')}" fill-opacity=".08" stroke="${css('--ink')}" stroke-width="2"/>`;
-    h += `<circle class="dot" data-i="${i}" cx="${X(xv(r))}" cy="${Y(yv(r))}" r="${sel ? 7 : grey(r) ? 4 : 6}" fill="${c.f}" opacity="${dim ? .18 : grey(r) ? .7 : 1}" stroke="${c.s}" stroke-width="${c.w}" tabindex="0" role="button" aria-label="${esc(r.p)}, ${esc(r.t)}, ${grey(r) ? 'starter' : 'bench'}, LBV ${f0(r.V)}"/>`;
+    const lab = `tabindex="0" role="button" aria-label="${esc(r.p)}, ${esc(r.t)}, ${grey(r) ? 'starter' : 'bench'}, LBV ${f0(r.V)}"`;
+    if (grey(r)) { const z = sel ? 12 : 9; h += `<rect class="dot" data-i="${i}" x="${X(xv(r)) - z / 2}" y="${Y(yv(r)) - z / 2}" width="${z}" height="${z}" rx="2" fill="${css('--bar')}" fill-opacity="${dim ? .15 : .9}" stroke="${css('--court')}" stroke-opacity="${dim ? .15 : .9}" stroke-width="1.2" ${lab}/>`; }
+    else h += `<circle class="dot" data-i="${i}" cx="${X(xv(r))}" cy="${Y(yv(r))}" r="${sel ? 7 : 6}" fill="${c.f}" opacity="${dim ? .18 : 1}" stroke="${c.s}" stroke-width="${c.w}" ${lab}/>`;
   });
   const used = [], lab = (LISTS[S.list].top || []).slice(0, narrow ? 1 : 3);
   const selR = pts.find(r => r.p === S.player); if (selR && !lab.includes(selR)) lab.unshift(selR);
@@ -605,8 +608,8 @@ function drawScatter() {
     r => `<b>${esc(r.p)}</b> · ${esc(r.t)} · ${isBench(r) ? 'bench' : 'starter'}<br>${dotKey(r)} ${VERDICT[kind(r)]} · ${vLabel()} ${f0(r.V)} · per 100 ${f1(sitOn() ? r.V100 : r.l100)}${r.N != null ? `<br>${r.N.toLocaleString()} possessions here · ${Math.round(r.W * 100)}% from this situation` : ''}<br>${vs ? `${r.mpg} min a game` : `Crunch-time share ${pct(r.ks)}`}`,
     r => pick(r.p), r => (S.team === 'ALL' || r.t === S.team));
   $('#sc-h').textContent = vs ? 'Bench vs. starters' : 'LBV vs. coach trust';
-  $('#sc-how').innerHTML = vs ? '<b>Colored</b> = bench players, <b>grey</b> = starters. <b>Higher</b> = more value per 100 possessions. <b>Right</b> = more minutes.' : 'Each dot is a bench player. <b>Higher</b> = more value over a replacement player. <b>Right</b> = more close-game 4th-quarter minutes.';
-  $('#sc-legend').innerHTML = `<span><i class="dotkey help"></i>Above replacement</span><span><i class="dotkey hurt"></i>Below</span><span><i class="dotkey unsure"></i>Not sure yet</span>${vs ? '<span><i class="dotkey" style="background:var(--bar)"></i>Starter</span>' : ''}`;
+  $('#sc-how').innerHTML = vs ? '<b>Dots</b> = bench players, <b>squares</b> = starters. <b>Higher</b> = more value per 100 possessions. <b>Right</b> = more minutes.' : 'Each dot is a bench player. <b>Higher</b> = more value over a replacement player. <b>Right</b> = more close-game 4th-quarter minutes.';
+  $('#sc-legend').innerHTML = `<span><i class="dotkey help"></i>Above replacement</span><span><i class="dotkey hurt"></i>Below</span><span><i class="dotkey unsure"></i>Not sure yet</span>${vs ? '<span><i class="dotkey" style="background:var(--bar);border-radius:2px;border:1.2px solid var(--court)"></i>Starter</span>' : ''}`;
   $('#sc-sub').textContent = `${SEAS[S.si]}${sitOn() ? ' · ' + sitTitle() : ''} · ${pts.filter(r => !grey(r)).length} bench players${vs ? ` · ${pts.filter(grey).length} starters` : ''}${S.team !== 'ALL' ? ' · ' + S.team + ' highlighted' : ''}`;
 }
 // ---------- Players view: lists
@@ -801,7 +804,7 @@ function openProfile(p, si) {
   setView('players', true); $('#player').scrollIntoView({ behavior: rm(), block: 'start' });
 }
 // ---------- Coach tab (logic adapted from Eric's Sub Advisor; loads coach_lbv.json on first open)
-const CO = { data: null, loading: null, team: null, home: 1, q: 4, t: 180, m: -3, scen: 'crunch-down3', outmode: 'any', pool: 'bench', cmin: 15, floor: null, out: new Set(), can: new Set(), key: '', mkey: '', src: '' };
+const CO = { bal: 1, data: null, loading: null, team: null, home: 1, q: 4, t: 180, m: -3, scen: 'crunch-down3', outmode: 'any', pool: 'bench', cmin: 15, floor: null, out: new Set(), can: new Set(), key: '', mkey: '', src: '' };
 const SCEN = [
   ['First half', [['q1-foul', 'Early foul trouble: 1st qtr, 8:00, tied', 1, 480, 0], ['q2-start', 'Start of 2nd quarter, tied', 2, 720, 0], ['q2-down4', 'Starters resting: 2nd qtr, 10:00, down 4', 2, 600, -4], ['q2-down15', '2nd quarter, 6:00, down 15', 2, 360, -15], ['q2-up15', '2nd quarter, 6:00, up 15', 2, 360, 15], ['half-down6', 'End of first half: 2:00, down 6', 2, 120, -6], ['half-up6', 'End of first half: 2:00, up 6', 2, 120, 6]]],
   ['Third quarter', [['q3-down10', 'Start of 3rd quarter, down 10', 3, 720, -10], ['q3-up10', 'Start of 3rd quarter, up 10', 3, 720, 10], ['q3-up8', 'Late 3rd: 3:00, up 8', 3, 180, 8], ['q3-down12', 'Late 3rd: 3:00, down 12', 3, 180, -12]]],
@@ -819,9 +822,21 @@ function winChance(m, tmin) {
   const f = (mm, hh) => { const inv = 1 / Math.sqrt(tmin + w.off); return 1 / (1 + Math.exp(-(c[0] * mm + c[1] * mm * inv + c[2] * hh * Math.sqrt(tmin / 48) + c[3] * inv + c[4] * tmin / 48 + w.icpt))); };
   return .5 * (f(m, h) + 1 - f(-m, -h));
 }
+const POSN = { G: 'Guard', W: 'Wing', B: 'Big' };
+const posTxt = r => r.pos.map(q => POSN[q]).join('/');
+// positions come from play-by-play only (assists, shot locations, rebounds, blocks); a player can have more than one
 function coachRoster() {
-  return CO.data.teams[S.si][CO.team].players.map(a => ({ p: a[0], o: a[1], d: a[2], sd: a[3], mpg: a[4], gp: a[5], gs: a[6], ks: a[7], be: a[8], net: a[1] + a[2], si: S.si }));
+  return CO.data.teams[S.si][CO.team].players.map(a => ({ p: a[0], o: a[1], d: a[2], sd: a[3], mpg: a[4], gp: a[5], gs: a[6], ks: a[7], be: a[8], pos: (a[9] || 'W').split('/'), net: a[1] + a[2], si: S.si }));
 }
+// lineup balance: at least one ball handler (Guard) and one Big, no more than three Bigs
+function balanceOf(five) {
+  const g = five.filter(r => r.pos.includes('G')).length, b = five.filter(r => r.pos.includes('B')).length;
+  return { ok: g >= 1 && b >= 1 && b <= 3, g, b, w: five.filter(r => r.pos.includes('W')).length,
+    why: g < 1 ? 'no ball handler' : b < 1 ? 'no big on the floor' : b > 3 ? 'too many bigs' : '' };
+}
+// pair chemistry: residual after all ten ratings, shrunk hard (pair chemistry barely repeats: split-half r about 0)
+function pairMap() { const t = CO.data.teams[S.si][CO.team], m = {}; (t.pairs || []).forEach(([i, j, n, v]) => { const a = t.players[i][0], b = t.players[j][0]; m[a + '|' + b] = m[b + '|' + a] = [n, v]; }); return m; }
+function fitOf(PM, p, others) { let s = 0, n = 0; others.forEach(q => { const x = PM[p + '|' + q]; if (x) { s += x[1]; n += x[0]; } }); return { v: s / Math.max(1, others.length), n }; }
 function usualFive() {
   const tm = CO.data.teams[S.si][CO.team], G = [720, 540, 360, 180, 60].filter(x => CO.q < 5 || x <= 300), b = CO.m <= -9 ? 0 : CO.m >= 9 ? 2 : 1;
   for (const t of G.slice().sort((x, y) => Math.abs(x - CO.t) - Math.abs(y - CO.t))) { const v = tm.at[CO.q + '|' + t]; if (!v) continue; const parts = v.split(';');
@@ -843,7 +858,7 @@ function coachSetup() {
   $('#co-t').innerHTML = ts.map(x => `<option value="${x}"${x === CO.t ? ' selected' : ''}>${mmss(x)}</option>`).join('');
   const ms = []; for (let x = 30; x >= -30; x--) ms.push(x);
   $('#co-m').innerHTML = ms.map(x => `<option value="${x}"${x === CO.m ? ' selected' : ''}>${x > 0 ? 'Up ' + x : x < 0 ? 'Down ' + -x : 'Tied'}</option>`).join('');
-  [['#co-ha', 'h', String(CO.home)], ['#co-outmode', 'o', CO.outmode], ['#co-pool', 'o', CO.pool]].forEach(([id, a, v]) => $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset[a] === v)));
+  [['#co-ha', 'h', String(CO.home)], ['#co-outmode', 'o', CO.outmode], ['#co-pool', 'o', CO.pool], ['#co-bal', 'b', String(CO.bal)]].forEach(([id, a, v]) => $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset[a] === v)));
 }
 const confOf = s => s >= 80 ? 'High' : s >= 70 ? 'Medium' : 'Low';
 function drawCoach() {
@@ -857,11 +872,14 @@ function drawCoach() {
   const pool = R.filter(r => !CO.floor.has(r.p) && !CO.out.has(r.p) && (CO.pool === 'all' || r.gs <= r.gp / 2));
   const tooFew = crunch && CO.cmin ? pool.filter(r => r.mpg < CO.cmin) : [], cands = pool.filter(r => !tooFew.includes(r));
   const lead = CO.m <= -1 && CO.q >= 3 ? 'off' : CO.m >= 1 && CO.q >= 4 ? 'def' : 'net';   // which side to talk about first (Will's rule)
-  const swaps = [];
-  outs.forEach(op => { const o = byP[op]; cands.forEach(i => { const dn = i.net - o.net, sd = Math.sqrt(i.sd ** 2 + o.sd ** 2);
-    swaps.push({ i, o, dn, dO: i.o - o.o, dD: i.d - o.d, sure: Phi(dn / sd) * 100, dwp: (winChance(CO.m + dn * poss / 100, tmin) - wp0) * 100 }); }); });
+  const swaps = [], PM = pairMap(), curBal = balanceOf(floor.map(p => byP[p]));
+  outs.forEach(op => { const o = byP[op], rest = floor.filter(p => p !== op);
+    const fo = fitOf(PM, op, rest);
+    cands.forEach(i => { const fi = fitOf(PM, i.p, rest), dfit = fi.v - fo.v, dn = i.net - o.net + dfit, sd = Math.sqrt(i.sd ** 2 + o.sd ** 2);
+      const bal = balanceOf(rest.map(p => byP[p]).concat([i])), okBal = !CO.bal || bal.ok || (!curBal.ok && Math.min(bal.g, 1) >= Math.min(curBal.g, 1) && Math.min(bal.b, 1) >= Math.min(curBal.b, 1) && bal.b <= Math.max(3, curBal.b)); // an unbalanced five may not get worse
+      swaps.push({ i, o, dn, dfit, fin: fi.n, dO: i.o - o.o, dD: i.d - o.d, sure: Phi(dn / sd) * 100, dwp: (winChance(CO.m + dn * poss / 100, tmin) - wp0) * 100, bal, okBal }); }); });
   swaps.sort((a, b) => b.dwp - a.dwp || b.dn - a.dn);
-  const good = swaps.filter(x => x.dn > 0), top = good[0];
+  const skipped = swaps.filter(x => x.dn > 0 && !x.okBal), good = swaps.filter(x => x.dn > 0 && x.okBal), top = good[0];
   const verdictOf = x => x && x.dwp >= 1 && x.sure >= 80 ? ['SUB NOW', 'now'] : x && x.dwp >= .5 && x.sure >= 70 ? ['LEAN SUB', 'lean'] : ['HOLD', 'hold'];
   const sideTxt = x => { const o = `offense ${f1(x.dO)}`, d = `defense ${f1(x.dD)}`; return lead === 'def' ? `${d}, ${o}` : `${o}, ${d}`; };
   const moment = `${CO.q === 5 ? 'OT' : 'Q' + CO.q} · ${mmss(CO.t)} · ${CO.m > 0 ? 'up ' + CO.m : CO.m < 0 ? 'down ' + -CO.m : 'tied'} · ${CO.home ? 'home' : 'away'}`;
@@ -880,20 +898,22 @@ function drawCoach() {
       h += `<p class="rec-line">${esc(top.i.p)} in for ${esc(top.o.p)}</p><ul class="reasons">
         <li>Win chance ${(wp0 * 100).toFixed(1)}% → ${(wp0 * 100 + top.dwp).toFixed(1)}% if he plays the next ${Math.max(1, Math.round(win))} min.</li>
         <li>Rates ${f1(top.dn)} points per 100 better (${sideTxt(top)}). Confidence: ${confOf(top.sure)} (${chs(top.sure)}).</li>
-        <li>${t3 ? `${esc(top.i.p)} brings: ${esc(t3)}.` : `${esc(top.i.p)} plays ${top.i.mpg} min a game.`}${crunch && top.i.ks != null ? ` Plays ${Math.round(top.i.ks)}% of crunch-time minutes off the bench.` : ''}</li></ul>`;
+        <li>${esc(top.i.p)} (${posTxt(top.i)}) for ${esc(top.o.p)} (${posTxt(top.o)}): the five keeps ${top.bal.g} ball handler${top.bal.g > 1 ? 's' : ''} and ${top.bal.b} big${top.bal.b > 1 ? 's' : ''}.${t3 ? ` Brings: ${esc(t3)}.` : ''}${crunch && top.i.ks != null ? ` Plays ${Math.round(top.i.ks)}% of crunch-time minutes off the bench.` : ''}</li>
+        <li>${top.fin >= 200 ? `Has played with these four teammates (about ${Math.round(top.fin / 4).toLocaleString()} possessions with each); chemistry adjustment ${f1(top.dfit)} per 100.` : `Has barely played with these four, so no chemistry adjustment.`}</li></ul>`;
     }
     const opts = good.slice(0, 4);
     h += `<div class="opts"><div class="opt" style="background:var(--soft)"><span class="who">Keep the current five</span><span class="wc">${Math.round(wp0 * 100)}%</span><span class="conf">${vc === 'hold' ? 'recommended' : 'no change'}</span></div>` +
-      opts.map(x => `<div class="opt"><span class="who">${x === top && vc !== 'hold' ? '<b>' : ''}${esc(x.i.p)}${x === top && vc !== 'hold' ? '</b>' : ''} <span class="muted">for</span> ${esc(x.o.p)}${x === top && vc !== 'hold' ? ' <span class="muted">(recommended)</span>' : ''}</span><span class="wc">${f1(x.dwp)}</span><span class="conf ${confOf(x.sure)}">${confOf(x.sure)}</span><button type="button" class="onbtn subbtn" data-k="${swaps.indexOf(x)}">Sub</button></div>`).join('') + '</div>';
-    h += `<p class="muted foot">Win chance column = change in percentage points. Press Sub to make the change and see what's next.${tooFew.length ? ` Not eligible in crunch time (under ${CO.cmin} min a game): ${tooFew.map(r => esc(r.p)).join(', ')}.` : ''}</p>`;
-    if (swaps.length) h += `<details class="whytags"><summary>Show the numbers</summary><div class="scroll"><table class="co-table"><thead><tr><th>In</th><th>Out</th><th class="r">Offense</th><th class="r">Defense</th><th class="r">Win chance</th><th class="r">Sure</th></tr></thead><tbody>${swaps.slice(0, 10).map(x => `<tr><td class="l">${esc(x.i.p)}</td><td class="l">${esc(x.o.p)}</td><td class="r">${f1(x.dO)}</td><td class="r">${f1(x.dD)}</td><td class="r">${f1(x.dwp)}</td><td class="r">${chs(x.sure)}</td></tr>`).join('')}</tbody></table></div><p class="muted foot">Ratings per 100 possessions vs. the player he'd replace (LBV ratings, this season and the two before). "Sure" = chance the swap is a real upgrade, from both players' uncertainty. Logic adapted from Eric's Sub Advisor.</p></details>`;
+      opts.map(x => `<div class="opt"><span class="who">${x === top && vc !== 'hold' ? '<b>' : ''}${esc(x.i.p)}${x === top && vc !== 'hold' ? '</b>' : ''} <span class="muted">${x.i.pos.join('/')}</span> <span class="muted">for</span> ${esc(x.o.p)} <span class="muted">${x.o.pos.join('/')}</span>${x === top && vc !== 'hold' ? ' <span class="muted">(recommended)</span>' : ''}</span><span class="wc">${f1(x.dwp)}</span><span class="conf ${confOf(x.sure)}">${confOf(x.sure)}</span><button type="button" class="onbtn subbtn" data-k="${swaps.indexOf(x)}">Sub</button></div>`).join('') + '</div>';
+    h += `<p class="muted foot">Win chance column = change in percentage points. Press Sub to make the change and see what's next.${CO.bal && skipped.length ? ` ${skipped.length} higher-rated swap${skipped.length > 1 ? 's' : ''} skipped for lineup balance (e.g. ${esc(skipped[0].i.p)} for ${esc(skipped[0].o.p)}: ${skipped[0].bal.why}).` : ''}${tooFew.length ? ` Not eligible in crunch time (under ${CO.cmin} min a game): ${tooFew.map(r => esc(r.p)).join(', ')}.` : ''}</p>`;
+    if (swaps.length) h += `<details class="whytags"><summary>Show the numbers</summary><div class="scroll"><table class="co-table"><thead><tr><th>In</th><th>Out</th><th class="r">Offense</th><th class="r">Defense</th><th class="r">Chemistry</th><th class="r">Win chance</th><th class="r">Sure</th><th>Balance</th></tr></thead><tbody>${swaps.slice(0, 10).map(x => `<tr><td class="l">${esc(x.i.p)} <small>${x.i.pos.join('/')}</small></td><td class="l">${esc(x.o.p)} <small>${x.o.pos.join('/')}</small></td><td class="r">${f1(x.dO)}</td><td class="r">${f1(x.dD)}</td><td class="r">${f1(x.dfit)}</td><td class="r">${f1(x.dwp)}</td><td class="r">${chs(x.sure)}</td><td>${x.okBal ? 'OK' : esc(x.bal.why)}</td></tr>`).join('')}</tbody></table></div><p class="muted foot">Ratings per 100 possessions vs. the player he'd replace (LBV ratings, this season and the two before). Chemistry = how lineups with him and the other four did beyond what all ten players' ratings predicted, shrunk toward 0 (pair chemistry barely repeats in our data: split-half r = ${CO.data.syn ? CO.data.syn.r_half : '≈0'}), so it rarely changes the pick. Positions (Guard = ball handler, Wing, Big) come from assists, shot locations, rebounds and blocks. "Sure" = chance the swap is a real upgrade. Logic adapted from Eric's Sub Advisor.</p></details>`;
   }
   $('#co-rec').innerHTML = h;
   $('#co-rec').querySelectorAll('.subbtn').forEach(b => b.onclick = () => { const x = swaps[+b.dataset.k]; CO.floor.delete(x.o.p); CO.floor.add(x.i.p); CO.can.delete(x.o.p); CO.can.add(x.i.p); drawCoach(); });
   // floor and roster
   const chip = r => { const on = CO.floor.has(r.p), out = CO.out.has(r.p), lock = on && CO.outmode === 'pick' && !CO.can.has(r.p);
-    return `<button type="button" class="pc${on ? ' on' : ''}${lock ? ' lock' : ''}${out ? ' out' : ''}" data-p="${esc(r.p)}" aria-pressed="${on}"${out ? ' disabled' : ''} title="${on ? 'On the floor' : 'On the bench'}">${esc(r.p)} <small>${r.mpg}m</small></button>`; };
-  $('#co-floor').innerHTML = `<h2 style="font-size:20px">On the floor</h2><p class="muted" style="margin:2px 0 4px">${esc(CO.src)}. Tap a player to put him on or take him off the floor.</p>
+    return `<button type="button" class="pc${on ? ' on' : ''}${lock ? ' lock' : ''}${out ? ' out' : ''}" data-p="${esc(r.p)}" aria-pressed="${on}"${out ? ' disabled' : ''} title="${posTxt(r)}, ${on ? 'on the floor' : 'on the bench'}">${esc(r.p)} <small>${r.pos.join('/')} · ${r.mpg}m</small></button>`; };
+  const fb = balanceOf(floor.map(p => byP[p]));
+  $('#co-floor').innerHTML = `<h2 style="font-size:20px">On the floor</h2><p class="muted" style="margin:2px 0 4px">${esc(CO.src)}. Tap a player to put him on or take him off the floor.</p><p style="margin:2px 0 4px;font-size:14px"><b>${fb.g}</b> ball handler${fb.g === 1 ? '' : 's'} · <b>${fb.w}</b> wing${fb.w === 1 ? '' : 's'} · <b>${fb.b}</b> big${fb.b === 1 ? '' : 's'}${!fb.ok && floor.length === 5 ? ` <span class="badge lim">${esc(fb.why)}</span>` : ''} <span class="muted">· G = Guard (ball handler), W = Wing, B = Big</span></p>
     <div class="chips5">${R.filter(r => CO.floor.has(r.p)).map(chip).join('')}</div>
     ${CO.outmode === 'pick' ? `<p class="muted" style="margin-top:10px">Can come out (tap to allow or lock):</p><div class="chips5">${R.filter(r => CO.floor.has(r.p)).map(r => `<button type="button" class="pc canbtn${CO.can.has(r.p) ? ' on' : ''}" data-p="${esc(r.p)}" aria-pressed="${CO.can.has(r.p)}">${CO.can.has(r.p) ? 'Can rest:' : 'Locked:'} ${esc(r.p)}</button>`).join('')}</div>` : ''}
     <h2 style="font-size:20px;margin-top:14px">Bench</h2><div class="chips5">${R.filter(r => !CO.floor.has(r.p)).map(chip).join('')}</div>
@@ -913,6 +933,7 @@ function coachWire() {
   $('#co-ha').querySelectorAll('button').forEach(b => b.onclick = () => { CO.home = +b.dataset.h; drawCoach(); });
   $('#co-outmode').querySelectorAll('button').forEach(b => b.onclick = () => { CO.outmode = b.dataset.o; drawCoach(); });
   $('#co-pool').querySelectorAll('button').forEach(b => b.onclick = () => { CO.pool = b.dataset.o; drawCoach(); });
+  $('#co-bal').querySelectorAll('button').forEach(b => b.onclick = () => { CO.bal = +b.dataset.b; drawCoach(); });
 }
 // ---------- views
 function setView(v, keep) {
