@@ -104,10 +104,3 @@ Full list with the reasoning behind it: [`docs/METHODS_LBV.md` §5](docs/METHODS
 
 LBV metric and methodology by **Will**; Coach tab logic adapted from **Eric**'s Sub Advisor; dashboard design,
 multi-season pipeline, role tags and charts by **Andy**.
-
-## AI use disclosure
-
-Built with substantial help from Claude (Anthropic) as an analysis and design assistant. It wrote and ran the data
-pipeline, statistical tests and dashboard code under the team's direction and review. Analytical choices (what to
-measure, what to drop, the dashboard's focus) were made by the team; every number comes from the scripts in this
-repository.
