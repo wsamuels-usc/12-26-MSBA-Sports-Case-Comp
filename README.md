@@ -48,7 +48,7 @@ leading by 10+, clutch, high leverage) and **opponent defense** (top, middle or 
    repeat between odd and even games (split-half r ≈ 0) or from season to season. The dashboard shows value *delivered*
    in a situation, not a fake "best in the clutch" ranking.
 2. **Overall bench value is real and stable.** LBV per 100 repeats season to season at r = 0.88 for bench players.
-3. **Coaches' trust predicts playoff roles.** 56% of low-trust bench players drop out of the playoff rotation, vs. 14% of
+3. **Coaches' trust predicts playoff roles.** 55% of low-trust bench players drop out of the playoff rotation, vs. 11% of
    high-trust ones. The Underused and Over-trusted lists show where trust and value disagree.
 4. **Bench quality is worth as much per point as starter quality** (1 point per game ≈ 2.4 wins), yet coaches have
    cut the bench's share of close 4th-quarter minutes from 43.8% to 36.8% since 2014-15.
@@ -71,6 +71,7 @@ leading by 10+, clutch, high leverage) and **opponent defense** (top, middle or 
 │   ├── tags/              Role tags (Instant offense, 3-and-D, Rim protector…)
 │   ├── gt/                Garbage-time-free ratings
 │   ├── analyst/           Playoff, team-bench, portability and rejected-idea tests
+│   ├── playoffs/          Playoff minutes for every player-season → dashboard/playoffs.json
 │   └── lab/               Chart-lab idea builders
 ├── lab/              Chart lab: 38 explored ideas, each labeled "holds up" / "descriptive" / "don't use"
 ├── results/          Validation and result tables (results/lbv/ backs every number in METHODS_LBV.md)

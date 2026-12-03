@@ -37,6 +37,8 @@ for s in seg_extract role_extract ideas_coach ideas_extra ideas_exec ideas_gm id
 python3 $CODE/build_dashboard_data.py <dashboard folder>
 # 11. Role tags (needs step 2's database and step 9's role_extract cache; writes staging/tags.json)
 python3 $CODE/tags/extract_def.py && python3 $CODE/tags/build_tags.py
+# 10b. Playoff minutes for every player-season, traded players credited to their final team (reads staging2/; writes staging2/playoffs.json)
+python3 $CODE/playoffs/build_playoffs_all.py
 # 12. Coach mode data
 python3 $CODE/build_coach.py
 # 13. Garbage-time-free impact for the toggle (needs scripts/rapm_multi.py from step 4: BENCH_SCRIPTS=$CODE/core)

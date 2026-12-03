@@ -518,7 +518,8 @@ const n20 = r => Z20.filter(z => r.l100 + z * r.s100 > 0).length;
 const dots20 = r => { const n = n20(r); return `<div class="d20" role="img" aria-label="Above replacement in ${n} of 20 likely outcomes">${Z20.map(z => `<i class="${r.l100 + z * r.s100 > 0 ? 'up' : 'dn'}"></i>`).join('')}<span>Above replacement in <b>${n}</b> of 20 likely outcomes</span></div>`; };
 const median = a => { const b = a.filter(v => v != null).sort((x, y) => x - y); return b.length ? (b.length % 2 ? b[(b.length - 1) / 2] : (b[b.length / 2 - 1] + b[b.length / 2]) / 2) : 0; };
 const benchPool = () => ROWS.filter(r => r.si === S.si && isBench(r) && r.V != null);
-const playoff = r => { const x = PO[pkey(r)]; if (x) return x; return POTEAMS[r.si] && !POTEAMS[r.si].has(r.t) ? 'missed' : null; };
+// every player-season has a row: playoff team = team he played playoff minutes for, else his last regular-season team (traded players follow their new team)
+const playoff = r => { const x = PO[pkey(r)]; if (!x) return null; return x.po == null ? 'missed' : x; };
 const vLabel = () => sitOn() ? 'LBV here' : 'LBV';
 const sitTitle = () => [S.sit !== 'all' ? SITNAME[S.sit] : '', TIERNAME[S.tier]].filter(Boolean).join(' · ');
 function drawSitNote() {
@@ -636,7 +637,7 @@ function poCell(x) {
 }
 function poSentence(r) {
   const x = playoff(r);
-  if (x === 'missed') return `${SEAS[r.si]} playoffs: his team missed them.`;
+  if (x === 'missed') { const t = PO[pkey(r)].t; return t && t !== r.t ? `${SEAS[r.si]} playoffs: ${esc(t)}, his team at season's end, missed them.` : `${SEAS[r.si]} playoffs: his team missed them.`; }
   if (!x) return '';
   const w = x.t !== r.t ? ` with ${esc(x.t)}` : '';
   return x.out ? `${SEAS[r.si]} playoffs${w}: <b>dropped out of the rotation</b> — ${x.po.toFixed(1)} min a game, down from ${x.rs.toFixed(1)} in the season.`
@@ -927,7 +928,7 @@ Promise.all(['lbv.json', 'playoffs.json'].map(f => fetch(f).then(r => { if (!r.o
   ROWS = d.rows.map(a => Object.fromEntries(d.cols.map((c, i) => [c, a[i]])));
   ROWS.forEach(r => (BY[r.p] = BY[r.p] || []).push(r));
   applySit();
-  po.rows.forEach(a => { const x = Object.fromEntries(po.cols.map((c, i) => [c, a[i]])); x.out = x.po < po.ev.out_below_mpg; PO[x.p + '|' + x.si] = x; (POTEAMS[x.si] = POTEAMS[x.si] || new Set()).add(x.t); });
+  po.rows.forEach(a => { const x = Object.fromEntries(po.cols.map((c, i) => [c, a[i]])); x.out = x.po != null && x.po < po.ev.out_below_mpg; PO[x.p + '|' + x.si] = x; (POTEAMS[x.si] = POTEAMS[x.si] || new Set()).add(x.t); });
   POEV = po.ev; const e = POEV, t = e.tiers;
   $('#why').innerHTML = `<b>Why late-game trust matters:</b> ${Math.round(t.low)}% of bench players with little crunch time (under ${Math.round(e.cut[0])}%) dropped out of the playoff rotation, vs. ${Math.round(t.high)}% of those with the most (over ${Math.round(e.cut[1])}%).`;
   $('#n-po').textContent = `Minutes per game in the regular season, then in the playoffs; under 5 a game = out of the rotation. Late-game trust predicts it: ${Math.round(t.low)}% of low-trust bench players dropped out vs. ${Math.round(t.high)}% of high-trust ones.`;

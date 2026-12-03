@@ -25,7 +25,7 @@ dashboard's player profiles, role tags and Compare view.
 | Bench players (500+ min) called above/below average with 90% confidence, 2023-24 | one season 23 of 179 → with history 61 of 179 (similar every season) |
 | Year-over-year repeat (1,053 player pairs, 500+ bench min both seasons) | crunch-time share 0.53; opposing starters faced 0.46; clutch share 0.44; one-season impact 0.27; defense 0.27; offense 0.16; off/def tilt 0.15; "comeback vs. lead protector" split 0.04; entry effect beyond lineup 0.05 |
 | Team quality leak (corr. with team net rating) | raw bench on-court net 0.74; impact 0.41; within-team impact 0.01 (but reliability drops to 0.08) |
-| Playoff minutes by coach-trust tier (913 bench players on playoff teams) | dropped from rotation: low 56%, mid 38%, high 14%; rating carries into playoffs (slope 0.86, 90% CI 0.46–1.23) |
+| Playoff minutes by coach-trust tier (915 bench players on playoff teams; traded players credited to the team they finished with) | dropped from rotation: low 55%, mid 38%, high 11%; rating carries into playoffs (slope 0.86, 90% CI 0.46–1.23) |
 | Bench vs. starters (360 team-seasons) | pre-season bench rating adds to starters (R² 0.555 → 0.593); per point bench 0.86 vs. starters 0.97; bench strength repeats r = 0.55; 1 pt/game ≈ 2.4 wins |
 | Portability | promoted to starter: rating holds (slope 0.87); changed teams: −0.77 per 100 vs. rating (90% CI −1.13 to −0.39) |
 | Rejected (don't repeat, r ≤ 0.13) | fatigue within stint, bench trios, consistency, foul-trouble readiness, vs. starters, minutes elasticity, playoff riser, pair chemistry |
@@ -60,7 +60,7 @@ See [`lab/ideas_index.json`](../lab/ideas_index.json): every idea has a label ("
 
 1. **More seasons matter.** Using 5 prior seasons predicts next-season lineup results 40–65% better than one season; gains level off after ~5.
 2. **Coach trust is stable; one season of results is noisy.** Crunch-time share repeats year to year at r = 0.53 vs. 0.27 for one-season impact. With history, the bench players we can call above/below average with 90% confidence go from 23 to 61 of 179 (2023-24).
-3. **Trust predicts playoff roles.** 56% of low-trust bench players drop out of the playoff rotation vs. 14% of high-trust ones.
+3. **Trust predicts playoff roles.** 55% of low-trust bench players drop out of the playoff rotation vs. 11% of high-trust ones (players traded mid-season are credited to the team they finished with; `pipeline/playoffs/build_playoffs_all.py`).
 4. **Bench quality is worth as much per point as starter quality**, and better benches win more than their starters alone predict.
 5. **Not real skills (tested, don't repeat):** "comeback specialist", foul-trouble readiness, holding up vs. starters or with more minutes, playoff risers, bench–starter chemistry, game-to-game consistency.
 6. **Roles are stickier than results.** Style tags repeat next season far above chance (Rebounder 82%, Rim finisher 83%, Doesn't space the floor 83%, Spot-up shooter 67%, Instant offense 65%), while combination and accuracy tags vary more (3-and-D 20%, Glue guy 35%).
