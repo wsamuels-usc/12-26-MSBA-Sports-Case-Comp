@@ -1,21 +1,22 @@
 tag,kind,players_per_season,pairs,kept_next_season,base_rate,lift
-Instant offense,skill,26.0,158,65,15,4.5
-Spot-up shooter,skill,33.1,212,69,18,3.8
-Knock-down shooter,skill,24.8,176,67,14,4.8
-Rim finisher,skill,39.0,203,83,22,3.8
-Downhill driver,skill,8.5,53,30,5,6.4
-Secondary playmaker,skill,15.8,105,46,9,5.2
-Rebounder,skill,36.6,191,82,20,4.0
-Rim protector,skill,36.6,189,72,20,3.6
-Disruptor (steals),skill,36.5,224,54,20,2.6
-Defense-first,skill,28.8,170,59,16,3.7
-3-and-D,skill,7.8,58,29,4,6.8
-Low-mistake glue guy,skill,9.9,67,36,6,6.5
-Trusted late,skill,36.3,218,56,20,2.8
-Turnover-prone,weak,36.5,187,55,20,2.7
-Inefficient volume,weak,11.8,71,31,7,4.7
-Foul-prone,weak,27.4,140,52,15,3.4
-Doesn't space the floor,weak,26.4,131,83,15,5.6
-Misses from three,weak,17.8,105,51,10,5.2
-Limited scorer,weak,35.6,180,58,20,2.9
-Defense a concern,weak,23.2,142,64,13,4.9
+Instant offense,skill,34.2,235,61,14,4.5
+Spot-up shooter,skill,44.7,309,68,18,3.8
+Knock-down shooter,skill,28.3,217,64,11,5.6
+Rim finisher,skill,61.8,390,82,25,3.3
+Downhill driver,skill,12.0,80,35,5,7.3
+Secondary playmaker,skill,21.1,157,42,8,5.0
+Rebounder,skill,54.8,344,82,22,3.8
+Rim protector,skill,55.8,357,72,22,3.2
+Disruptor (steals),skill,51.4,358,58,20,2.9
+Defense-first,skill,38.2,254,70,15,4.6
+3-and-D,skill,7.5,63,24,3,8.0
+Low-mistake glue guy,skill,6.2,47,38,2,15.6
+Trusted late,skill,43.7,298,51,17,3.0
+Turnover-prone,weak,53.9,331,54,21,2.5
+Inefficient volume,weak,17.4,119,30,7,4.4
+Foul-prone,weak,47.8,292,56,19,2.9
+Doesn't space the floor,weak,41.7,267,79,17,4.8
+Misses from three,weak,21.4,153,44,9,5.2
+Limited scorer,weak,56.2,333,56,22,2.5
+Defense a concern,weak,30.5,202,72,12,5.9
+"Balanced, no standout skill",skill,44.2,277,42,18,

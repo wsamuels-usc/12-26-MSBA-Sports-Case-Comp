@@ -1,0 +1,594 @@
+{
+ "all_raw_vs_rapm": {
+  "corr_raw_net_vs_rapm_net_all_players": 0.49014173989423265,
+  "corr_raw_net_vs_rapm_net_bench_eligible": 0.577646509648934,
+  "corr_all_score_vs_rapm_net": 0.94801981449039,
+  "mean_abs_diff_all_score_vs_rapm": 0.7261974111486228,
+  "poss_weighted_mean_raw_off_minus_rapm_o": 0.012850773175613618,
+  "poss_weighted_mean_raw_def_minus_rapm_d": 0.08679371142506076
+ },
+ "residual_centering": {
+  "2014-15": {
+   "season": "2014-15",
+   "lg_ppp": 1.054353120970438,
+   "home_term": 1.3940547282209093,
+   "uncentered_mean_resid_off_per100": -0.5932044759754238,
+   "uncentered_mean_resid_def_per100": 0.8689263994736955,
+   "target_mean_o": 0.21910081124387965,
+   "target_mean_d": 0.05662111225439209,
+   "center_off": 0.8123052872193035,
+   "center_def": -0.8123052872193035,
+   "sd_base": 1.1266816808216538,
+   "share_units_prev_rating": 0.0
+  },
+  "2015-16": {
+   "season": "2015-16",
+   "lg_ppp": 1.060803535481213,
+   "home_term": 1.4758755093209706,
+   "uncentered_mean_resid_off_per100": -0.5756484816853916,
+   "uncentered_mean_resid_def_per100": 0.8734806725291884,
+   "target_mean_o": 0.44910879427188105,
+   "target_mean_d": 0.14959325394956,
+   "center_off": 1.0247572759572727,
+   "center_def": -0.7238874185796284,
+   "sd_base": 1.1364358498359972,
+   "share_units_prev_rating": 0.9112480531485179
+  },
+  "2016-17": {
+   "season": "2016-17",
+   "lg_ppp": 1.0882326888918932,
+   "home_term": 1.5558896524524386,
+   "uncentered_mean_resid_off_per100": -0.9857117595876288,
+   "uncentered_mean_resid_def_per100": 1.6557992392876544,
+   "target_mean_o": 0.6973333690536053,
+   "target_mean_d": 0.24537817168172982,
+   "center_off": 1.6830451286412342,
+   "center_def": -1.4104210676059246,
+   "sd_base": 1.1538100590946696,
+   "share_units_prev_rating": 0.9003888400795337
+  },
+  "2017-18": {
+   "season": "2017-18",
+   "lg_ppp": 1.088056193085067,
+   "home_term": 1.3692766652685928,
+   "uncentered_mean_resid_off_per100": -0.8321350818854952,
+   "uncentered_mean_resid_def_per100": 1.6347684901145842,
+   "target_mean_o": 0.699853139268884,
+   "target_mean_d": 0.3075834826894909,
+   "center_off": 1.5319882211543794,
+   "center_def": -1.3271850074250935,
+   "sd_base": 1.1629913548519688,
+   "share_units_prev_rating": 0.8799187168274527
+  },
+  "2018-19": {
+   "season": "2018-19",
+   "lg_ppp": 1.1071025319085515,
+   "home_term": 1.4859666092489132,
+   "uncentered_mean_resid_off_per100": -1.5652845655427376,
+   "uncentered_mean_resid_def_per100": 2.5796309004804496,
+   "target_mean_o": 0.8803612250943464,
+   "target_mean_d": 0.3596463030186663,
+   "center_off": 2.445645790637084,
+   "center_def": -2.2199845974617833,
+   "sd_base": 1.1709893618998297,
+   "share_units_prev_rating": 0.9013838711900968
+  },
+  "2019-20": {
+   "season": "2019-20",
+   "lg_ppp": 1.1090423865131922,
+   "home_term": 1.2158575409291372,
+   "uncentered_mean_resid_off_per100": -1.1397364120210338,
+   "uncentered_mean_resid_def_per100": 2.219200275709674,
+   "target_mean_o": 0.8627903390025202,
+   "target_mean_d": 0.3897767200765606,
+   "center_off": 2.002526751023554,
+   "center_def": -1.8294235556331135,
+   "sd_base": 1.1830619363710186,
+   "share_units_prev_rating": 0.8941439960934933
+  },
+  "2020-21": {
+   "season": "2020-21",
+   "lg_ppp": 1.1280708187103872,
+   "home_term": 0.8793726756880963,
+   "uncentered_mean_resid_off_per100": -1.4218503096883963,
+   "uncentered_mean_resid_def_per100": 2.653069184115828,
+   "target_mean_o": 1.0136413635975496,
+   "target_mean_d": 0.43082658795231715,
+   "center_off": 2.435491673285946,
+   "center_def": -2.2222425961635106,
+   "sd_base": 1.1880569489068615,
+   "share_units_prev_rating": 0.8986594148817076
+  },
+  "2021-22": {
+   "season": "2021-22",
+   "lg_ppp": 1.1246181728848283,
+   "home_term": 0.8043355723834344,
+   "uncentered_mean_resid_off_per100": -1.937518414115884,
+   "uncentered_mean_resid_def_per100": 3.1780428205468736,
+   "target_mean_o": 1.0376943670983023,
+   "target_mean_d": 0.3897833600869577,
+   "center_off": 2.9752127812141866,
+   "center_def": -2.788259460459916,
+   "sd_base": 1.1869960894850542,
+   "share_units_prev_rating": 0.8899484994519018
+  },
+  "2022-23": {
+   "season": "2022-23",
+   "lg_ppp": 1.1524525745257452,
+   "home_term": 1.1119051381918297,
+   "uncentered_mean_resid_off_per100": -2.0973802049579446,
+   "uncentered_mean_resid_def_per100": 3.493105505040803,
+   "target_mean_o": 1.146121683022663,
+   "target_mean_d": 0.4335838510477317,
+   "center_off": 3.243501887980607,
+   "center_def": -3.059521653993071,
+   "sd_base": 1.1843674064570264,
+   "share_units_prev_rating": 0.9110497305292575
+  },
+  "2023-24": {
+   "season": "2023-24",
+   "lg_ppp": 1.1561739694603426,
+   "home_term": 1.1921115108618254,
+   "uncentered_mean_resid_off_per100": -2.396197048140734,
+   "uncentered_mean_resid_def_per100": 4.029301036440425,
+   "target_mean_o": 1.2813494273112713,
+   "target_mean_d": 0.47009237600745574,
+   "center_off": 3.6775464754520053,
+   "center_def": -3.559208660432969,
+   "sd_base": 1.188980189969084,
+   "share_units_prev_rating": 0.9099131237152897
+  },
+  "2024-25": {
+   "season": "2024-25",
+   "lg_ppp": 1.146465625461527,
+   "home_term": 1.0716700148390457,
+   "uncentered_mean_resid_off_per100": -2.6995374884855954,
+   "uncentered_mean_resid_def_per100": 4.2320452244211255,
+   "target_mean_o": 1.2780066839874684,
+   "target_mean_d": 0.42710629860707916,
+   "center_off": 3.977544172473064,
+   "center_def": -3.8049389258140462,
+   "sd_base": 1.1963037397669318,
+   "share_units_prev_rating": 0.8955935790276672
+  },
+  "2025-26": {
+   "season": "2025-26",
+   "lg_ppp": 1.1572082652817792,
+   "home_term": 0.9610874165134413,
+   "uncentered_mean_resid_off_per100": -1.929417049684263,
+   "uncentered_mean_resid_def_per100": 3.3626509544199283,
+   "target_mean_o": 1.138734665424827,
+   "target_mean_d": 0.5074135765540848,
+   "center_off": 3.06815171510909,
+   "center_def": -2.8552373778658433,
+   "sd_base": 1.1924234892779544,
+   "share_units_prev_rating": 0.8847085827774681
+  }
+ },
+ "stability_lbv100": {
+  "r_all_players_100min": 0.923313631503444,
+  "n_pairs": 4090
+ },
+ "stability_lbv100_bench_eligible": {
+  "r": 0.8826547822925016,
+  "n_pairs": 564
+ },
+ "stability_lbv_total_bench_eligible": {
+  "r": 0.8340875194379956,
+  "n_pairs": 564
+ },
+ "lbv_interval": {
+  "level": 0.8,
+  "method": "posterior sd",
+  "median_sd_lbv100_bench_eligible": 1.7546672119994564,
+  "median_ratio_bootstrap_sd_to_posterior_sd_bench": 0.4639174111742425
+ },
+ "counts": {
+  "lbv_players_rows": 6139,
+  "bench_eligible_rows": 1483,
+  "situ_rows": 223009,
+  "coach_rows": 160681
+ },
+ "possession_checks": {
+  "2014-15": {
+   "season": "2014-15",
+   "games": 1230,
+   "possessions": 232572,
+   "poss_per_team_game_mean": 94.54,
+   "poss_p1": 83.59,
+   "poss_p99": 111.0,
+   "poss_per48_mean": 93.78,
+   "formula_mean": 96.87,
+   "formula_all_oreb_mean": 93.42,
+   "r_count_vs_formula": 0.947,
+   "r_count_vs_formula_all_oreb": 0.977,
+   "games_points_match_final": 1230,
+   "team_games_minutes_off_by_gt_0.1": 0,
+   "ppp": 1.0571,
+   "starters_per_team_game_ok": 1.0,
+   "secs": 18
+  },
+  "2015-16": {
+   "season": "2015-16",
+   "games": 1230,
+   "possessions": 236921,
+   "poss_per_team_game_mean": 96.31,
+   "poss_p1": 85.0,
+   "poss_p99": 111.0,
+   "poss_per48_mean": 95.59,
+   "formula_mean": 98.57,
+   "formula_all_oreb_mean": 95.22,
+   "r_count_vs_formula": 0.947,
+   "r_count_vs_formula_all_oreb": 0.976,
+   "games_points_match_final": 1230,
+   "team_games_minutes_off_by_gt_0.1": 2,
+   "ppp": 1.0653,
+   "starters_per_team_game_ok": 1.0,
+   "secs": 19
+  },
+  "2016-17": {
+   "season": "2016-17",
+   "games": 1230,
+   "possessions": 237887,
+   "poss_per_team_game_mean": 96.7,
+   "poss_p1": 86.0,
+   "poss_p99": 112.0,
+   "poss_per48_mean": 96.06,
+   "formula_mean": 99.16,
+   "formula_all_oreb_mean": 95.74,
+   "r_count_vs_formula": 0.949,
+   "r_count_vs_formula_all_oreb": 0.975,
+   "games_points_match_final": 1230,
+   "team_games_minutes_off_by_gt_0.1": 0,
+   "ppp": 1.0909,
+   "starters_per_team_game_ok": 1.0,
+   "secs": 19
+  },
+  "2017-18": {
+   "season": "2017-18",
+   "games": 1230,
+   "possessions": 239656,
+   "poss_per_team_game_mean": 97.42,
+   "poss_p1": 87.0,
+   "poss_p99": 113.0,
+   "poss_per48_mean": 96.86,
+   "formula_mean": 99.91,
+   "formula_all_oreb_mean": 96.49,
+   "r_count_vs_formula": 0.942,
+   "r_count_vs_formula_all_oreb": 0.972,
+   "games_points_match_final": 1230,
+   "team_games_minutes_off_by_gt_0.1": 0,
+   "ppp": 1.0897,
+   "starters_per_team_game_ok": 1.0,
+   "secs": 19
+  },
+  "2018-19": {
+   "season": "2018-19",
+   "games": 1230,
+   "possessions": 246627,
+   "poss_per_team_game_mean": 100.25,
+   "poss_p1": 89.0,
+   "poss_p99": 117.40999999999985,
+   "poss_per48_mean": 99.58,
+   "formula_mean": 102.85,
+   "formula_all_oreb_mean": 99.35,
+   "r_count_vs_formula": 0.948,
+   "r_count_vs_formula_all_oreb": 0.978,
+   "games_points_match_final": 1230,
+   "team_games_minutes_off_by_gt_0.1": 0,
+   "ppp": 1.1082,
+   "starters_per_team_game_ok": 1.0,
+   "secs": 20
+  },
+  "2019-20": {
+   "season": "2019-20",
+   "games": 1059,
+   "possessions": 213000,
+   "poss_per_team_game_mean": 100.57,
+   "poss_p1": 89.0,
+   "poss_p99": 116.0,
+   "poss_per48_mean": 99.84,
+   "formula_mean": 103.21,
+   "formula_all_oreb_mean": 99.7,
+   "r_count_vs_formula": 0.943,
+   "r_count_vs_formula_all_oreb": 0.975,
+   "games_points_match_final": 1059,
+   "team_games_minutes_off_by_gt_0.1": 2,
+   "ppp": 1.1107,
+   "starters_per_team_game_ok": 1.0,
+   "secs": 16
+  },
+  "2020-21": {
+   "season": "2020-21",
+   "games": 1080,
+   "possessions": 214384,
+   "poss_per_team_game_mean": 99.25,
+   "poss_p1": 89.0,
+   "poss_p99": 115.0,
+   "poss_per48_mean": 98.67,
+   "formula_mean": 101.81,
+   "formula_all_oreb_mean": 98.49,
+   "r_count_vs_formula": 0.943,
+   "r_count_vs_formula_all_oreb": 0.974,
+   "games_points_match_final": 1080,
+   "team_games_minutes_off_by_gt_0.1": 0,
+   "ppp": 1.1283,
+   "starters_per_team_game_ok": 1.0,
+   "secs": 18
+  },
+  "2021-22": {
+   "season": "2021-22",
+   "games": 1230,
+   "possessions": 241745,
+   "poss_per_team_game_mean": 98.27,
+   "poss_p1": 88.0,
+   "poss_p99": 113.0,
+   "poss_per48_mean": 97.72,
+   "formula_mean": 100.87,
+   "formula_all_oreb_mean": 97.43,
+   "r_count_vs_formula": 0.933,
+   "r_count_vs_formula_all_oreb": 0.97,
+   "games_points_match_final": 1230,
+   "team_games_minutes_off_by_gt_0.1": 0,
+   "ppp": 1.1245,
+   "starters_per_team_game_ok": 1.0,
+   "secs": 19
+  },
+  "2022-23": {
+   "season": "2022-23",
+   "games": 1230,
+   "possessions": 244739,
+   "poss_per_team_game_mean": 99.49,
+   "poss_p1": 89.0,
+   "poss_p99": 114.0,
+   "poss_per48_mean": 98.75,
+   "formula_mean": 102.06,
+   "formula_all_oreb_mean": 98.69,
+   "r_count_vs_formula": 0.942,
+   "r_count_vs_formula_all_oreb": 0.972,
+   "games_points_match_final": 1230,
+   "team_games_minutes_off_by_gt_0.1": 0,
+   "ppp": 1.1517,
+   "starters_per_team_game_ok": 1.0,
+   "secs": 19
+  },
+  "2023-24": {
+   "season": "2023-24",
+   "games": 1230,
+   "possessions": 242759,
+   "poss_per_team_game_mean": 98.68,
+   "poss_p1": 88.0,
+   "poss_p99": 112.0,
+   "poss_per48_mean": 98.13,
+   "formula_mean": 101.25,
+   "formula_all_oreb_mean": 97.83,
+   "r_count_vs_formula": 0.938,
+   "r_count_vs_formula_all_oreb": 0.972,
+   "games_points_match_final": 1230,
+   "team_games_minutes_off_by_gt_0.1": 0,
+   "ppp": 1.1563,
+   "starters_per_team_game_ok": 1.0,
+   "secs": 19
+  },
+  "2024-25": {
+   "season": "2024-25",
+   "games": 1230,
+   "possessions": 243826,
+   "poss_per_team_game_mean": 99.12,
+   "poss_p1": 89.0,
+   "poss_p99": 114.0,
+   "poss_per48_mean": 98.59,
+   "formula_mean": 101.76,
+   "formula_all_oreb_mean": 98.18,
+   "r_count_vs_formula": 0.937,
+   "r_count_vs_formula_all_oreb": 0.974,
+   "games_points_match_final": 1230,
+   "team_games_minutes_off_by_gt_0.1": 0,
+   "ppp": 1.1475,
+   "starters_per_team_game_ok": 1.0,
+   "secs": 20
+  },
+  "2025-26": {
+   "season": "2025-26",
+   "games": 1230,
+   "possessions": 245713,
+   "poss_per_team_game_mean": 99.88,
+   "poss_p1": 89.0,
+   "poss_p99": 114.0,
+   "poss_per48_mean": 99.37,
+   "formula_mean": 102.36,
+   "formula_all_oreb_mean": 98.41,
+   "r_count_vs_formula": 0.931,
+   "r_count_vs_formula_all_oreb": 0.957,
+   "games_points_match_final": 1230,
+   "team_games_minutes_off_by_gt_0.1": 0,
+   "ppp": 1.1564,
+   "starters_per_team_game_ok": 1.0,
+   "secs": 24,
+   "source_team_possession_mean": 101.61,
+   "r_count_vs_source": 0.974
+  }
+ },
+ "team_def_2025_26": [
+  {
+   "team": "OKC",
+   "drtg": 107.4,
+   "rank": 1,
+   "tier": "top"
+  },
+  {
+   "team": "DET",
+   "drtg": 109.8,
+   "rank": 2,
+   "tier": "top"
+  },
+  {
+   "team": "SAS",
+   "drtg": 111.4,
+   "rank": 3,
+   "tier": "top"
+  },
+  {
+   "team": "BOS",
+   "drtg": 112.8,
+   "rank": 4,
+   "tier": "top"
+  },
+  {
+   "team": "HOU",
+   "drtg": 112.9,
+   "rank": 5,
+   "tier": "top"
+  },
+  {
+   "team": "TOR",
+   "drtg": 113.1,
+   "rank": 6,
+   "tier": "top"
+  },
+  {
+   "team": "MIN",
+   "drtg": 113.1,
+   "rank": 7,
+   "tier": "top"
+  },
+  {
+   "team": "NYK",
+   "drtg": 113.1,
+   "rank": 8,
+   "tier": "top"
+  },
+  {
+   "team": "PHX",
+   "drtg": 113.6,
+   "rank": 9,
+   "tier": "top"
+  },
+  {
+   "team": "ATL",
+   "drtg": 113.7,
+   "rank": 10,
+   "tier": "top"
+  },
+  {
+   "team": "ORL",
+   "drtg": 114.2,
+   "rank": 11,
+   "tier": "mid"
+  },
+  {
+   "team": "POR",
+   "drtg": 114.3,
+   "rank": 12,
+   "tier": "mid"
+  },
+  {
+   "team": "MIA",
+   "drtg": 114.5,
+   "rank": 13,
+   "tier": "mid"
+  },
+  {
+   "team": "CHA",
+   "drtg": 114.5,
+   "rank": 14,
+   "tier": "mid"
+  },
+  {
+   "team": "CLE",
+   "drtg": 114.9,
+   "rank": 15,
+   "tier": "mid"
+  },
+  {
+   "team": "GSW",
+   "drtg": 115.4,
+   "rank": 16,
+   "tier": "mid"
+  },
+  {
+   "team": "PHI",
+   "drtg": 115.4,
+   "rank": 17,
+   "tier": "mid"
+  },
+  {
+   "team": "LAC",
+   "drtg": 116.0,
+   "rank": 18,
+   "tier": "mid"
+  },
+  {
+   "team": "LAL",
+   "drtg": 116.1,
+   "rank": 19,
+   "tier": "mid"
+  },
+  {
+   "team": "DAL",
+   "drtg": 116.5,
+   "rank": 20,
+   "tier": "mid"
+  },
+  {
+   "team": "DEN",
+   "drtg": 117.0,
+   "rank": 21,
+   "tier": "bottom"
+  },
+  {
+   "team": "CHI",
+   "drtg": 118.3,
+   "rank": 22,
+   "tier": "bottom"
+  },
+  {
+   "team": "NOP",
+   "drtg": 118.5,
+   "rank": 23,
+   "tier": "bottom"
+  },
+  {
+   "team": "IND",
+   "drtg": 118.8,
+   "rank": 24,
+   "tier": "bottom"
+  },
+  {
+   "team": "MEM",
+   "drtg": 119.2,
+   "rank": 25,
+   "tier": "bottom"
+  },
+  {
+   "team": "BKN",
+   "drtg": 119.3,
+   "rank": 26,
+   "tier": "bottom"
+  },
+  {
+   "team": "MIL",
+   "drtg": 119.4,
+   "rank": 27,
+   "tier": "bottom"
+  },
+  {
+   "team": "SAC",
+   "drtg": 121.3,
+   "rank": 28,
+   "tier": "bottom"
+  },
+  {
+   "team": "UTA",
+   "drtg": 121.8,
+   "rank": 29,
+   "tier": "bottom"
+  },
+  {
+   "team": "WAS",
+   "drtg": 122.3,
+   "rank": 30,
+   "tier": "bottom"
+  }
+ ]
+}

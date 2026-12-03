@@ -1,0 +1,269 @@
+{
+ "features": [
+  "margin",
+  "margin_x_time",
+  "home_x_time",
+  "possession",
+  "seconds_remaining"
+ ],
+ "feature_formulas": [
+  "m",
+  "m/sqrt(t+0.25)",
+  "h*sqrt(t/48)",
+  "1/sqrt(t+0.25)",
+  "t/48"
+ ],
+ "coef": [
+  -0.02059362240164096,
+  0.7365427296297514,
+  0.28798188497964927,
+  0.42171731309688576,
+  0.0004149829319975215
+ ],
+ "intercept": -0.013878120699812287,
+ "pts_dist": {
+  "0": 0.4954076963848361,
+  "1": 0.0328901597986658,
+  "2": 0.33539425774121867,
+  "3": 0.1342821179363705,
+  "4": 0.0020257681389089384
+ },
+ "poss_seconds": 14.75392785013151,
+ "training": {
+  "seasons": [
+   "2014-15",
+   "2015-16",
+   "2016-17",
+   "2017-18",
+   "2018-19",
+   "2019-20",
+   "2021-22",
+   "2022-23",
+   "2023-24",
+   "2024-25",
+   "2025-26"
+  ],
+  "excluded": "2019-20 games from 2020-07 on; all of 2020-21",
+  "games": 13271,
+  "possessions": 2607406
+ },
+ "holdout": {
+  "train_games": 10617,
+  "test_games": 2654,
+  "test_possessions": 520779,
+  "coef_train80": [
+   -0.022319052430011695,
+   0.7389130101570219,
+   0.2747508237911075,
+   0.43264785634062264,
+   0.002124899815999888
+  ],
+  "intercept_train80": -0.018158372210028584,
+  "brier_test": 0.16442005464743942,
+  "brier_margin_only": 0.17112122304169386,
+  "brier_coin_flip": 0.25,
+  "brier_test_last5": 0.0647176454036506,
+  "brier_margin_only_last5": 0.08842843648558245,
+  "max_calibration_gap": 0.008877292856693475,
+  "calibration": [
+   {
+    "bin": 0,
+    "n": 59999,
+    "predicted": 0.0328,
+    "observed": 0.0245
+   },
+   {
+    "bin": 1,
+    "n": 35978,
+    "predicted": 0.1504,
+    "observed": 0.1488
+   },
+   {
+    "bin": 2,
+    "n": 41926,
+    "predicted": 0.2518,
+    "observed": 0.2474
+   },
+   {
+    "bin": 3,
+    "n": 52033,
+    "predicted": 0.3498,
+    "observed": 0.3466
+   },
+   {
+    "bin": 4,
+    "n": 70974,
+    "predicted": 0.4477,
+    "observed": 0.4467
+   },
+   {
+    "bin": 5,
+    "n": 70543,
+    "predicted": 0.553,
+    "observed": 0.5523
+   },
+   {
+    "bin": 6,
+    "n": 51852,
+    "predicted": 0.65,
+    "observed": 0.6533
+   },
+   {
+    "bin": 7,
+    "n": 42190,
+    "predicted": 0.7478,
+    "observed": 0.7525
+   },
+   {
+    "bin": 8,
+    "n": 35986,
+    "predicted": 0.8497,
+    "observed": 0.8539
+   },
+   {
+    "bin": 9,
+    "n": 59298,
+    "predicted": 0.9668,
+    "observed": 0.9757
+   }
+  ]
+ },
+ "excluded_games_check": {
+  "games": 1168,
+  "brier": 0.16702595307971674
+ },
+ "per_season": {
+  "2014-15": {
+   "lev_mean": 1.0,
+   "lev_garbage_mean": 0.09237805872155228,
+   "garbage_share": 0.09967665927110744,
+   "lev_clutch_mean": 3.339946275849175,
+   "clutch_share": 0.04059818034845123,
+   "high_lev_threshold": 1.258349784198905,
+   "high_share": 0.20000257984624117,
+   "lev_max": 18.091107285258524,
+   "brier_all_poss": 0.16321167615476057
+  },
+  "2015-16": {
+   "lev_mean": 1.0,
+   "lev_garbage_mean": 0.09502785969853504,
+   "garbage_share": 0.09840833020289463,
+   "lev_clutch_mean": 3.280303340306255,
+   "clutch_share": 0.04121627040237041,
+   "high_lev_threshold": 1.2498657213250761,
+   "high_share": 0.20001181828542003,
+   "lev_max": 17.92624784214382,
+   "brier_all_poss": 0.1636750032333734
+  },
+  "2016-17": {
+   "lev_mean": 1.0,
+   "lev_garbage_mean": 0.09120266968537888,
+   "garbage_share": 0.09830717945915497,
+   "lev_clutch_mean": 3.3577264105752898,
+   "clutch_share": 0.04003161164754694,
+   "high_lev_threshold": 1.258045816823706,
+   "high_share": 0.2000067258824568,
+   "lev_max": 18.118016898426283,
+   "brier_all_poss": 0.16999363763993597
+  },
+  "2017-18": {
+   "lev_mean": 1.0,
+   "lev_garbage_mean": 0.09281205048406699,
+   "garbage_share": 0.09824081183029008,
+   "lev_clutch_mean": 3.3053008324312096,
+   "clutch_share": 0.03954417999132089,
+   "high_lev_threshold": 1.2619668431797793,
+   "high_share": 0.20000333811796908,
+   "lev_max": 17.95307908952438,
+   "brier_all_poss": 0.17186161732675584
+  },
+  "2018-19": {
+   "lev_mean": 1.0,
+   "lev_garbage_mean": 0.08794683638889363,
+   "garbage_share": 0.1022313047638742,
+   "lev_clutch_mean": 3.485100087969279,
+   "clutch_share": 0.03715732665117769,
+   "high_lev_threshold": 1.2680486529112172,
+   "high_share": 0.20001459694194065,
+   "lev_max": 18.449930450732236,
+   "brier_all_poss": 0.16659024660926516
+  },
+  "2019-20": {
+   "lev_mean": 0.9999999999999999,
+   "lev_garbage_mean": 0.09500933011389565,
+   "garbage_share": 0.10097652582159625,
+   "lev_clutch_mean": 3.353352909191004,
+   "clutch_share": 0.0376056338028169,
+   "high_lev_threshold": 1.269999759339145,
+   "high_share": 0.20000469483568076,
+   "lev_max": 18.30566230735825,
+   "brier_all_poss": 0.17239743009481795
+  },
+  "2020-21": {
+   "lev_mean": 1.0,
+   "lev_garbage_mean": 0.08697616747385595,
+   "garbage_share": 0.1094951115754907,
+   "lev_clutch_mean": 3.420215653960201,
+   "clutch_share": 0.03612676319128293,
+   "high_lev_threshold": 1.2801911487877067,
+   "high_share": 0.20000093290544071,
+   "lev_max": 18.83889732764419,
+   "brier_all_poss": 0.1661340940513634
+  },
+  "2021-22": {
+   "lev_mean": 1.0,
+   "lev_garbage_mean": 0.08687892700066942,
+   "garbage_share": 0.10757616496721752,
+   "lev_clutch_mean": 3.4336690672235233,
+   "clutch_share": 0.035107241101160314,
+   "high_lev_threshold": 1.2749283446306072,
+   "high_share": 0.2,
+   "lev_max": 18.894791758165855,
+   "brier_all_poss": 0.1699844438550033
+  },
+  "2022-23": {
+   "lev_mean": 1.0000000000000002,
+   "lev_garbage_mean": 0.09317852982327499,
+   "garbage_share": 0.0953628150805552,
+   "lev_clutch_mean": 3.3784270168749635,
+   "clutch_share": 0.03831837181650657,
+   "high_lev_threshold": 1.264244158107058,
+   "high_share": 0.20000081719709567,
+   "lev_max": 18.181065269861406,
+   "brier_all_poss": 0.17169586184315067
+  },
+  "2023-24": {
+   "lev_mean": 1.0,
+   "lev_garbage_mean": 0.08774129971691168,
+   "garbage_share": 0.11111431502024642,
+   "lev_clutch_mean": 3.520094504067054,
+   "clutch_share": 0.03335818651419721,
+   "high_lev_threshold": 1.2843557574555018,
+   "high_share": 0.20000082386234908,
+   "lev_max": 19.199269441860455,
+   "brier_all_poss": 0.1649860265249911
+  },
+  "2024-25": {
+   "lev_mean": 1.0,
+   "lev_garbage_mean": 0.08583784723378643,
+   "garbage_share": 0.1113663021991092,
+   "lev_clutch_mean": 3.553428229734277,
+   "clutch_share": 0.03370026166200487,
+   "high_lev_threshold": 1.2835579605887661,
+   "high_share": 0.2000073823136171,
+   "lev_max": 19.0704358332965,
+   "brier_all_poss": 0.16733589100561283
+  },
+  "2025-26": {
+   "lev_mean": 0.9999999999999998,
+   "lev_garbage_mean": 0.07970787694128663,
+   "garbage_share": 0.1129000093605141,
+   "lev_clutch_mean": 3.60393355298478,
+   "clutch_share": 0.03346587278654365,
+   "high_lev_threshold": 1.2857487051111671,
+   "high_share": 0.20000569770423218,
+   "lev_max": 19.241678593246707,
+   "brier_all_poss": 0.16346995824099997
+  }
+ }
+}

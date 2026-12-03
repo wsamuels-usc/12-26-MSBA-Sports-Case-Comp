@@ -1,12 +1,29 @@
-# Bench Explorer — Sixth Man Advantage (Andy's version)
+# Bench Explorer — Leverage-Weighted Bench Value (LBV)
 
-A live dashboard that helps coaches, GMs and analytics executives judge **bench players**: who actually helps his team, whether the coach trusts him late in close games, and how he plays. Built on NBA play-by-play for the 2014-15 to 2025-26 regular seasons (plus playoffs for the playoff-minutes check).
+A live dashboard for coaches, GMs and analytics executives that values **bench players** with one headline metric, **LBV (Leverage-Weighted Bench Value)**: points a player added over a replacement-level player in a season, with close late possessions counting more and garbage time almost nothing. Built only from the organizers' NBA play-by-play, 2014-15 to 2025-26.
 
-- **Dashboard:** `dashboard/index.html` — three views: **Players** (impact vs. coach trust, player career), **Teams** (is the gap the starters or the bench?), **Compare** (every bench player in a sortable table, filterable by role tag; pick up to 3 to compare side by side). Each player season also gets **role tags**: what he brings and what to watch out for. **Coach** (pick a game moment — 24 presets from early foul trouble to crunch time, blowouts and overtime, or set quarter/time/score — and get ranked bench swaps with the change in win chance).
-- **Chart lab:** `lab/index.html` — 38 chart ideas tested overnight (14 hold up, 16 descriptive, 8 rejected), each with a one-sentence takeaway and evidence.
-- **Pipeline:** `pipeline/` — every step from raw CSVs to the dashboard files.
+Team credits: LBV metric and methodology by Will (see `METHODS_LBV.md`); Coach tab logic adapted from Eric's Sub Advisor; dashboard design, multi-season pipeline, role tags and charts by Andy.
 
-> Bench player = not one of the first five on the floor in that game.
+- **Dashboard:** `dashboard/index.html` — three views:
+  - **Players:** LBV vs. coach trust (crunch-time share), a bench-vs-starters view, Most / Least value, Underused and Over-trusted lists, and a player profile with LBV range, career chart and role tags.
+  - **Compare:** every bench player in a sortable table (value / how he plays / role tags), tag filters, side-by-side comparisons across seasons.
+  - **Coach:** pick a moment (24 presets or custom quarter/time/score); get SUB NOW / LEAN SUB / HOLD, the swap, three plain reasons and the change in win chance.
+  - Filters on every player view: season, team, bench definition, **situation** (home/away, back-to-back, trailing/leading 10+ in Q1–Q3, clutch any/trailing/leading-tied, high leverage), **opponent defense** (top/middle/bottom 10), and player search.
+- **Key finding:** players show **no consistent situation-specific skill** beyond their overall level (split-half r ≈ 0 for clutch, high leverage, home/away, back-to-backs, big leads/deficits). Situation views therefore show value delivered in that situation, not "best in the clutch" rankings.
+
+> Bench player = 50%+ of games off the bench, 40+ games, 15+ minutes a game (Will's definition); bench players are judged on their bench games. Starter = in the first five on the floor that game.
+
+### LBV pipeline (run after the core steps below)
+```bash
+export BENCH_WORK=/path/to/work   # same working folder as below; needs out/nba_pbp_2014_2026.db and seasons/*.pkl
+cd pipeline/lbv && for s in 01_possessions 02_wp_leverage 03_rapm 03b_bootstrap 04_slices 05_lbv_outputs 06_compare_will; do python3 $s.py; done
+python3 ../tags/build_tags.py && python3 ../lbvdash/build_lbv_dash.py   # writes the dashboard JSON files
+# build_lbv_dash.py also reads the coach-trust table (step 7, staging/data.json) and the usual-fives file (step 12, staging/coach.json)
+```
+Results and validation (win-probability Brier score and calibration, leverage checks, λ cross-validation, replacement level, split-half r and k per situation, comparison with Will's 2023-24 build) are in `results/lbv/` and `METHODS_LBV.md`.
+
+---
+*Earlier analysis that still informs the dashboard (coach trust, playoff rotations, role tags, garbage time, chart lab) is documented below.*
 
 ## View it
 
