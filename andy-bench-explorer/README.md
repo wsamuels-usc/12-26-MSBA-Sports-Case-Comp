@@ -2,6 +2,9 @@
 
 A live dashboard for coaches, GMs and analytics executives that values **bench players** with one headline metric, **LBV (Leverage-Weighted Bench Value)**: points a player added over a replacement-level player in a season, with close late possessions counting more and garbage time almost nothing. Built only from the organizers' NBA play-by-play, 2014-15 to 2025-26.
 
+**Live dashboard (public, no login):** https://yongguan0702.github.io/bench-explorer/  
+Also runs as a Streamlit app: `cd dashboard && pip install streamlit && streamlit run streamlit_app.py` (public mirror with the app: https://github.com/yongguan0702/bench-explorer).
+
 Team credits: LBV metric and methodology by Will (see `METHODS_LBV.md`); Coach tab logic adapted from Eric's Sub Advisor; dashboard design, multi-season pipeline, role tags and charts by Andy.
 
 - **Dashboard:** `dashboard/index.html` — three views:
