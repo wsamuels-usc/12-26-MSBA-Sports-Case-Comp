@@ -2,8 +2,8 @@
 
 Scope: regular season only (game_id prefix `002`, which includes NBA Cup group and knockout games), 12 seasons,
 14,439 games, 2.84 million possessions. Every league-relative quantity (leverage scale, high-leverage cutoff, defense
-tiers, replacement level) is computed within its own season. Code: `lbv/code/` (run order in its README). All numbers
-below come from `lbv/out/validation.json` and the CSVs next to it.
+tiers, replacement level) is computed within its own season. Code: [`pipeline/lbv/`](../pipeline/lbv/) (run order in its README). All numbers
+below come from [`results/lbv/validation.json`](../results/lbv/validation.json) and the CSVs next to it.
 
 Sign convention everywhere: **positive is good on both ends** (`d` > 0 = good defense). All ratings are points per 100
 possessions.
@@ -322,7 +322,11 @@ per 100 over replacement here, +1.8 in his table).
 - Who is a clutch, home, back-to-back, comeback or front-running specialist: measured, and the data show no
   consistent difference between players beyond their overall value.
 
-## 6. Output files (`lbv/out/`)
+## 6. Output files
+
+Written to `$BENCH_WORK/lbv/out/`. The smaller tables are committed in [`results/lbv/`](../results/lbv/); `situ.csv` and
+`coach_cells.csv` are too large and are rebuilt by the pipeline (their dashboard-ready form is in `dashboard/situ.json`
+and `dashboard/coach_lbv.json`).
 
 | File | Rows | Content |
 |---|---|---|

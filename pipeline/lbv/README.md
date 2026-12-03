@@ -1,6 +1,6 @@
 # LBV build: code
 
-Run from this folder with `BENCH_WORK=/home/claude/work` (the folder that holds `out/nba_pbp_2014_2026.db` and `lbv/`).
+Run from this folder with `BENCH_WORK=/path/to/work` (the folder that holds `out/nba_pbp_2014_2026.db` and `lbv/`).
 Needs numpy, pandas, scipy, scikit-learn. Peak memory about 2 GB; the whole chain takes about 15 minutes on 2 CPUs
 without the optional bootstrap (about 45 minutes more with it).
 
@@ -17,10 +17,10 @@ without the optional bootstrap (about 45 minutes more with it).
 | 6 | `06_compare_will.py` | Optional: 2023-24 cross-check against Will's tables (`WILL_REPO`, needs pyarrow) | `out/compare_will_2023_24.json` |
 
 ```
-export BENCH_WORK=/home/claude/work
+export BENCH_WORK=/path/to/work
 python3 01_possessions.py && python3 02_wp_leverage.py && python3 03_rapm.py && python3 03b_bootstrap.py 100 \
   && python3 04_slices.py && python3 05_lbv_outputs.py && python3 06_compare_will.py
 ```
 
 Step 5 reads the bootstrap files if they exist and then adds `lbv_lo_boot` / `lbv_hi_boot`; without them those two
-columns are simply absent. Methodology and validation results: `../../METHODS_LBV.md`.
+columns are simply absent. Methodology and validation results: [`docs/METHODS_LBV.md`](../../docs/METHODS_LBV.md).

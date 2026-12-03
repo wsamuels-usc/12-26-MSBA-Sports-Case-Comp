@@ -1,0 +1,9 @@
+# Data pipeline (pipeline/)
+pandas>=2.0
+numpy>=1.24
+scipy>=1.10          # LBV ridge regression (pipeline/lbv/03_rapm.py)
+scikit-learn>=1.3    # win-probability model
+# pyarrow            # only for the optional cross-check pipeline/lbv/06_compare_will.py
+
+# Dashboard as a Streamlit app (dashboard/streamlit_app.py)
+streamlit>=1.30
