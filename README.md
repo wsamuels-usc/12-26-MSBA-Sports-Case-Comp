@@ -1,5 +1,6 @@
 # Bench Explorer: Leverage-Weighted Bench Value (LBV)
-
+**The Lou Will Believers**
+Benjamin Cai, Will Samuels, Andy Chen, Alex Hsu, Eric Armstrong 
 **USC MSBA Sports Analytics Case Competition, 2026.** Prompt: an interactive tool for coaches and GMs to judge the
 true effectiveness, situational impact and strategic value of NBA bench players.
 
@@ -100,7 +101,4 @@ are not in the repo because they exceed GitHub's limits.
 
 Full list with the reasoning behind it: [`docs/METHODS_LBV.md` §5](docs/METHODS_LBV.md#5-questions-this-approach-cannot-answer).
 
-## Team
 
-LBV metric and methodology by **Will**; Coach tab logic adapted from **Eric**'s Sub Advisor; dashboard design,
-multi-season pipeline, role tags and charts by **Andy**.
