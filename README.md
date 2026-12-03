@@ -99,6 +99,13 @@ are not in the repo because they exceed GitHub's limits.
 - Ratings lag sudden breakouts because they lean on earlier seasons.
 - Coach mode does not model fouls, fatigue or matchups.
 
+## AI use disclosure
+
+Built with substantial help from AI as an analysis and design assistant. It wrote and ran the data
+pipeline, statistical tests and dashboard code under the team's direction and review. Analytical choices (what to
+measure, what to drop, the dashboard's focus) were made by the team; every number comes from the scripts in this
+repository.
+
 Full list with the reasoning behind it: [`docs/METHODS_LBV.md` §5](docs/METHODS_LBV.md#5-questions-this-approach-cannot-answer).
 
 
