@@ -3,6 +3,7 @@
 A live dashboard for coaches, GMs and analytics executives that values **bench players** with one headline metric, **LBV (Leverage-Weighted Bench Value)**: points a player added over a replacement-level player in a season, with close late possessions counting more and garbage time almost nothing. Built only from the organizers' NBA play-by-play, 2014-15 to 2025-26.
 
 **Live dashboard (public, no login):** https://yongguan0702.github.io/bench-explorer/  
+*Latest version (Dec 3, 2026): LBV headline, situation and opponent-defense filters, Coach tab with positions, lineup balance and chemistry, playoff minutes credited to a traded player's final team, search by first or last name.*  
 Also runs as a Streamlit app: `cd dashboard && pip install streamlit && streamlit run streamlit_app.py` (public mirror with the app: https://github.com/yongguan0702/bench-explorer).
 
 Team credits: LBV metric and methodology by Will (see `METHODS_LBV.md`); Coach tab logic adapted from Eric's Sub Advisor; dashboard design, multi-season pipeline, role tags and charts by Andy.
@@ -36,8 +37,7 @@ Results and validation (win-probability Brier score and calibration, leverage ch
 cd dashboard && python3 -m http.server 8000   # then open http://localhost:8000
 ```
 
-**GitHub Pages:** enable Pages for this repo (Settings → Pages → deploy from branch, root). The dashboard is then at
-`https://<owner>.github.io/<repo>/andy-bench-explorer/dashboard/` and the lab at `.../andy-bench-explorer/lab/`.
+**Online:** https://yongguan0702.github.io/bench-explorer/ (GitHub Pages, same files as `dashboard/`). **Streamlit:** `cd dashboard && pip install streamlit && streamlit run streamlit_app.py`.
 
 ## What the numbers mean
 
