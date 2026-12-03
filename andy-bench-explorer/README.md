@@ -60,7 +60,7 @@ cd dashboard && python3 -m http.server 8000   # then open http://localhost:8000
 
 1. **More seasons matter.** Using 5 prior seasons predicts next-season lineup results 40–65% better than one season; gains level off after ~5.
 2. **Coach trust is stable; one season of results is noisy.** Crunch-time share repeats year to year at r = 0.53 vs. 0.27 for one-season impact. With history, the bench players we can call above/below average with 90% confidence go from 23 to 61 of 179 (2023-24).
-3. **Trust predicts playoff roles.** 56% of low-trust bench players drop out of the playoff rotation vs. 14% of high-trust ones.
+3. **Trust predicts playoff roles.** 55% of low-trust bench players drop out of the playoff rotation vs. 11% of high-trust ones (players traded mid-season are credited to the team they finished with; `pipeline/playoffs/build_playoffs_all.py`).
 4. **Bench quality is worth as much per point as starter quality**, and better benches win more than their starters alone predict.
 5. **Not real skills (tested, don't repeat):** "comeback specialist", foul-trouble readiness, holding up vs. starters or with more minutes, playoff risers, bench–starter chemistry, game-to-game consistency.
 6. **Roles are stickier than results.** Style tags repeat next season far above chance (Rebounder 82%, Rim finisher 83%, Doesn't space the floor 83%, Spot-up shooter 67%, Instant offense 65%), while combination and accuracy tags vary more (3-and-D 20%, Glue guy 35%).
