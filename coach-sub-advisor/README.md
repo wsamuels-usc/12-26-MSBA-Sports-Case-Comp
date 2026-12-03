@@ -11,10 +11,12 @@ streamlit run app.py
 Keep the folder structure exactly as shipped (`app.py`, `src/`, `data/` side by side). If you downloaded files one by one, use the zip instead.
 
 ## What you see
-- **Recommendation:** SUB NOW / LEAN SUB / HOLD, who in for whom, win-chance upside, confidence, three plain-English reasons, next-best options.
-- **Compare bench players:** pick who is coming out and up to four candidates; side-by-side cards and a sentence on why #1 beats the rest (or "too close to call").
-- **Show the numbers** (inside each tab): scoring/defense impact, uncertainty, chance the upgrade is real.
-- **More options (sidebar):** mark players unavailable, keep a player on the floor, or only consider resting certain players.
+One page, no sidebar. Controls sit at the top: your team and the opponent, then one line each for your five and their five, then score, period, and clock. Nothing else shows until both lineups are filled in.
+- **Recommendation (top):** SUB NOW / LEAN SUB / HOLD, who in for whom, win-chance upside, confidence, three plain-English reasons, next-best options.
+- **Compare bench players (below it):** pick who is coming out and up to four candidates; side-by-side cards and a sentence on why #1 beats the rest (or "too close to call").
+- **Show the numbers:** expanders under each section for scoring/defense impact, uncertainty, and chance the upgrade is real.
+- **More options:** mark players unavailable, keep a player on the floor, or only consider resting certain players.
+- **How this works:** a dropdown at the very bottom with the method and validation table.
 
 ## How the recommendation is made
 1. Each player's **scoring and defense impact** (points per 100 possessions) comes from a ridge regression on ~57k stint observations, adjusted for teammates and opponents and shrunk toward average (`src/rapm.py`). Penalty chosen by game-grouped cross-validation.
@@ -38,7 +40,7 @@ So the opposing lineup sets the expected edge and feeds the win-chance math, but
 
 ## Limits
 - One season: individual ratings are noisy; every recommendation shows confidence. The tool picks the best of many swaps, so the top option's upside is a little optimistic.
-- Fatigue, foul trouble and injuries are not modeled; use the sidebar options. Star players with modest one-season ratings can be recommended out; lock them with *Keep on the floor*.
+- Fatigue, foul trouble and injuries are not modeled; use More options. Star players with modest one-season ratings can be recommended out; lock them with *Keep on the floor*.
 - Win probability has no pre-game team-strength prior and a neutral-court assumption.
 - Not exercised in a browser by the author; the engine and the app's logic were tested across 14 scenarios and all 30 teams.
 
