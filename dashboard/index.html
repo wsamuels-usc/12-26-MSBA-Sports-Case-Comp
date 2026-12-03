@@ -358,6 +358,11 @@ td.r{letter-spacing:.01em}
  .cgrid .ch{position:static}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.qres{position:absolute;right:0;top:100%;margin-top:4px;z-index:20;width:min(340px,92vw);max-height:360px;overflow:auto;background:var(--card);border:1px solid var(--court);border-radius:10px;box-shadow:0 10px 28px rgba(40,20,5,.22);padding:4px;text-transform:none;letter-spacing:0}
+.qres button{display:flex;flex-direction:column;align-items:flex-start;width:100%;min-height:44px;border:0;border-radius:8px;background:none;padding:6px 10px;text-align:left;color:var(--ink);font:600 15px Barlow,system-ui,sans-serif}
+.qres button small{font:500 12px Barlow,system-ui,sans-serif;color:var(--ink2)}
+.qres button:hover,.qres button:focus{background:var(--soft);outline:none}
+.qres .qn{padding:8px 10px;font:500 13px Barlow,system-ui,sans-serif;color:var(--ink2)}
 </style>
 </head>
 <body>
@@ -372,7 +377,7 @@ td.r{letter-spacing:.01em}
 <div class="ctl">View<div class="seg" role="group" aria-label="View" id="view"><button type="button" data-v="players" aria-pressed="true">Players</button><button type="button" data-v="compare" aria-pressed="false">Compare</button><button type="button" data-v="coach" aria-pressed="false">Coach</button></div></div>
 <label>Season<select id="f-season"></select></label>
 <label id="l-team">Team<select id="f-team"></select></label>
-<label class="gsearch">Find a player<input type="search" id="f-q" list="all-names" placeholder="Type a name" autocomplete="off" spellcheck="false"><datalist id="all-names"></datalist></label>
+<label class="gsearch" style="position:relative">Find a player<input type="search" id="f-q" placeholder="First or last name" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="q-res"><div id="q-res" class="qres" role="listbox" hidden></div></label>
 </div>
 <div class="bar-filters" role="group" aria-label="Filters">
 <span class="bar-tag"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12l-4.6 5.4V13l-2.8-1.4V8.4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Filters</span>
@@ -936,17 +941,36 @@ Promise.all(['lbv.json', 'playoffs.json'].map(f => fetch(f).then(r => { if (!r.o
   $('#f-season').innerHTML = SEAS.map((s, i) => `<option value="${i}"${i === S.si ? ' selected' : ''}>${s}</option>`).join('');
   const teams = [...new Set(ROWS.map(r => r.t).filter(Boolean))].sort();
   $('#f-team').innerHTML = '<option value="ALL">All teams</option>' + teams.map(t => `<option>${esc(t)}</option>`).join('');
-  $('#all-names').innerHTML = Object.keys(BY).sort().map(p => `<option value="${esc(p)}"></option>`).join('');
   $('#f-season').onchange = e => { S.si = +e.target.value; render(); };
   $('#f-team').onchange = e => { S.team = e.target.value; render(); };
   [['#f-bp', 'bp'], ['#f-gp', 'gp'], ['#f-mpg', 'mpg']].forEach(([id, k]) => $(id).onchange = e => { S[k] = +e.target.value; CMP.pct = {}; render(); });
   const sitChange = () => { if (sitOn() && !SIT) { drawSitNote(); loadSit().then(() => { applySit(); render(); }); } else { applySit(); render(); } };
   $('#f-sit').onchange = e => { S.sit = e.target.value; sitChange(); };
   $('#f-tier').onchange = e => { S.tier = e.target.value; sitChange(); };
-  $('#f-q').onchange = e => { const q = norm(e.target.value.trim()); if (!q) return;
-    const name = Object.keys(BY).find(p => norm(p) === q) || Object.keys(BY).find(p => norm(p).includes(q)); if (!name) return;
-    const rs = seasonRows(name); if (!rs.some(r => r.si === S.si)) { S.si = rs[rs.length - 1].si; $('#f-season').value = S.si; }
+  // player search: every name containing the text (first or last name, accents ignored), pick from the list
+  const NAMES = Object.keys(BY).sort((a, b) => a.split(' ').slice(-1)[0].localeCompare(b.split(' ').slice(-1)[0]) || a.localeCompare(b));
+  const qbox = $('#q-res'), qin = $('#f-q');
+  const goPlayer = name => { const rs = seasonRows(name); if (!rs.some(r => r.si === S.si)) { S.si = rs[rs.length - 1].si; $('#f-season').value = S.si; }
+    qbox.hidden = true; qin.setAttribute('aria-expanded', 'false'); qin.value = name;
     S.player = name; setView('players', true); $('#player').scrollIntoView({ behavior: rm(), block: 'start' }); };
+  const matches = q => { q = norm(q.trim()); if (q.length < 2) return [];
+    const m = NAMES.filter(p => norm(p).includes(q)), w = p => norm(p).split(/[\s.'-]+/).some(t => t.startsWith(q)) ? 0 : 1;
+    return m.sort((a, b) => w(a) - w(b)); };
+  const showMatches = () => { const m = matches(qin.value);
+    if (!qin.value.trim() || qin.value.trim().length < 2) { qbox.hidden = true; qin.setAttribute('aria-expanded', 'false'); return; }
+    qbox.innerHTML = (m.length ? m.slice(0, 40).map(p => { const rs = seasonRows(p), a = rs[0], z = rs[rs.length - 1];
+      return `<button type="button" role="option" data-p="${esc(p)}">${esc(p)}<small>${esc(z.t)} · ${SEAS[a.si]}${a.si !== z.si ? ' to ' + SEAS[z.si] : ''}</small></button>`; }).join('') : '<div class="qn">No player with that name</div>') +
+      (m.length > 40 ? `<div class="qn">${m.length - 40} more: keep typing</div>` : m.length > 1 ? `<div class="qn">${m.length} players match</div>` : '');
+    qbox.hidden = false; qin.setAttribute('aria-expanded', 'true');
+    qbox.querySelectorAll('button').forEach(b => { b.onmousedown = e => e.preventDefault(); b.onclick = () => goPlayer(b.dataset.p);
+      b.onkeydown = e => { const bs = [...qbox.querySelectorAll('button')], k = bs.indexOf(b);
+        if (e.key === 'ArrowDown') { e.preventDefault(); (bs[k + 1] || bs[0]).focus(); } else if (e.key === 'ArrowUp') { e.preventDefault(); k ? bs[k - 1].focus() : qin.focus(); } else if (e.key === 'Escape') { qbox.hidden = true; qin.focus(); } }; }); };
+  qin.oninput = showMatches; qin.onfocus = showMatches;
+  qin.onkeydown = e => { const m = matches(qin.value);
+    if (e.key === 'Enter') { e.preventDefault(); const exact = m.find(p => norm(p) === norm(qin.value.trim())); if (exact || m.length === 1) goPlayer(exact || m[0]); else showMatches(); }
+    else if (e.key === 'ArrowDown') { const b = qbox.querySelector('button'); if (b) { e.preventDefault(); b.focus(); } }
+    else if (e.key === 'Escape') { qbox.hidden = true; } };
+  qin.onblur = () => setTimeout(() => { if (!qbox.contains(document.activeElement)) qbox.hidden = true; }, 150);
   $('#sc-mode').querySelectorAll('button').forEach(b => b.onclick = () => { S.mode = b.dataset.m; $('#sc-mode').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); drawScatter(); });
   const vb = [...$('#view').querySelectorAll('button')];
   vb.forEach((b, i) => { b.onclick = () => setView(b.dataset.v); b.onkeydown = e => { const dd = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (dd) { e.preventDefault(); const nb = vb[(i + dd + vb.length) % vb.length]; setView(nb.dataset.v); nb.focus(); } }; });
