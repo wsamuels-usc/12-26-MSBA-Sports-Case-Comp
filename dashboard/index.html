@@ -450,7 +450,7 @@ td.r{letter-spacing:.01em}
 <div class="cmp-tools co-tools" style="margin-top:8px">
 <div class="ctl">Who can come out<div class="seg" role="group" aria-label="Who can be subbed out" id="co-outmode"><button type="button" data-o="any" aria-pressed="true">Anyone</button><button type="button" data-o="pick" aria-pressed="false">Only players I pick</button></div></div>
 <div class="ctl">Lineup balance<div class="seg" role="group" aria-label="Lineup balance" id="co-bal"><button type="button" data-b="1" aria-pressed="true">Keep balanced</button><button type="button" data-b="0" aria-pressed="false">Ratings only</button></div></div>
-<div class="ctl">Bring in<div class="seg" role="group" aria-label="Who can come in" id="co-pool"><button type="button" data-o="bench" aria-pressed="true">Bench only</button><button type="button" data-o="all" aria-pressed="false">Anyone</button></div></div>
+<div class="ctl">Bring in<div class="seg" role="group" aria-label="Who can come in" id="co-pool"><button type="button" data-o="bench" aria-pressed="true" title="Bench players, plus any starter you take off. In crunch time every starter can come back.">Bench players</button><button type="button" data-o="all" aria-pressed="false">Anyone</button></div></div>
 <label title="Last 6:00 of the 4th quarter or overtime, score within 10">Crunch-time minimum<select id="co-cmin"><option value="0">No minimum</option><option value="10">10+ min a game</option><option value="15" selected>15+ min a game</option><option value="20">20+ min a game</option></select></label>
 </div>
 </details>
@@ -804,7 +804,7 @@ function openProfile(p, si) {
   setView('players', true); $('#player').scrollIntoView({ behavior: rm(), block: 'start' });
 }
 // ---------- Coach tab (logic adapted from Eric's Sub Advisor; loads coach_lbv.json on first open)
-const CO = { bal: 1, data: null, loading: null, team: null, home: 1, q: 4, t: 180, m: -3, scen: 'crunch-down3', outmode: 'any', pool: 'bench', cmin: 15, floor: null, out: new Set(), can: new Set(), key: '', mkey: '', src: '' };
+const CO = { bal: 1, data: null, loading: null, team: null, home: 1, q: 4, t: 180, m: -3, scen: 'crunch-down3', outmode: 'any', pool: 'bench', cmin: 15, floor: null, out: new Set(), can: new Set(), sat: new Set(), key: '', mkey: '', src: '' };
 const SCEN = [
   ['First half', [['q1-foul', 'Early foul trouble: 1st qtr, 8:00, tied', 1, 480, 0], ['q2-start', 'Start of 2nd quarter, tied', 2, 720, 0], ['q2-down4', 'Starters resting: 2nd qtr, 10:00, down 4', 2, 600, -4], ['q2-down15', '2nd quarter, 6:00, down 15', 2, 360, -15], ['q2-up15', '2nd quarter, 6:00, up 15', 2, 360, 15], ['half-down6', 'End of first half: 2:00, down 6', 2, 120, -6], ['half-up6', 'End of first half: 2:00, up 6', 2, 120, 6]]],
   ['Third quarter', [['q3-down10', 'Start of 3rd quarter, down 10', 3, 720, -10], ['q3-up10', 'Start of 3rd quarter, up 10', 3, 720, 10], ['q3-up8', 'Late 3rd: 3:00, up 8', 3, 180, 8], ['q3-down12', 'Late 3rd: 3:00, down 12', 3, 180, -12]]],
@@ -839,19 +839,22 @@ function pairMap() { const t = CO.data.teams[S.si][CO.team], m = {}; (t.pairs ||
 function fitOf(PM, p, others) { let s = 0, n = 0; others.forEach(q => { const x = PM[p + '|' + q]; if (x) { s += x[1]; n += x[0]; } }); return { v: s / Math.max(1, others.length), n }; }
 function usualFive() {
   const tm = CO.data.teams[S.si][CO.team], G = [720, 540, 360, 180, 60].filter(x => CO.q < 5 || x <= 300), b = CO.m <= -9 ? 0 : CO.m >= 9 ? 2 : 1;
-  for (const t of G.slice().sort((x, y) => Math.abs(x - CO.t) - Math.abs(y - CO.t))) { const v = tm.at[CO.q + '|' + t]; if (!v) continue; const parts = v.split(';');
-    for (const bb of [b, 1, 0, 2]) { const x = parts[bb]; if (!x) continue; const [ids, n] = x.split('.');
-      return { five: [...ids].map(c => tm.players[parseInt(c, 36)][0]), key: CO.q + '|' + t + '|' + bb, n: +n }; } }
-  return { five: tm.five, key: 'season', n: 0 };
+  const K = G.slice().sort((x, y) => Math.abs(x - CO.t) - Math.abs(y - CO.t)).map(t => CO.q + '|' + t); if (CO.q === 5) K.push('4|60', '4|180');
+  for (const kk of K) { const v = tm.at[kk]; if (!v) continue; const parts = v.split(';');
+    for (const bb of [b, 1, 0, 2]) { const x = parts[bb]; if (!x) continue; const [ids, n] = x.split('.').slice(0, 2);
+      const sh = (x.split('.')[2] || '').split(',').map(Number); const five = [...ids].map(c => tm.players[parseInt(c, 36)][0]);
+      CO.share = {}; five.forEach((p, i) => { if (sh[i] >= 0) CO.share[p] = sh[i]; });
+      return { five, key: kk + '|' + bb, n: +n }; } }
+  CO.share = {}; return { five: tm.five, key: 'season', n: 0 };
 }
 function coachSetup() {
   const teams = Object.keys(CO.data.teams[S.si]).sort();
   if (!CO.team || !teams.includes(CO.team)) CO.team = S.team !== 'ALL' && teams.includes(S.team) ? S.team : teams.includes('MIN') ? 'MIN' : teams[0];
   $('#co-team').innerHTML = teams.map(t => `<option${t === CO.team ? ' selected' : ''}>${esc(t)}</option>`).join('');
   const k = S.si + '|' + CO.team;
-  if (CO.key !== k) { CO.key = k; CO.out = new Set(); CO.mkey = ''; }
+  if (CO.key !== k) { CO.key = k; CO.out = new Set(); CO.mkey = ''; CO.sat = new Set(); }
   const u = usualFive();
-  if (CO.mkey !== k + '|' + u.key) { CO.mkey = k + '|' + u.key; CO.floor = new Set(u.five.filter(p => !CO.out.has(p))); CO.can = new Set(CO.floor); CO.src = u.n ? `Usual ${CO.team} five at this moment (seen in ${u.n} game${u.n > 1 ? 's' : ''})` : `Usual ${CO.team} starting five`; }
+  if (CO.mkey !== k + '|' + u.key) { CO.mkey = k + '|' + u.key; CO.floor = new Set(u.five.filter(p => !CO.out.has(p))); CO.can = new Set(CO.floor); CO.sat = new Set(); CO.src = u.n ? `${CO.team}'s most-used players ${CO.q === 5 && u.key.startsWith('4|') ? 'to close the 4th' : 'at this moment'}, from ${u.n} games` : `${CO.team}'s usual starting five`; }
   $('#co-scen').innerHTML = '<option value="custom">Custom (set below)</option>' + SCEN.map(([g, xs]) => `<optgroup label="${esc(g)}">${xs.map(x => `<option value="${x[0]}">${esc(x[1])}</option>`).join('')}</optgroup>`).join('');
   $('#co-scen').value = CO.scen; $('#co-q').value = CO.q; $('#co-cmin').value = CO.cmin;
   const maxT = CO.q === 5 ? 300 : 720, ts = []; for (let x = maxT; x >= 30; x -= 30) ts.push(x); if (!ts.includes(CO.t)) { ts.push(CO.t); ts.sort((a, b) => b - a); }
@@ -869,7 +872,8 @@ function drawCoach() {
   const wp0 = winChance(CO.m, tmin), decided = wp0 > .97 || wp0 < .03;
   const crunch = ((CO.q === 4 && CO.t <= 360) || CO.q === 5) && Math.abs(CO.m) <= 10;
   const floor = [...CO.floor].filter(p => byP[p]), outs = floor.filter(p => CO.outmode === 'any' || CO.can.has(p));
-  const pool = R.filter(r => !CO.floor.has(r.p) && !CO.out.has(r.p) && (CO.pool === 'all' || r.gs <= r.gp / 2));
+  const starter = r => r.gs > r.gp / 2;   // starters you took off yourself, and every starter in crunch time, can come back
+  const pool = R.filter(r => !CO.floor.has(r.p) && !CO.out.has(r.p) && (CO.pool === 'all' || !starter(r) || CO.sat.has(r.p) || crunch));
   const tooFew = crunch && CO.cmin ? pool.filter(r => r.mpg < CO.cmin) : [], cands = pool.filter(r => !tooFew.includes(r));
   const lead = CO.m <= -1 && CO.q >= 3 ? 'off' : CO.m >= 1 && CO.q >= 4 ? 'def' : 'net';   // which side to talk about first (Will's rule)
   const swaps = [], PM = pairMap(), curBal = balanceOf(floor.map(p => byP[p]));
@@ -884,7 +888,17 @@ function drawCoach() {
   const sideTxt = x => { const o = `offense ${f1(x.dO)}`, d = `defense ${f1(x.dD)}`; return lead === 'def' ? `${d}, ${o}` : `${o}, ${d}`; };
   const moment = `${CO.q === 5 ? 'OT' : 'Q' + CO.q} · ${mmss(CO.t)} · ${CO.m > 0 ? 'up ' + CO.m : CO.m < 0 ? 'down ' + -CO.m : 'tied'} · ${CO.home ? 'home' : 'away'}`;
   let h = `<p class="muted" style="font:600 13px var(--cond);letter-spacing:.06em;text-transform:uppercase">${esc(CO.team)} ${SEAS[si]} · ${moment} · win chance ${Math.round(wp0 * 100)}%</p>`;
-  if (floor.length !== 5) h += `<p class="verdict-big hold" style="margin-top:8px">SET THE FIVE</p><p class="rec-line">Pick exactly 5 players on the floor (now ${floor.length}).</p>`;
+  let adds = [];
+  if (floor.length === 4) {   // one spot open: rank everyone available for it (starters you sat included)
+    const four = floor.map(p => byP[p]);
+    adds = R.filter(r => !CO.floor.has(r.p) && !CO.out.has(r.p) && !(crunch && CO.cmin && r.mpg < CO.cmin && !starter(r)))
+      .map(i => { const f = fitOf(PM, i.p, floor), bal = balanceOf(four.concat([i])); return { i, v: i.net + f.v, bal, ok: !CO.bal || bal.ok }; })
+      .sort((a, b) => (b.ok - a.ok) || (b.v - a.v)).slice(0, 4);
+    const a0 = adds[0];
+    h += `<p class="verdict-big now" style="margin-top:8px">PUT IN</p>${a0 ? `<p class="rec-line">${esc(a0.i.p)}${CO.sat.has(a0.i.p) ? ' (back in)' : ''}</p><ul class="reasons"><li>Best available for the open spot: rates ${f1(a0.v)} per 100 (offense ${f1(a0.i.o)}, defense ${f1(a0.i.d)}).</li><li>${esc(a0.i.p)} (${posTxt(a0.i)}): the five has ${a0.bal.g} ball handler${a0.bal.g === 1 ? '' : 's'} and ${a0.bal.b} big${a0.bal.b === 1 ? '' : 's'}.</li></ul>` : '<p class="rec-line">No one available.</p>'}
+      <div class="opts">${adds.map((x, k) => `<div class="opt"><span class="who">${k === 0 ? '<b>' : ''}${esc(x.i.p)}${k === 0 ? '</b>' : ''} <span class="muted">${x.i.pos.join('/')}</span>${x.ok ? '' : ` <span class="muted">(${esc(x.bal.why)})</span>`}</span><span class="wc">${f1(x.v)}</span><button type="button" class="onbtn addbtn" style="margin-left:auto;min-height:40px;min-width:64px;font-weight:700" data-p="${esc(x.i.p)}">Put in</button></div>`).join('')}</div>
+      <p class="muted foot">One spot open. Number = his rating per 100 possessions (0 ≈ league average).</p>`;
+  } else if (floor.length !== 5) h += `<p class="verdict-big hold" style="margin-top:8px">SET THE FIVE</p><p class="rec-line">Pick exactly 5 players on the floor (now ${floor.length}).</p>`;
   else if (decided) {
     const rest = R.filter(r => !CO.floor.has(r.p) && !CO.out.has(r.p) && r.gs <= r.gp / 2).sort((a, b) => b.net - a.net).slice(0, 5).map(r => esc(r.p));
     h += `<p class="verdict-big hold" style="margin-top:8px">GAME DECIDED</p><p class="rec-line">Rest your starters.</p><ul class="reasons"><li>Win chance is ${chs(wp0 * 100)}; no swap changes it.</li><li>Good minutes for: ${rest.join(', ') || 'your deepest bench'}.</li></ul>`;
@@ -892,10 +906,10 @@ function drawCoach() {
     const [vt, vc] = verdictOf(top);
     h += `<p class="verdict-big ${vc}" style="margin-top:8px">${vt}</p>`;
     if (vc === 'hold') {
-      h += `<p class="rec-line">Keep the current five.</p><ul class="reasons">${top ? `<li>Best option (${esc(top.i.p)} for ${esc(top.o.p)}) adds only ${f1(top.dwp)} points of win chance.</li><li>Confidence it's an upgrade: ${confOf(top.sure)} (${chs(top.sure)}).</li>` : `<li>No available bench player rates better than the one he'd replace.</li>`}</ul>`;
+      h += `<p class="rec-line">Keep the current five.</p><ul class="reasons">${top ? `<li>Best option (${esc(top.i.p)} for ${esc(top.o.p)}) adds only ${f1(top.dwp)} points of win chance.</li><li>Confidence it's an upgrade: ${confOf(top.sure)} (${chs(top.sure)}).</li>` : `<li>No available player rates better than the one he'd replace.</li>`}</ul>`;
     } else {
       const tg = TG.defs && tagsOf({ p: top.i.p, si }), t3 = tg && tg.sk.length ? tg.sk.slice(0, 2).map(t => TG.defs[t[0]][0]).join(', ') : null;
-      h += `<p class="rec-line">${esc(top.i.p)} in for ${esc(top.o.p)}</p><ul class="reasons">
+      h += `<p class="rec-line">${esc(top.i.p)} ${starter(top.i) ? 'back ' : ''}in for ${esc(top.o.p)}</p><ul class="reasons">
         <li>Win chance ${(wp0 * 100).toFixed(1)}% → ${(wp0 * 100 + top.dwp).toFixed(1)}% if he plays the next ${Math.max(1, Math.round(win))} min.</li>
         <li>Rates ${f1(top.dn)} points per 100 better (${sideTxt(top)}). Confidence: ${confOf(top.sure)} (${chs(top.sure)}).</li>
         <li>${esc(top.i.p)} (${posTxt(top.i)}) for ${esc(top.o.p)} (${posTxt(top.o)}): the five keeps ${top.bal.g} ball handler${top.bal.g > 1 ? 's' : ''} and ${top.bal.b} big${top.bal.b > 1 ? 's' : ''}.${t3 ? ` Brings: ${esc(t3)}.` : ''}${crunch && top.i.ks != null ? ` Plays ${Math.round(top.i.ks)}% of crunch-time minutes off the bench.` : ''}</li>
@@ -908,17 +922,18 @@ function drawCoach() {
     if (swaps.length) h += `<details class="whytags"><summary>Show the numbers</summary><div class="scroll"><table class="co-table"><thead><tr><th>In</th><th>Out</th><th class="r">Offense</th><th class="r">Defense</th><th class="r">Chemistry</th><th class="r">Win chance</th><th class="r">Sure</th><th>Balance</th></tr></thead><tbody>${swaps.slice(0, 10).map(x => `<tr><td class="l">${esc(x.i.p)} <small>${x.i.pos.join('/')}</small></td><td class="l">${esc(x.o.p)} <small>${x.o.pos.join('/')}</small></td><td class="r">${f1(x.dO)}</td><td class="r">${f1(x.dD)}</td><td class="r">${f1(x.dfit)}</td><td class="r">${f1(x.dwp)}</td><td class="r">${chs(x.sure)}</td><td>${x.okBal ? 'OK' : esc(x.bal.why)}</td></tr>`).join('')}</tbody></table></div><p class="muted foot">Ratings per 100 possessions vs. the player he'd replace (LBV ratings, this season and the two before). Chemistry = how lineups with him and the other four did beyond what all ten players' ratings predicted, shrunk toward 0 (pair chemistry barely repeats in our data: split-half r = ${CO.data.syn ? CO.data.syn.r_half : '≈0'}), so it rarely changes the pick. Positions (Guard = ball handler, Wing, Big) come from assists, shot locations, rebounds and blocks. "Sure" = chance the swap is a real upgrade. Logic adapted from Eric's Sub Advisor.</p></details>`;
   }
   $('#co-rec').innerHTML = h;
-  $('#co-rec').querySelectorAll('.subbtn').forEach(b => b.onclick = () => { const x = swaps[+b.dataset.k]; CO.floor.delete(x.o.p); CO.floor.add(x.i.p); CO.can.delete(x.o.p); CO.can.add(x.i.p); drawCoach(); });
+  $('#co-rec').querySelectorAll('.addbtn').forEach(b => b.onclick = () => { const p = b.dataset.p; CO.floor.add(p); CO.can.add(p); CO.sat.delete(p); drawCoach(); });
+  $('#co-rec').querySelectorAll('.subbtn').forEach(b => b.onclick = () => { const x = swaps[+b.dataset.k]; CO.floor.delete(x.o.p); CO.floor.add(x.i.p); CO.can.delete(x.o.p); CO.can.add(x.i.p); CO.sat.add(x.o.p); CO.sat.delete(x.i.p); drawCoach(); });
   // floor and roster
   const chip = r => { const on = CO.floor.has(r.p), out = CO.out.has(r.p), lock = on && CO.outmode === 'pick' && !CO.can.has(r.p);
-    return `<button type="button" class="pc${on ? ' on' : ''}${lock ? ' lock' : ''}${out ? ' out' : ''}" data-p="${esc(r.p)}" aria-pressed="${on}"${out ? ' disabled' : ''} title="${posTxt(r)}, ${on ? 'on the floor' : 'on the bench'}">${esc(r.p)} <small>${r.pos.join('/')} · ${r.mpg}m</small></button>`; };
+    return `<button type="button" class="pc${on ? ' on' : ''}${lock ? ' lock' : ''}${out ? ' out' : ''}" data-p="${esc(r.p)}" aria-pressed="${on}"${out ? ' disabled' : ''} title="${posTxt(r)}, ${on ? 'on the floor' : 'on the bench'}${CO.share && CO.share[r.p] != null ? ` · on the floor in ${CO.share[r.p]}% of these games` : ''}">${esc(r.p)} <small>${r.pos.join('/')} · ${r.mpg}m</small></button>`; };
   const fb = balanceOf(floor.map(p => byP[p]));
   $('#co-floor').innerHTML = `<h2 style="font-size:20px">On the floor</h2><p class="muted" style="margin:2px 0 4px">${esc(CO.src)}. Tap a player to put him on or take him off the floor.</p><p style="margin:2px 0 4px;font-size:14px"><b>${fb.g}</b> ball handler${fb.g === 1 ? '' : 's'} · <b>${fb.w}</b> wing${fb.w === 1 ? '' : 's'} · <b>${fb.b}</b> big${fb.b === 1 ? '' : 's'}${!fb.ok && floor.length === 5 ? ` <span class="badge lim">${esc(fb.why)}</span>` : ''} <span class="muted">· G = Guard (ball handler), W = Wing, B = Big</span></p>
     <div class="chips5">${R.filter(r => CO.floor.has(r.p)).map(chip).join('')}</div>
     ${CO.outmode === 'pick' ? `<p class="muted" style="margin-top:10px">Can come out (tap to allow or lock):</p><div class="chips5">${R.filter(r => CO.floor.has(r.p)).map(r => `<button type="button" class="pc canbtn${CO.can.has(r.p) ? ' on' : ''}" data-p="${esc(r.p)}" aria-pressed="${CO.can.has(r.p)}">${CO.can.has(r.p) ? 'Can rest:' : 'Locked:'} ${esc(r.p)}</button>`).join('')}</div>` : ''}
     <h2 style="font-size:20px;margin-top:14px">Bench</h2><div class="chips5">${R.filter(r => !CO.floor.has(r.p)).map(chip).join('')}</div>
     <p class="muted" style="margin-top:10px">Out tonight:</p><div class="chips5">${R.filter(r => !CO.floor.has(r.p)).map(r => `<button type="button" class="outbtn" data-p="${esc(r.p)}" aria-pressed="${CO.out.has(r.p)}">${CO.out.has(r.p) ? 'Out: ' : ''}${esc(r.p)}</button>`).join('')}</div>`;
-  $('#co-floor').querySelectorAll('.pc:not(.canbtn)').forEach(b => b.onclick = () => { const p = b.dataset.p; if (CO.floor.has(p)) { CO.floor.delete(p); CO.can.delete(p); } else { CO.floor.add(p); CO.can.add(p); } drawCoach(); });
+  $('#co-floor').querySelectorAll('.pc:not(.canbtn)').forEach(b => b.onclick = () => { const p = b.dataset.p; if (CO.floor.has(p)) { CO.floor.delete(p); CO.can.delete(p); CO.sat.add(p); } else { CO.floor.add(p); CO.can.add(p); CO.sat.delete(p); } drawCoach(); });
   $('#co-floor').querySelectorAll('.canbtn').forEach(b => b.onclick = () => { const p = b.dataset.p; CO.can.has(p) ? CO.can.delete(p) : CO.can.add(p); drawCoach(); });
   $('#co-floor').querySelectorAll('.outbtn').forEach(b => b.onclick = () => { const p = b.dataset.p; CO.out.has(p) ? CO.out.delete(p) : CO.out.add(p); drawCoach(); });
 }
