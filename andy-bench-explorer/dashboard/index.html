@@ -849,7 +849,7 @@ function usualFive() {
 }
 function coachSetup() {
   const teams = Object.keys(CO.data.teams[S.si]).sort();
-  if (!CO.team || !teams.includes(CO.team)) CO.team = S.team !== 'ALL' && teams.includes(S.team) ? S.team : teams.includes('MIN') ? 'MIN' : teams[0];
+  if (!CO.team || !teams.includes(CO.team)) CO.team = S.team !== 'ALL' && teams.includes(S.team) ? S.team : teams.includes('GSW') ? 'GSW' : teams[0];
   $('#co-team').innerHTML = teams.map(t => `<option${t === CO.team ? ' selected' : ''}>${esc(t)}</option>`).join('');
   const k = S.si + '|' + CO.team;
   if (CO.key !== k) { CO.key = k; CO.out = new Set(); CO.mkey = ''; CO.sat = new Set(); }
